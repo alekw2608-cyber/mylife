@@ -226,3 +226,8 @@ CZĘŚĆ 36 — wersja 7.1: koniec z ucinaniem tekstu
 - Nazwy kalendarzy w panelu bocznym i chipy wydarzeń zawijają się (do 2 linii).
 - Widok Wielotygodniowy na telefonie: kropki + lista wybranego dnia (jak Miesiąc).
 - Sprawdzone: Agenda, Harmonogram, Wielotygodniowy, Rok, Statystyki oraz wszystkie moduły z długimi tytułami.
+
+CZĘŚĆ 37 — wersja 7.2: nowa ikona i logo
+- Nowe logo: litera M z oddzielonym, skośnym ogonkiem jak od litery L (biała na niebieskim gradiencie).
+- Podmienione: ikony PWA (192/512 + maskable), ikona na pasku karty, ikona Apple, logo na ekranie startowym, ikona Electron.
+- Zainstalowana aplikacja pokaże informację o nowej ikonie; na Androidzie/iPhonie żeby zobaczyć ją na ekranie głównym, usuń skrót i zainstaluj ponownie.
