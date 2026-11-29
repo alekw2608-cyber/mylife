@@ -234,3 +234,7 @@ CZĘŚĆ 37 — wersja 7.2: nowa ikona i logo
 
 CZĘŚĆ 38 — wersja 7.3: nowe logo wszędzie
 - Nowe M zastąpiło stary znaczek ◐ w menu bocznym, na ekranie logowania i blokady.
+
+CZĘŚĆ 39 — wersja 7.4: kolory dopasowane do logo
+- Fioletowe akcenty (gradient logo, pasek ładowania, tło wieczorne, kolor motywu przeglądarki) zamienione na odcienie niebieskiego z logo (#5ac8fa → #0a84ff).
+- Kolory kalendarzy i kategorii wybierane przez użytkownika bez zmian.
