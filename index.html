@@ -587,9 +587,9 @@ App.register({id:'dashboard',title:'Dashboard',icon:'dashboard',group:'',order:0
   const grid=h('div',{class:'widgets'});
   const move=(id,d)=>{const i=order.indexOf(id),j=i+d;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];s.widgetOrder=order.slice();const v=el._edit;App.commit();$('#view')._edit=v;};
   order.forEach(id=>{const w=ws.find(x=>x.id===id);const isH=hidden.includes(id);if(isH&&!edit)return;
-   const card=h('div',{class:'card widget'+(w.size===2?' w2':''),style:isH?{opacity:.5}:null});
+   const card=h('div',{class:'card widget'+(w.size===2?' w2':''),'data-id':id,style:isH?{opacity:.5}:null});
    const t=h('h3',null,w.title,h('span',{class:'sp'}));
-   if(edit){t.append(h('span',{class:'wc'},ibtn('chevU','W górę',()=>move(id,-1)),ibtn('chevD','W dół',()=>move(id,1)),ibtn(isH?'eye':'x',isH?'Pokaż':'Ukryj',()=>{s.widgetHidden=isH?hidden.filter(x=>x!==id):hidden.concat(id);const v=el._edit;App.commit();$('#view')._edit=v})))}
+   if(edit){const g=h('span',{class:'grip','aria-label':'Przeciągnij'},'⋮⋮');t.prepend(g);setTimeout(()=>App.gripSort&&App.gripSort(g,card,grid,ids2=>{s.widgetOrder=ids2;const v=el._edit;App.commit();$('#view')._edit=v}));t.append(h('span',{class:'wc'},ibtn('chevU','W górę',()=>move(id,-1)),ibtn('chevD','W dół',()=>move(id,1)),ibtn(isH?'eye':'x',isH?'Pokaż':'Ukryj',()=>{s.widgetHidden=isH?hidden.filter(x=>x!==id):hidden.concat(id);const v=el._edit;App.commit();$('#view')._edit=v})))}
    card.append(t);const body=h('div');card.append(body);try{w.render(body)}catch(e){body.textContent='Błąd widżetu'}grid.append(card)});
   el.append(grid);
   if(!ws.length)el.append(empty('Brak widżetów'));
@@ -621,7 +621,7 @@ App.register({id:'settings',title:'Ustawienia',icon:'settings',group:'System',or
     h('div',{class:'row wrap'},btn('Pobierz kopię (JSON)',()=>{App.exportJSON();App.render();toast('Kopia pobrana')},'primary','download'),btn('Wczytaj kopię',()=>App.pickImport(),'','upload'))),
    App.securityCard?App.securityCard():null,
    App.installCard?App.installCard():null,App.modeCard?App.modeCard():null,App.helpCard?App.helpCard():null,App.updateCard?App.updateCard():null,App.odCard?App.odCard():null,App.notifCard?App.notifCard():null,App.histCard?App.histCard():null,
-   App.backupCard?App.backupCard():null,App.spaceCard?App.spaceCard():null,App.tourCard?App.tourCard():null,
+   App.tabsCard?App.tabsCard():null,App.backupCard?App.backupCard():null,App.spaceCard?App.spaceCard():null,App.tourCard?App.tourCard():null,
    h('div',{class:'card'},h('h3',null,'Tryb i usuwanie'),
     h('div',{class:'col'},
      btn('Wyloguj / zmień konto',()=>App.logout(),'','repeat'),
@@ -4207,10 +4207,10 @@ App.register({id:'today',title:'Dziś',icon:'sun',group:'',order:-1,
   const edit=!!ui.edit;
   ord.forEach(id=>{const f=CARDS.find(c=>c[0]===id)[1],hidden=hid.includes(id);if(hidden&&!edit)return;if(T().compact&&!edit&&id!=='digest'&&id!=='week'&&id!=='tasks')return;let c=null;try{c=f()}catch(e){console.error(id,e)}if(!c)return;
    if(!edit){grid.append(c);return}
-   const w=h('div',{class:'edit-card',draggable:true,style:{opacity:hidden?.45:1},
+   const w=h('div',{class:'edit-card','data-id':id,style:{opacity:hidden?.45:1},
     ondragstart:e=>{e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move'},ondragover:e=>{e.preventDefault();e.dataTransfer.dropEffect='move'},
     ondrop:e=>{e.preventDefault();const from=e.dataTransfer.getData('text/plain');if(!from||from===id)return;const o=ord.filter(x=>x!==from);o.splice(o.indexOf(id),0,from);T().order=o;App.commit()}},
-    h('div',{class:'edit-bar'},h('span',{class:'small muted sp'},'↕ przeciągnij lub użyj strzałek'),btn('↑',()=>move(id,-1),'sm','' ),btn('↓',()=>move(id,1),'sm',''),btn(hidden?'Pokaż':'Ukryj',()=>{T().hide=hidden?hid.filter(x=>x!==id):[...hid,id];App.commit()},'sm')),c);
+    h('div',{class:'edit-bar'},(()=>{const g=h('span',{class:'grip','aria-label':'Przeciągnij'},'⋮⋮');setTimeout(()=>{App.gripSort&&App.gripSort(g,w,grid,ids2=>{T().order=ids2;App.commit()})});return g})(),h('span',{class:'small muted sp'},'Przeciągnij za uchwyt lub użyj strzałek'),btn('↑',()=>move(id,-1),'sm','' ),btn('↓',()=>move(id,1),'sm',''),btn(hidden?'Pokaż':'Ukryj',()=>{T().hide=hidden?hid.filter(x=>x!==id):[...hid,id];App.commit()},'sm')),c);
    grid.append(w)});
   el.append(grid)}});
 App.notifiers.push(()=>{const g=T().goals[t0()];return(!g&&new Date().getHours()>=6)?[{lvl:'info',text:'Nie masz jeszcze celu na dziś',go:'today'}]:[]});
@@ -4238,7 +4238,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='6.6';App.ver=VER;let reg=null,upd=false;
+const VER='6.7';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const paint=()=>{const on=navigator.onLine;chip.className='btn ghost netchip '+(on?'on':'off');chip.innerHTML='<span class="dot" style="background:'+(on?'var(--good,#30d158)':'var(--warn,#ff9f0a)')+'"></span><span class="nt">'+(on?'Online':'Offline')+'</span>';chip.title=on?'Połączono z internetem. Dane zapisują się na urządzeniu.':'Brak internetu. Aplikacja działa dalej, a dane zapisują się na urządzeniu.'};
 chip.onclick=()=>toast(navigator.onLine?'Online – dane i tak zawsze zapisują się na tym urządzeniu.':'Offline – możesz normalnie pracować, wszystko zapisuje się na urządzeniu.');
@@ -4760,13 +4760,13 @@ confirmBox=function(text,onYes,o){
    App.toastAct('Usunięto.','Cofnij',()=>{try{App.db=JSON.parse(snap);App.rev++;App.save(true);App.render();toast('Przywrócono')}catch(e){toast('Nie udało się cofnąć')}})},120);
   return r},o)};
 /* --- dolny pasek na telefonie --- */
-const TABS=[['today','Dziś','sun'],['calendar','Kalendarz','calendar'],['prep','Mój dzień','check'],['tasks','Zadania','check']];
+const TABS0=[['today','Dziś','sun'],['calendar','Kalendarz','calendar'],['prep','Mój dzień','check'],['tasks','Zadania','check']];let TABS=TABS0;
 const bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label','Główna nawigacja');document.body.append(bar);
-function paintBar(){const app=document.getElementById('app');bar.style.display=(app&&!app.hidden)?'':'none';if(bar.style.display==='none')return;
+function paintBar(){TABS=(App.tabsList&&App.tabsList())||TABS0;const app=document.getElementById('app');bar.style.display=(app&&!app.hidden)?'':'none';if(bar.style.display==='none')return;
  const cur=(location.hash.replace('#/','')||'today').split('/')[0];bar.innerHTML='';
  TABS.forEach(([id,l,ic])=>{const b=document.createElement('button');b.type='button';b.className='tb'+(cur===id?' on':'');b.innerHTML='<span>'+ico(ic)+'</span><b>'+l+'</b>';b.onclick=()=>{document.getElementById('nav').classList.remove('open');App.go(id)};bar.append(b)});
  const m=document.createElement('button');m.type='button';m.className='tb'+(!TABS.some(t=>t[0]===cur)?' on':'');m.innerHTML='<span>'+ico('menu')+'</span><b>Więcej</b>';m.onclick=()=>document.getElementById('nav').classList.toggle('open');bar.append(m)}
-window.addEventListener('hashchange',paintBar);setInterval(paintBar,700);paintBar();
+bar.addEventListener('repaint',paintBar);window.addEventListener('hashchange',paintBar);setInterval(paintBar,700);paintBar();
 /* --- zwijane grupy menu --- */
 const KEY='mylife.navc';const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}};const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
 const _bn=App.buildNav;
@@ -5617,6 +5617,57 @@ const tk=()=>{const T=App.db&&App.db.tasks;return T&&T.items?T.items.filter(t=>t
 const hb=()=>{const H=App.db&&App.db.habits;if(!H||!H.log)return 0;const d=todayStr();let n=0;for(const k in H.log)if(H.log[k]&&H.log[k][d])n++;return n};
 let pt=null,ph=null;const r0=App.render;
 App.render=function(){const r=r0.apply(this,arguments);try{if(this.db){const t=tk(),h=hb();if(pt!==null&&(t>pt||h>ph)&&App.db.settings.confetti!==false)celebrate(null,innerHeight*.45);pt=t;ph=h}else{pt=null;ph=null}}catch(e){}return r};
+})();
+/* ===== 6.7: przeciąganie palcem, tło wg pory dnia, ulubione moduły w dolnym pasku ===== */
+(()=>{
+App.gripSort=(grip,card,box,done)=>{grip.style.touchAction='none';grip.style.cursor='grab';
+ grip.addEventListener('pointerdown',e=>{e.preventDefault();
+  let sx=e.clientX,sy=e.clientY;card.style.zIndex=5;card.style.position='relative';card.style.boxShadow='0 14px 34px rgba(0,0,0,.28)';card.style.transition='none';card.style.opacity='.96';
+  const mv=ev=>{card.style.transform=`translate(${ev.clientX-sx}px,${ev.clientY-sy}px)`;
+   for(const k of [...box.children]){if(k===card)continue;const r=k.getBoundingClientRect();
+    if(ev.clientX>r.left&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom){
+     const kids=[...box.children],after=kids.indexOf(k)>kids.indexOf(card),ox=card.offsetLeft,oy=card.offsetTop;
+     box.insertBefore(card,after?k.nextSibling:k);sx+=card.offsetLeft-ox;sy+=card.offsetTop-oy;
+     card.style.transform=`translate(${ev.clientX-sx}px,${ev.clientY-sy}px)`;break}}};
+  const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+   card.style.transform='';card.style.zIndex='';card.style.boxShadow='';card.style.transition='';card.style.opacity='';
+   done([...box.children].map(c=>c.dataset.id).filter(Boolean))};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})};
+
+/* tło wg pory dnia (delikatny gradient na górze ekranu „Dziś") */
+const css=document.createElement('style');css.textContent=`
+#view[data-tod]{background-repeat:no-repeat;background-size:100% 340px}
+#view[data-tod=morning]{background-image:linear-gradient(180deg,rgba(255,176,100,.20),rgba(255,214,150,.07) 55%,transparent)}
+#view[data-tod=day]{background-image:linear-gradient(180deg,rgba(10,132,255,.13),rgba(120,190,255,.05) 55%,transparent)}
+#view[data-tod=evening]{background-image:linear-gradient(180deg,rgba(255,110,120,.16),rgba(180,100,230,.07) 55%,transparent)}
+#view[data-tod=night]{background-image:linear-gradient(180deg,rgba(60,60,160,.22),rgba(40,40,120,.08) 55%,transparent)}
+html[data-contrast=high] #view[data-tod]{background-image:none}
+.grip{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--muted);font-size:18px;letter-spacing:-3px;user-select:none}`;
+document.head.append(css);
+function paintTod(){const v=document.getElementById('view');if(!v)return;const cur=(location.hash.replace('#/','')||'today').split('/')[0];
+ const on=App.db&&App.db.settings.todBg!==false&&(cur==='today'||cur==='dashboard'||cur==='');
+ if(!on){v.removeAttribute('data-tod');return}const hr=new Date().getHours();v.setAttribute('data-tod',hr<5?'night':hr<11?'morning':hr<17?'day':hr<22?'evening':'night')}
+window.addEventListener('hashchange',()=>setTimeout(paintTod,0));setInterval(paintTod,1000);
+
+/* ulubione moduły w dolnym pasku */
+App.tabsList=()=>{const ids=App.db&&App.db.settings.tabs;if(!Array.isArray(ids)||!ids.length)return null;
+ return ids.map(id=>{const m=(App.mods||[]).find(x=>x.id===id);return m?[m.id,m.title.length>10?m.title.slice(0,9)+'…':m.title,m.icon]:null}).filter(Boolean).slice(0,4)};
+App.tabsCard=function(){const s=App.db.settings;const sel=new Set(Array.isArray(s.tabs)?s.tabs:['today','calendar','prep','tasks']);
+ const mods=(App.mods||[]).filter(m=>m.id!=='settings'&&m.title&&!(App.isHidden&&App.isHidden(m.id)));
+ const list=h('div',{class:'col',style:{gap:'4px',maxHeight:'220px',overflowY:'auto'}});
+ const draw=()=>{list.innerHTML='';mods.forEach(m=>{const on=sel.has(m.id);list.append(h('label',{class:'chk small'},h('input',{type:'checkbox',checked:on,onchange:e=>{if(e.target.checked){if(sel.size>=4){e.target.checked=false;toast('Maksymalnie 4 moduły');return}sel.add(m.id)}else sel.delete(m.id);s.tabs=[...sel];App.save();paintTodRepaint()}}),m.title))})};
+ const paintTodRepaint=()=>{try{document.getElementById('tabbar').dispatchEvent(new Event('repaint'))}catch(e){}};
+ draw();return h('div',{class:'card'},h('h3',null,'Dolny pasek (telefon)'),h('div',{class:'small muted',style:{marginBottom:'8px'}},'Wybierz do 4 modułów pod kciukiem. Reszta jest w „Więcej".'),list,
+  h('div',{class:'field',style:{marginTop:'10px'}},h('label',{class:'chk'},h('input',{type:'checkbox',checked:s.todBg!==false,onchange:e=>{s.todBg=e.target.checked;App.save();paintTod()}}),'Tło ekranu „Dziś" zależne od pory dnia')),
+  h('div',{style:{marginTop:'6px'}},btn('Przywróć domyślne',()=>{delete s.tabs;App.save();App.render()},'sm ghost')))};
+
+/* gest „wstecz": przesunięcie od lewej krawędzi (tylko w zainstalowanej aplikacji) */
+(()=>{let x0=null,y0=0,t0=0;const st=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ document.addEventListener('touchstart',e=>{if(!st()||e.touches.length!==1){x0=null;return}const t=e.touches[0];if(t.clientX<22){x0=t.clientX;y0=t.clientY;t0=Date.now()}else x0=null},{passive:true});
+ document.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);x0=null;if(dx<80||dy>60||Date.now()-t0>700)return;
+  const nav=document.getElementById('nav');if(nav&&nav.classList.contains('open')){nav.classList.remove('open');return}
+  if(document.querySelector('.ovl')){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return}
+  if(history.length>1)history.back()},{passive:true})})();
 })();
 /* ===== Tylko jako zainstalowana aplikacja: w zwykłej karcie przeglądarki pokazujemy instrukcję instalacji ===== */
 (()=>{

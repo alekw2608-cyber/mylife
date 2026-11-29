@@ -198,3 +198,9 @@ CZĘŚĆ 30 (wersja 6.5)
 CZĘŚĆ 31 (wersja 6.6)
 - Zadania: przesunięcie w lewo przekłada zadanie na jutro (komunikat z „Cofnij"); w prawo – zrobione. Usuwanie nadal przyciskiem kosza (i przesunięciem w lewo przy zadaniach zakończonych).
 - Zaległe zadania mają przyciski „Jutro" i „+7 dni" – bez otwierania edycji.
+
+CZĘŚĆ 32 (wersja 6.7)
+- Przeciąganie kart palcem: na „Dziś" (Układ) i na Dashboardzie (Dostosuj widżety) chwyć uchwyt ⋮⋮ i przeciągnij – działa na telefonie i myszką. Strzałki zostały.
+- Tło „Dziś" zmienia się z porą dnia (rano ciepłe, dzień niebieskie, wieczór różowe, noc granatowe). Wyłączysz w Ustawieniach → Dolny pasek.
+- Ustawienia → „Dolny pasek (telefon)": wybierasz do 4 własnych modułów pod kciukiem.
+- Gest „wstecz": w zainstalowanej aplikacji przesuń palcem od lewej krawędzi ekranu.
