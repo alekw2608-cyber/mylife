@@ -244,3 +244,10 @@ CZĘŚĆ 40 — wersja 7.5
 - Eksport CSV (arkusz, Excel) i PDF/druk na dole modułów: Zadania, Nawyki (30 dni), Finanse (bieżący miesiąc).
 - Kalendarz: przeciąganie wydarzeń palcem — przytrzymaj wydarzenie ok. pół sekundy, przesuń i puść (zmienia dzień i godzinę; w siatce Dzień/3 dni/Tydzień).
 - Kalendarz: nakładające się wydarzenia układają się obok siebie; gdy zrobiłoby się za ciasno, widać jeden blok „N wydarzeń”, po dotknięciu — lista.
+
+CZĘŚĆ 41 — wersja 7.6
+- Kalendarz, widok Miesiąc: wydarzenie można przenieść na inny dzień, przytrzymując je palcem (z kafelka w komórce lub z listy dnia na telefonie) i puszczając na wybranym dniu.
+- Eksport CSV/PDF z wyborem zakresu: zadania (wszystkie/niezrobione/zrobione + kategoria), nawyki (30/60/90 dni, ten lub poprzedni miesiąc), budżet (dowolny miesiąc, koszty/przychody).
+- Ustawienia → OneDrive: przycisk „Napraw zdjęcia” — pobiera ponownie brakujące zdjęcia.
+- Okno konfliktu synchronizacji pokazuje polskie nazwy modułów i sekcji (np. „Zadania › pozycje”).
+- Ustawienia → Kopia zapasowa: „Sprawdź plik kopii” — odczytuje plik (także zaszyfrowany, po podaniu hasła) i pokazuje, ile zawiera wpisów; niczego nie zmienia w koncie.
