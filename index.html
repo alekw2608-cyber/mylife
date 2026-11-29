@@ -4055,6 +4055,8 @@ function open(){let close;const done=fn=>()=>{close();setTimeout(fn,60)};
  const tile=(ic,label,fn)=>h('button',{type:'button',class:'card',style:{textAlign:'center',cursor:'pointer',padding:'14px 8px',border:'1px solid var(--line)'},onclick:done(fn)},h('div',{style:{fontSize:'26px'}},ic),h('div',{class:'small'},label));
  const T=[
   ['💸','Wydatek / przychód',()=>Budget.entryForm(null,t0())],
+  ['🔁','Powtórz ostatni wydatek',()=>RepeatLast.expense()],
+  ['🔁','Powtórz ostatnie zadanie',()=>RepeatLast.task()],
   ['📅','Wydarzenie',()=>Cal.newEvent({date:t0()})],
   ['💧','Woda +250 ml',()=>{const H=App.db.health;H.water[t0()]=(H.water[t0()]||0)+250;App.commit();toast('Dodano 250 ml')}],
   ['🙂','Nastrój',()=>{const H=App.db.health;const b=h('div',{class:'row',style:{gap:'10px',justifyContent:'center',fontSize:'28px'}},[['😞',1],['😕',2],['😐',3],['🙂',4],['😄',5]].map(([e,v])=>h('button',{type:'button',class:'btn',style:{fontSize:'28px'},'aria-label':'Nastrój '+v,onclick:()=>{const m=H.mood.find(x=>x.date===t0());if(m)m.mood=v;else H.mood.push({id:uid(),date:t0(),mood:v,energy:3,note:''});c2();App.commit();toast('Zapisano nastrój')}},e)));const c2=modal({title:'Jak się czujesz?',body:b,actions:[btn('Anuluj',()=>c2())]})}],
@@ -4238,7 +4240,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='6.7';App.ver=VER;let reg=null,upd=false;
+const VER='6.8';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const paint=()=>{const on=navigator.onLine;chip.className='btn ghost netchip '+(on?'on':'off');chip.innerHTML='<span class="dot" style="background:'+(on?'var(--good,#30d158)':'var(--warn,#ff9f0a)')+'"></span><span class="nt">'+(on?'Online':'Offline')+'</span>';chip.title=on?'Połączono z internetem. Dane zapisują się na urządzeniu.':'Brak internetu. Aplikacja działa dalej, a dane zapisują się na urządzeniu.'};
 chip.onclick=()=>toast(navigator.onLine?'Online – dane i tak zawsze zapisują się na tym urządzeniu.':'Offline – możesz normalnie pracować, wszystko zapisuje się na urządzeniu.');
@@ -5657,8 +5659,9 @@ App.tabsCard=function(){const s=App.db.settings;const sel=new Set(Array.isArray(
  const list=h('div',{class:'col',style:{gap:'4px',maxHeight:'220px',overflowY:'auto'}});
  const draw=()=>{list.innerHTML='';mods.forEach(m=>{const on=sel.has(m.id);list.append(h('label',{class:'chk small'},h('input',{type:'checkbox',checked:on,onchange:e=>{if(e.target.checked){if(sel.size>=4){e.target.checked=false;toast('Maksymalnie 4 moduły');return}sel.add(m.id)}else sel.delete(m.id);s.tabs=[...sel];App.save();paintTodRepaint()}}),m.title))})};
  const paintTodRepaint=()=>{try{document.getElementById('tabbar').dispatchEvent(new Event('repaint'))}catch(e){}};
- draw();return h('div',{class:'card'},h('h3',null,'Dolny pasek (telefon)'),h('div',{class:'small muted',style:{marginBottom:'8px'}},'Wybierz do 4 modułów pod kciukiem. Reszta jest w „Więcej".'),list,
+ draw();return h('div',{class:'card'},h('h3',null,'Dolny pasek i podsumowania'),h('div',{class:'small muted',style:{marginBottom:'8px'}},'Wybierz do 4 modułów pod kciukiem. Reszta jest w „Więcej".'),list,
   h('div',{class:'field',style:{marginTop:'10px'}},h('label',{class:'chk'},h('input',{type:'checkbox',checked:s.todBg!==false,onchange:e=>{s.todBg=e.target.checked;App.save();paintTod()}}),'Tło ekranu „Dziś" zależne od pory dnia')),
+  h('div',{class:'field'},h('label',{class:'chk'},h('input',{type:'checkbox',checked:s.weekly!==false,onchange:e=>{s.weekly=e.target.checked;App.save()}}),'Podsumowanie tygodnia w niedzielę wieczorem')),
   h('div',{style:{marginTop:'6px'}},btn('Przywróć domyślne',()=>{delete s.tabs;App.save();App.render()},'sm ghost')))};
 
 /* gest „wstecz": przesunięcie od lewej krawędzi (tylko w zainstalowanej aplikacji) */
@@ -5668,6 +5671,41 @@ App.tabsCard=function(){const s=App.db.settings;const sel=new Set(Array.isArray(
   const nav=document.getElementById('nav');if(nav&&nav.classList.contains('open')){nav.classList.remove('open');return}
   if(document.querySelector('.ovl')){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return}
   if(history.length>1)history.back()},{passive:true})})();
+})();
+/* ===== 6.8: powtórz ostatni wpis, podsumowanie tygodnia, podpowiedź o zapomnianym nawyku ===== */
+const RepeatLast=(()=>{
+const money2=x=>typeof money==='function'?money(x.amount,x.cur):String(x.amount);
+function expense(){const B=App.db.budget;const l=(B.entries||[]).filter(e=>!e.auto&&!e.recId);const e0=l[l.length-1]||(B.entries||[])[(B.entries||[]).length-1];
+ if(!e0){toast('Nie ma jeszcze żadnego wydatku do powtórzenia');return}
+ const c=JSON.parse(JSON.stringify(e0));c.id=uid();c.date=todayStr();delete c.receipt;delete c.recId;delete c.paidFor;B.entries.push(c);App.log('Powtórzono wydatek: '+(c.title||c.party||''));App.commit();
+ toast('Dodano: '+(c.title||c.party||'wydatek')+' · '+money2(c),{label:'Cofnij',fn:()=>{const i=B.entries.findIndex(x=>x.id===c.id);if(i>=0){B.entries.splice(i,1);App.commit()}}})}
+function task(){const T=App.db.tasks;const e0=T.items[T.items.length-1];if(!e0){toast('Nie ma jeszcze żadnego zadania do powtórzenia');return}
+ const c=JSON.parse(JSON.stringify(e0));c.id=uid();c.status='todo';c.doneAt=null;c.spawned=false;c.created=todayStr();c.due=e0.due?todayStr():'';(c.subs||[]).forEach(s=>s.done=false);T.items.push(c);App.log('Powtórzono zadanie: '+c.title);App.commit();
+ toast('Dodano zadanie: '+c.title,{label:'Cofnij',fn:()=>{const i=T.items.findIndex(x=>x.id===c.id);if(i>=0){T.items.splice(i,1);App.commit()}}})}
+return{expense,task}})();
+
+/* podpowiedź: nawyk, którego nie ruszano od kilku dni */
+App.notifiers.push(()=>{const H=App.db.habits;if(!H||!H.items)return[];const t=todayStr(),out=[];
+ H.items.filter(h=>!h.archived).forEach(h=>{const l=H.log[h.id]||{},ds=Object.keys(l).filter(k=>l[k]).sort();const last=ds[ds.length-1];
+  const since=last||h.created||h.start;if(!since)return;const n=Math.round((new Date(t)-new Date(since))/864e5);
+  if(n>=4&&n<=30&&ds.length>=2)out.push({lvl:'info',text:`Nie ruszałeś nawyku „${h.name}” od ${n} dni.`,go:()=>App.go('habits')})});
+ return out.slice(0,2)});
+
+/* podsumowanie tygodnia: niedziela po 18:00 (albo poniedziałek rano, jeśli ominięte) */
+(()=>{let shown=false;const r0=App.render;
+ App.render=function(){const r=r0.apply(this,arguments);if(this.db&&!shown){shown=true;setTimeout(()=>{try{weekly()}catch(e){console.error(e)}},3500)}return r};
+ function weekly(){const s=App.db.settings;if(s.weekly===false||App.mode==='demo'||!App.tlSumW)return;const n=new Date(),t=todayStr(),d=n.getDay(),hr=n.getHours();
+  const due=(d===0&&hr>=18)||(d===1&&hr<12);if(!due)return;
+  const wsThis=addDays(t,-((d+6)%7)),key=d===1?addDays(wsThis,-7):wsThis;if(s.lastWeekly===key)return;
+  if(document.querySelector('.ovl'))return;s.lastWeekly=key;App.save();
+  const c=App.tlSumW(key),p=App.tlSumW(addDays(key,-7));const late=((App.db.tasks||{}).items||[]).filter(x=>x.status!=='done'&&x.due&&x.due<t).length;
+  let bills=0;try{bills=Budget.overdue?Budget.overdue().length:0}catch(e){}
+  const cmp=(a,b)=>!b&&!a?'':a===b?' (tak samo jak przed tygodniem)':(a>b?' (▲ ':' (▼ ')+(typeof money==='function'?money(Math.abs(a-b)):Math.abs(a-b))+' vs poprzedni tydzień)';
+  const row=(l,v,x)=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},l),x?h('div',{class:'d'},x):null),h('b',null,v));
+  let close;const body=h('div',null,h('p',{class:'small muted',style:{marginTop:0}},'Tydzień '+dShort(key)+' – '+dShort(addDays(key,6))),
+   row('Wydatki',typeof money==='function'?money(c.spent):c.spent,cmp(c.spent,p.spent).trim()),row('Zrobione zadania',String(c.tasks)),row('Treningi',String(c.fit)),row('Aktywne dni',c.active+'/7','XP: '+c.xp),
+   (late||bills)?h('div',{class:'card',style:{background:'var(--card2)',boxShadow:'none',marginTop:'10px'}},h('b',null,'Czego brakuje'),late?h('div',{class:'small'},'Zaległe zadania: '+late):null,bills?h('div',{class:'small'},'Zaległe rachunki: '+bills):null):h('div',{class:'small muted',style:{marginTop:'10px'}},'Nic nie zalega. Dobry tydzień!'));
+  close=modal({title:'Twój tydzień',body,actions:[btn('Pełny przegląd',()=>{close();App.go('timeline')},'ghost'),btn('Zamknij',()=>close(),'primary')]})}
 })();
 /* ===== Tylko jako zainstalowana aplikacja: w zwykłej karcie przeglądarki pokazujemy instrukcję instalacji ===== */
 (()=>{

@@ -204,3 +204,8 @@ CZĘŚĆ 32 (wersja 6.7)
 - Tło „Dziś" zmienia się z porą dnia (rano ciepłe, dzień niebieskie, wieczór różowe, noc granatowe). Wyłączysz w Ustawieniach → Dolny pasek.
 - Ustawienia → „Dolny pasek (telefon)": wybierasz do 4 własnych modułów pod kciukiem.
 - Gest „wstecz": w zainstalowanej aplikacji przesuń palcem od lewej krawędzi ekranu.
+
+CZĘŚĆ 33 (wersja 6.8)
+- „Twój tydzień": w niedzielę po 18:00 (albo w poniedziałek rano, jeśli ominięte) pojawia się podsumowanie: wydatki z porównaniem, zadania, treningi, aktywne dni i czego brakuje. Wyłączysz w Ustawieniach → Dolny pasek i podsumowania.
+- Powtórz ostatni wpis: w menu „+" są pozycje „Powtórz ostatni wydatek" i „Powtórz ostatnie zadanie" (z przyciskiem Cofnij).
+- Podpowiedź w powiadomieniach: „Nie ruszałeś nawyku … od N dni".
