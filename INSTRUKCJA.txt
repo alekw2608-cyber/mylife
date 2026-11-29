@@ -209,3 +209,7 @@ CZĘŚĆ 33 (wersja 6.8)
 - „Twój tydzień": w niedzielę po 18:00 (albo w poniedziałek rano, jeśli ominięte) pojawia się podsumowanie: wydatki z porównaniem, zadania, treningi, aktywne dni i czego brakuje. Wyłączysz w Ustawieniach → Dolny pasek i podsumowania.
 - Powtórz ostatni wpis: w menu „+" są pozycje „Powtórz ostatni wydatek" i „Powtórz ostatnie zadanie" (z przyciskiem Cofnij).
 - Podpowiedź w powiadomieniach: „Nie ruszałeś nawyku … od N dni".
+
+CZĘŚĆ 34 (wersja 6.9)
+- Puste ekrany (zadania, wydatki, kalendarz, notatki, nawyki/cele, garderoba) mają ilustracje w stylu samouczka (Canva, po 2–6 KB).
+- Wykresy (słupkowe, liniowe, kołowe) „rysują się" przy wejściu na ekran; wyłączone przy „ogranicz ruch" w systemie.
