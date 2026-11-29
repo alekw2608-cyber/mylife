@@ -39,7 +39,7 @@ html,body{overflow-x:hidden}#view{overflow-x:clip;max-width:100%}
 #app{display:grid;grid-template-columns:252px 1fr;min-height:100vh}
 #nav{position:sticky;top:0;height:100vh;overflow:auto;padding:22px 14px;border-right:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:saturate(180%) blur(20px)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;padding:4px 10px 18px;letter-spacing:-.02em}
-.brand i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#5e5ce6);display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.brand i{width:30px;height:30px;border-radius:9px;overflow:hidden;display:block;flex:none}.brand i img{width:100%;height:100%;display:block}
 .nav-g{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:16px 12px 6px}
 .nav-i{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;text-align:left;padding:9px 12px;border-radius:11px;cursor:pointer;color:var(--text);transition:background .15s}
 .nav-i:hover{background:var(--card2)}
@@ -432,7 +432,7 @@ const App={
   this.buildNav();
  },
  buildNav(){
-  const nav=$('#nav');nav.innerHTML='';nav.append(h('div',{class:'brand'},h('i',null,'◐'),'MyLife App'));
+  const nav=$('#nav');nav.innerHTML='';nav.append(h('div',{class:'brand'},h('i',null,h('img',{src:window.MYLIFE_LOGO||'icon-192.png',alt:''})),'MyLife App'));
   const note=this.notes().length;let lastG=null;
   this.mods.forEach(m=>{if(this.isHidden&&this.isHidden(m.id))return;if(m.group!==lastG){lastG=m.group;if(m.group)nav.append(h('div',{class:'nav-g'},m.group))}
    nav.append(h('button',{'data-mod':m.id,class:'nav-i'+(this.curMod===m?' on':''),onclick:()=>{this.go(m.id);nav.classList.remove('open')}},h('span',{html:ico(m.icon)}),m.title,m.id==='dashboard'&&note?h('span',{class:'badge'},note):null))});
@@ -446,7 +446,7 @@ const App={
   const has=m=>!!localStorage.getItem('zycie.v1.'+m),enc=m=>(localStorage.getItem('zycie.v1.'+m)||'').startsWith('{"enc"');const link=(t,fn)=>h('span',{class:'small acc',role:'button',tabindex:'0',style:{textDecoration:'underline',marginRight:'12px',cursor:'pointer'},onclick:e=>{e.stopPropagation();fn()}},t);
   const A=this.accounts();
   s.append(h('div',{class:'start-box'},
-   h('div',{class:'brand',style:{justifyContent:'center',fontSize:'20px'}},h('i',null,'◐')),
+   h('div',{class:'brand',style:{justifyContent:'center',fontSize:'20px'}},h('i',null,h('img',{src:window.MYLIFE_LOGO||'icon-192.png',alt:''}))),
    h('h1',null,'MyLife App'),h('div',{class:'tagline'},'Jedno miejsce na całe życie'),
    h('p',null,'Finanse, kalendarz, zdrowie, zadania i więcej. Wszystko działa offline, a dane zostają w tej przeglądarce.'),
    h('div',{class:'start-cards'},
@@ -483,7 +483,7 @@ const App={
  unlockUI(mode,env){const s=$('#start');$('#app').hidden=true;s.hidden=false;s.innerHTML='';this.db=null;const err=h('div',{class:'bad small',role:'alert',style:{minHeight:'20px',marginTop:'8px'}});
   const pw=h('input',{type:'password',id:'unlock_pw',autocomplete:'current-password','aria-label':'Hasło',style:{textAlign:'center'}});
   const go=async()=>{if(!pw.value)return;err.textContent='';try{const key=await Crypt.derive(pw.value,Crypt.unb(env.s),env.iter);const db=await Crypt.open(key,env);await Blobs.hydrate(db,{mode,key});this.key=key;this.salt=env.s;this.iter=env.iter;this.rec=env.rec||null;this.enter(mode,db);if(!env.rec)this.autoRecovery(pw.value)}catch(e){err.textContent='Nieprawidłowe hasło.';pw.select()}};
-  s.append(h('div',{class:'start-box'},h('div',{class:'brand',style:{justifyContent:'center',fontSize:'20px'}},h('i',null,'◐'),'MyLife App'),h('h1',null,'Dane są zablokowane'),h('p',null,'Podaj hasło, aby odszyfrować dane ('+(mode==='demo'?'wersja demo':'konto „'+this.accName(mode)+'”')+').'),
+  s.append(h('div',{class:'start-box'},h('div',{class:'brand',style:{justifyContent:'center',fontSize:'20px'}},h('i',null,h('img',{src:window.MYLIFE_LOGO||'icon-192.png',alt:''})),'MyLife App'),h('h1',null,'Dane są zablokowane'),h('p',null,'Podaj hasło, aby odszyfrować dane ('+(mode==='demo'?'wersja demo':'konto „'+this.accName(mode)+'”')+').'),
    h('form',{onsubmit:e=>{e.preventDefault();go()},style:{maxWidth:'320px',margin:'0 auto'}},pw,err,h('button',{class:'btn primary',type:'submit',style:{width:'100%'}},'Odblokuj')),
    h('p',{class:'small muted',style:{marginTop:'22px'}},'Nie pamiętasz hasła? ',h('a',{href:'#',onclick:e=>{e.preventDefault();this.recoverUI(mode,env)}},'Użyj kodu odzyskiwania'),'. Bez hasła i bez kodu danych nie da się odzyskać, a konto można usunąć tylko po podaniu hasła. ',h('a',{href:'#',onclick:e=>{e.preventDefault();this.key=null;this.start()}},'Wróć do wyboru konta'))));setTimeout(()=>pw.focus(),30)},
  async lock(){if(!this.key)return;clearTimeout(this._t);this.save(true);await this._p;const mode=this.mode;let env=null;try{env=JSON.parse(localStorage.getItem('zycie.v1.'+mode))}catch(e){}
@@ -4251,7 +4251,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='7.2';App.ver=VER;let reg=null,upd=false;
+const VER='7.3';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const paint=()=>{const on=navigator.onLine;chip.className='btn ghost netchip '+(on?'on':'off');chip.innerHTML='<span class="dot" style="background:'+(on?'var(--good,#30d158)':'var(--warn,#ff9f0a)')+'"></span><span class="nt">'+(on?'Online':'Offline')+'</span>';chip.title=on?'Połączono z internetem. Dane zapisują się na urządzeniu.':'Brak internetu. Aplikacja działa dalej, a dane zapisują się na urządzeniu.'};
 chip.onclick=()=>toast(navigator.onLine?'Online – dane i tak zawsze zapisują się na tym urządzeniu.':'Offline – możesz normalnie pracować, wszystko zapisuje się na urządzeniu.');

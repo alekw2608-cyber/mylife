@@ -231,3 +231,6 @@ CZĘŚĆ 37 — wersja 7.2: nowa ikona i logo
 - Nowe logo: litera M z oddzielonym, skośnym ogonkiem jak od litery L (biała na niebieskim gradiencie).
 - Podmienione: ikony PWA (192/512 + maskable), ikona na pasku karty, ikona Apple, logo na ekranie startowym, ikona Electron.
 - Zainstalowana aplikacja pokaże informację o nowej ikonie; na Androidzie/iPhonie żeby zobaczyć ją na ekranie głównym, usuń skrót i zainstaluj ponownie.
+
+CZĘŚĆ 38 — wersja 7.3: nowe logo wszędzie
+- Nowe M zastąpiło stary znaczek ◐ w menu bocznym, na ekranie logowania i blokady.
