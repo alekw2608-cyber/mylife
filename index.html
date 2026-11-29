@@ -26,7 +26,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .eico{display:inline-flex;vertical-align:-.2em;margin-right:.25em}.eico .ico{width:1.1em;height:1.1em}.eart{width:120px;height:96px;color:var(--text);display:block;margin:0 auto 6px}.eart-w:empty{display:none}.fg.sm .fg-l{display:none}.lk{padding:0;border:2px solid var(--card);border-radius:12px;overflow:hidden;background:var(--card2);cursor:pointer;flex:none;box-shadow:0 1px 6px rgba(0,0,0,.12)}.eico.f .ico{fill:currentColor}
 .fg{position:relative;margin:0 auto;color:var(--text)}.fg-body{position:absolute;inset:0;pointer-events:none}.fg-t{position:absolute;padding:0;border:2px solid var(--card);border-radius:14px;overflow:hidden;background:var(--card2);box-shadow:0 2px 10px rgba(0,0,0,.14);cursor:pointer;transition:transform .15s}.fg-t:hover{transform:scale(1.04);z-index:30!important}.fg-l{position:absolute;left:0;right:0;bottom:0;font-size:10px;line-height:1.2;padding:8px 4px 3px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 
-.topbar h1{font-size:clamp(16px,5.2vw,22px);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
+.topbar h1{font-size:clamp(15px,4.4vw,22px);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
 input[type=search]{-webkit-appearance:none;appearance:none;border-radius:10px}input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 .chip.pill{background:var(--card2);border:1px solid var(--line);padding:7px 13px;font-size:13.5px;color:var(--text);cursor:pointer}.chip.pill:active{background:var(--accent-soft)}
 .seg.fade-r{-webkit-mask-image:linear-gradient(to right,#000 86%,transparent);mask-image:linear-gradient(to right,#000 86%,transparent)}.seg.fade-l{-webkit-mask-image:linear-gradient(to left,#000 86%,transparent);mask-image:linear-gradient(to left,#000 86%,transparent)}.seg.fade-l.fade-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 10%,#000 86%,transparent);mask-image:linear-gradient(to right,transparent,#000 10%,#000 86%,transparent)}
@@ -47,7 +47,7 @@ html,body{overflow-x:hidden}#view{overflow-x:clip;max-width:100%}
 .nav-i .badge{margin-left:auto;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:600}
 .main{min-width:0;display:flex;flex-direction:column}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 28px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid transparent}
-.topbar h1{font-size:22px;margin:0;letter-spacing:-.02em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar h1{font-size:clamp(15px,4.4vw,22px);margin:0;letter-spacing:-.02em;flex:1;min-width:0;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word;word-break:normal;hyphens:manual}
 #view{padding:8px 28px 60px;max-width:1280px;width:100%;animation:fade .25s ease}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(min-width:861px){.menu-btn{display:none!important}}
@@ -1352,7 +1352,7 @@ function chip(it,o={}){
 const readDrop=e=>{try{return JSON.parse(e.dataTransfer.getData('text/plain'))}catch(x){return null}};
 function monthCells(first,weeks,month,maxChips){
  const start=wkStart(first),end=addDays(start,weeks*7-1),all=items(start,end),by={};all.forEach(it=>{for(let d=it.date;d<=it.end&&d<=end;d=addDays(d,1))if(d>=start)(by[d]=by[d]||[]).push(it)});
- const t0=todayStr(),cal=h('div',{class:'cal'}),ph=innerWidth<640&&!!month;DOW.forEach(d=>cal.append(h('div',{class:'dh'},d)));
+ const t0=todayStr(),cal=h('div',{class:'cal'}),ph=innerWidth<640;DOW.forEach(d=>cal.append(h('div',{class:'dh'},d)));
  for(let i=0;i<weeks*7;i++){const ds=addDays(start,i),l=by[ds]||[],out=month&&mkOf(ds)!==month;
   const cell=h('div',{class:'dc'+(ds===t0?' today':'')+(out?' out':'')+(ph&&ds===ui.sel?' sel':''),role:'button',tabindex:0,'aria-label':dLabel(ds),onclick:()=>{if(ph){ui.sel=ds;App.render()}else eventForm(null,{date:ds})},onkeydown:e=>{if(e.key==='Enter'){if(ph){ui.sel=ds;App.render()}else eventForm(null,{date:ds})}},
    ondragover:e=>e.preventDefault(),ondrop:e=>{e.preventDefault();const p=readDrop(e);if(p)moveOcc(p.id,p.orig,p.date,ds,null)}},
@@ -1471,7 +1471,7 @@ function sideBar(){
  groups.forEach(g=>{const rows=list.filter(x=>x.group===g&&(!ui.q||x.name.toLowerCase().includes(ui.q.toLowerCase()))&&(!ui.onlySel||vis.has(x.id)));if(!rows.length)return;
   card.append(h('div',{class:'nav-g',style:{padding:'10px 4px 4px'}},g));
   rows.forEach(x=>card.append(h('div',{class:'calrow',draggable:!!x.cal,ondragstart:x.cal?e=>{ui.drag=x.id;e.dataTransfer.setData('text/x-cal',x.id)}:null,ondragover:e=>{if(ui.drag)e.preventDefault()},ondrop:e=>{e.preventDefault();const from=d.cals.findIndex(c=>c.id===ui.drag),to=d.cals.findIndex(c=>c.id===x.id);ui.drag=null;if(from<0||to<0||from===to)return;const[m]=d.cals.splice(from,1);d.cals.splice(to,0,m);changed('kolejność kalendarzy')}},
-   h('label',{class:'chk',style:{flex:1,minWidth:0}},h('input',{type:'checkbox',checked:vis.has(x.id),'aria-label':'Pokaż '+x.name,onchange:e=>{d.vis[x.id]=e.target.checked;App.commit()}}),h('span',{class:'dot',style:{background:x.color}}),h('span',{style:{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},x.name)),
+   h('label',{class:'chk',style:{flex:1,minWidth:0}},h('input',{type:'checkbox',checked:vis.has(x.id),'aria-label':'Pokaż '+x.name,onchange:e=>{d.vis[x.id]=e.target.checked;App.commit()}}),h('span',{class:'dot',style:{background:x.color}}),h('span',{style:{minWidth:0,overflowWrap:'anywhere',lineHeight:1.25}},x.name)),
    h('span',{class:'tiny muted num'},x.cal?d.events.filter(e=>e.cals.includes(x.id)).length:''),(typeof Auto!=='undefined'&&Auto.hasFor(x.id))?ibtn('target','Auto-zapełnij: '+x.name,()=>Auto.openFor(x.id)):null,x.cal?ibtn('settings','Ustawienia kalendarza',()=>calMenu(x.cal)):h('span',{style:{width:'26px'}}))))});
  card.append(h('div',{style:{marginTop:'10px'}},btn('Dodaj kalendarz',()=>formModal({title:'Nowy kalendarz',values:{color:PAL[d.cals.length%PAL.length]},fields:[{k:'name',label:'Nazwa',req:true},{k:'color',label:'Kolor',type:'color'},{k:'group',label:'Kategoria (grupa)',req:true,def:'Życie',suggest:()=>[...new Set(d.cals.map(x=>x.group))]}],onSubmit:o=>{d.cals.push({id:'cal_'+uid(),name:o.name.trim(),color:o.color,group:o.group.trim(),muted:false});changed('nowy kalendarz')}}),'sm','plus')));
  det.append(card);return det}
@@ -1493,7 +1493,7 @@ App.register({id:'calendar',title:'Kalendarz',icon:'calendar',group:'Życie',ord
   else{const dt=ui.date;
    if(v==='day')main.append(timeGrid([dt]));else if(v==='3d')main.append(timeGrid([0,1,2].map(i=>addDays(dt,i))));else if(v==='week'){const s=wkStart(dt);main.append(timeGrid([0,1,2,3,4,5,6].map(i=>addDays(s,i))))}
    else if(v==='month'){const f=mkOf(dt)+'-01',w=Math.ceil((dow(f)+daysIn(mkOf(dt)))/7);main.append(h('div',{class:'card'},monthCells(f,w,mkOf(dt),3)));if(innerWidth<640){const sd=ui.sel&&mkOf(ui.sel)===mkOf(dt)?ui.sel:(mkOf(todayStr())===mkOf(dt)?todayStr():f),li=items(sd,sd);main.append(h('div',{class:'card',style:{marginTop:'12px'}},h('div',{class:'row',style:{justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}},h('b',null,dLabel(sd)),btn('Dodaj',()=>eventForm(null,{date:sd}),'sm primary','plus')),li.length?li.map(it=>itemRow(it)):h('div',{class:'small muted'},'Brak wydarzeń tego dnia.')))}}
-   else if(v==='multi')main.append(h('div',{class:'card'},monthCells(wkStart(dt),d.ui.weeks,null,4)));
+   else if(v==='multi'){main.append(h('div',{class:'card'},monthCells(wkStart(dt),d.ui.weeks,null,4)));if(innerWidth<640){const sd=ui.sel||todayStr(),li=items(sd,sd);main.append(h('div',{class:'card',style:{marginTop:'12px'}},h('div',{class:'row',style:{justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}},h('b',null,dLabel(sd)),btn('Dodaj',()=>eventForm(null,{date:sd}),'sm primary','plus')),li.length?li.map(it=>itemRow(it)):h('div',{class:'small muted'},'Brak wydarzeń tego dnia.')))}}
    else if(v==='year')main.append(yearView(dt.slice(0,4)));else if(v==='agenda')main.append(agendaView(dt));else if(v==='schedule')main.append(scheduleView(dt));else main.append(statsView(dt))}
   el.append(h('div',{class:'calwrap'+(d.ui.side===false?' noside':'')},sideBar(),main))},
  widgets:[
@@ -1521,6 +1521,7 @@ document.head.append(h('style',null,`.calwrap{display:grid;grid-template-columns
 .cal .dc .ev{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .cal .dc .dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px}.cal .dc .dots .evd{width:7px;height:7px;margin:0}.cal .dc.sel{border-color:var(--accent);background:var(--accent-soft)}
 @media(min-width:861px){.cal .dc{min-height:104px}}
+.calrow .chk{overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.25}.ev{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 .calwrap.noside{grid-template-columns:minmax(0,1fr)}.calwrap.noside>details{display:none}
 @media(max-width:640px){.cal .dc{min-height:54px;text-align:center}.calwrap{gap:8px}.tg-b{max-height:70vh}}
 @media(max-width:860px){.calwrap{grid-template-columns:1fr}.calside summary{display:block}}`));
@@ -4250,7 +4251,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='7.0';App.ver=VER;let reg=null,upd=false;
+const VER='7.1';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const paint=()=>{const on=navigator.onLine;chip.className='btn ghost netchip '+(on?'on':'off');chip.innerHTML='<span class="dot" style="background:'+(on?'var(--good,#30d158)':'var(--warn,#ff9f0a)')+'"></span><span class="nt">'+(on?'Online':'Offline')+'</span>';chip.title=on?'Połączono z internetem. Dane zapisują się na urządzeniu.':'Brak internetu. Aplikacja działa dalej, a dane zapisują się na urządzeniu.'};
 chip.onclick=()=>toast(navigator.onLine?'Online – dane i tak zawsze zapisują się na tym urządzeniu.':'Offline – możesz normalnie pracować, wszystko zapisuje się na urządzeniu.');

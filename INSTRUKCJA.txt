@@ -220,3 +220,9 @@ CZĘŚĆ 35 (wersja 7.0)
 - Nakładające się wydarzenia w widoku 3 dni / tygodnia układają się kaskadowo (czytelne), w widoku Dzień obok siebie.
 - Komputer: przycisk „Ukryj panel" chowa listę kalendarzy i daje szerszą siatkę. Miesiąc ma wyższe pola z zawijanymi tytułami.
 - Telefon: miesiąc pokazuje kropki wydarzeń, a po dotknięciu dnia – listę tego dnia pod kalendarzem (z przyciskiem „Dodaj"). Węższa kolumna godzin, bez zbędnego przycisku „Dodaj wydarzenie" (jest +).
+
+CZĘŚĆ 36 — wersja 7.1: koniec z ucinaniem tekstu
+- Tytuł strony na telefonie zawija się do 2 linii zamiast kończyć się „…”.
+- Nazwy kalendarzy w panelu bocznym i chipy wydarzeń zawijają się (do 2 linii).
+- Widok Wielotygodniowy na telefonie: kropki + lista wybranego dnia (jak Miesiąc).
+- Sprawdzone: Agenda, Harmonogram, Wielotygodniowy, Rok, Statystyki oraz wszystkie moduły z długimi tytułami.
