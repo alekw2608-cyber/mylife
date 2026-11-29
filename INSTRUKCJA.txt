@@ -213,3 +213,10 @@ CZĘŚĆ 33 (wersja 6.8)
 CZĘŚĆ 34 (wersja 6.9)
 - Puste ekrany (zadania, wydatki, kalendarz, notatki, nawyki/cele, garderoba) mają ilustracje w stylu samouczka (Canva, po 2–6 KB).
 - Wykresy (słupkowe, liniowe, kołowe) „rysują się" przy wejściu na ekran; wyłączone przy „ogranicz ruch" w systemie.
+
+CZĘŚĆ 35 (wersja 7.0)
+- Kalendarz – tekst wydarzeń nie jest już ucinany: tytuły zawijają się na kilka linii (zależnie od wysokości bloku), pełny tekst jest też w podpowiedzi po najechaniu.
+- Przełącznik „Godziny" (S / M / L): powiększa wysokość godzin w widokach Dzień, 3 dni, Tydzień. Na telefonie domyślnie M.
+- Nakładające się wydarzenia w widoku 3 dni / tygodnia układają się kaskadowo (czytelne), w widoku Dzień obok siebie.
+- Komputer: przycisk „Ukryj panel" chowa listę kalendarzy i daje szerszą siatkę. Miesiąc ma wyższe pola z zawijanymi tytułami.
+- Telefon: miesiąc pokazuje kropki wydarzeń, a po dotknięciu dnia – listę tego dnia pod kalendarzem (z przyciskiem „Dodaj"). Węższa kolumna godzin, bez zbędnego przycisku „Dodaj wydarzenie" (jest +).

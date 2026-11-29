@@ -1352,20 +1352,20 @@ function chip(it,o={}){
 const readDrop=e=>{try{return JSON.parse(e.dataTransfer.getData('text/plain'))}catch(x){return null}};
 function monthCells(first,weeks,month,maxChips){
  const start=wkStart(first),end=addDays(start,weeks*7-1),all=items(start,end),by={};all.forEach(it=>{for(let d=it.date;d<=it.end&&d<=end;d=addDays(d,1))if(d>=start)(by[d]=by[d]||[]).push(it)});
- const t0=todayStr(),cal=h('div',{class:'cal'});DOW.forEach(d=>cal.append(h('div',{class:'dh'},d)));
+ const t0=todayStr(),cal=h('div',{class:'cal'}),ph=innerWidth<640&&!!month;DOW.forEach(d=>cal.append(h('div',{class:'dh'},d)));
  for(let i=0;i<weeks*7;i++){const ds=addDays(start,i),l=by[ds]||[],out=month&&mkOf(ds)!==month;
-  const cell=h('div',{class:'dc'+(ds===t0?' today':'')+(out?' out':''),role:'button',tabindex:0,'aria-label':dLabel(ds),onclick:()=>eventForm(null,{date:ds}),onkeydown:e=>{if(e.key==='Enter')eventForm(null,{date:ds})},
+  const cell=h('div',{class:'dc'+(ds===t0?' today':'')+(out?' out':'')+(ph&&ds===ui.sel?' sel':''),role:'button',tabindex:0,'aria-label':dLabel(ds),onclick:()=>{if(ph){ui.sel=ds;App.render()}else eventForm(null,{date:ds})},onkeydown:e=>{if(e.key==='Enter'){if(ph){ui.sel=ds;App.render()}else eventForm(null,{date:ds})}},
    ondragover:e=>e.preventDefault(),ondrop:e=>{e.preventDefault();const p=readDrop(e);if(p)moveOcc(p.id,p.orig,p.date,ds,null)}},
    h('div',{class:'n',style:{cursor:'pointer'},onclick:e=>{e.stopPropagation();ui.date=ds;D().ui.view='day';App.commit()}},+ds.slice(8)===1?dShort(ds):+ds.slice(8)),
-   l.slice(0,maxChips).map(it=>chip(it,{conf:false})),l.length>maxChips?h('div',{class:'tiny muted',style:{cursor:'pointer'},onclick:e=>{e.stopPropagation();ui.date=ds;D().ui.view='day';App.commit()}},'+'+(l.length-maxChips)+' więcej'):null);
+   ph?h('div',{class:'dots'},l.slice(0,4).map(it=>h('span',{class:'evd',style:{background:it.color||(it.dots&&it.dots[0])||'var(--accent)'}})),l.length>4?h('span',{class:'tiny muted'},'+'):null):l.slice(0,maxChips).map(it=>chip(it,{conf:false})),!ph&&l.length>maxChips?h('div',{class:'tiny muted',style:{cursor:'pointer'},onclick:e=>{e.stopPropagation();ui.date=ds;D().ui.view='day';App.commit()}},'+'+(l.length-maxChips)+' więcej'):null);
   cal.append(cell)}
  return cal}
-const HH=46;
+const ZS=[46,64,88];let HH=46;
 function timeGrid(days){
- const t0=todayStr(),all=items(days[0],days[days.length-1]),cols=`48px repeat(${days.length},minmax(0,1fr))`;
+ const t0=todayStr(),all=items(days[0],days[days.length-1]),GW=innerWidth<640?38:48,CAS=days.length>=3||innerWidth<640,cols=`${GW}px repeat(${days.length},minmax(0,1fr))`;
  const head=h('div',{class:'tg-r',style:{gridTemplateColumns:cols}},h('div'),days.map(d=>h('div',{class:'tg-d'+(d===t0?' today':'')},h('span',{class:'muted tiny'},DOW[dow(d)]),h('b',{style:{display:'block',fontSize:'18px'}},+d.slice(8)))));
  const chipRow=h('div',{class:'tg-r',style:{gridTemplateColumns:cols,borderBottom:'1px solid var(--line)',paddingBottom:'4px'}},h('div',{class:'tiny muted',style:{padding:'4px'}},'cały dzień'),days.map(d=>h('div',{style:{minHeight:'22px',padding:'0 2px'},ondragover:e=>e.preventDefault(),ondrop:e=>{e.preventDefault();const p=readDrop(e);if(p)moveOcc(p.id,p.orig,p.date,d,null)}},all.filter(it=>!isTimed(it)&&it.date<=d&&it.end>=d).map(it=>chip(it)))));
- const body=h('div',{class:'tg-b'}),grid=h('div',{class:'tg-r',style:{gridTemplateColumns:cols,height:(24*HH)+'px'}});
+ const body=h('div',{class:'tg-b'}),grid=h('div',{class:'tg-r',style:{gridTemplateColumns:cols,height:(24*HH)+'px','--hh':HH+'px'}});
  const gut=h('div',{class:'tg-g'});for(let i=0;i<24;i++)gut.append(h('div',{style:{height:HH+'px'},class:'tiny muted'},i?fm(i*60):''));grid.append(gut);
  const now=new Date(),nowM=now.getHours()*60+now.getMinutes();
  days.forEach(d=>{const col=h('div',{class:'tg-c'+(d===t0?' today':''),onclick:e=>{if(e.target!==col)return;const m=Math.floor(e.offsetY/HH*60/30)*30;eventForm(null,{date:d,st:fm(Math.min(m,1380)),et:fm(Math.min(m+60,1439))})},
@@ -1374,13 +1374,16 @@ function timeGrid(days){
   const L=day.map(it=>({it,s:span(it)[0],e:span(it)[1]}));L.sort((a,b)=>a.s-b.s||b.e-a.e);
   let cl=[],cend=-1;const done=[];const flush=()=>{const cs=[];cl.forEach(x=>{let c=cs.findIndex(en=>en<=x.s);if(c<0){c=cs.length;cs.push(0)}cs[c]=x.e;x.c=c});cl.forEach(x=>{x.n=cs.length;done.push(x)});cl=[]};
   L.forEach(x=>{if(cl.length&&x.s>=cend){flush();cend=-1}cl.push(x);cend=Math.max(cend,x.e)});flush();
-  done.forEach(x=>{const it=x.it,c=cf[it.key];const b=h('div',{class:'tgb'+(it.done?' done':'')+(c?' conf':''),style:{'--c':it.color,top:(x.s/60*HH)+'px',height:Math.max((x.e-x.s)/60*HH-2,22)+'px',left:`calc(${x.c*100/x.n}% + 1px)`,width:`calc(${100/x.n}% - 3px)`},draggable:it.kind==='ev',title:(c?'Konflikt z: '+c.map(z=>z.title).join(', '):it.title),
+  done.forEach(x=>{const it=x.it,c=cf[it.key];const b=h('div',{class:'tgb'+(it.done?' done':'')+(c?' conf':''),style:{'--c':it.color,top:(x.s/60*HH)+'px',height:Math.max((x.e-x.s)/60*HH-2,22)+'px',left:CAS?`${x.c*14+1}px`:`calc(${x.c*100/x.n}% + 1px)`,width:CAS?`calc(100% - ${(x.n-1)*14+3}px)`:`calc(${100/x.n}% - 3px)`,zIndex:CAS?x.c+1:null},draggable:it.kind==='ev',title:(c?'Konflikt z: '+c.map(z=>z.title).join(', '):it.title),
     onclick:e=>{e.stopPropagation();openItem(it)},ondragstart:it.kind==='ev'?e=>{e.dataTransfer.setData('text/plain',JSON.stringify({id:it.id,orig:it.orig,date:it.date,gy:e.offsetY}))}:null},
-   h('div',{class:'tiny',style:{fontWeight:600}},it.dots.map(z=>h('span',{class:'evd',style:{background:z}})),c?'⚠ ':'',it.st+(it.et?'–'+it.et:'')),h('div',{class:'small',style:{fontWeight:500,lineHeight:1.15}},it.title),it.loc&&x.e-x.s>=60?h('div',{class:'tiny muted'},it.loc):null);col.append(b)});
+   (()=>{const hg=(x.e-x.s)/60*HH,narrow=x.n>1&&(CAS||innerWidth<900),one=hg<40,tm=it.st+(it.et&&!narrow?'–'+it.et:''),lc=Math.max(1,Math.floor((hg-(one?4:20))/14));
+    const ti=h('div',{class:'tgt small',style:{'--lc':one?1:lc}},it.title);
+    return h('div',null,one?h('div',{class:'tgt small',style:{'--lc':1}},h('b',null,it.st+' '),it.title):[h('div',{class:'tiny',style:{fontWeight:600,whiteSpace:'nowrap'}},it.dots.map(z=>h('span',{class:'evd',style:{background:z}})),c&&!narrow?'⚠ ':'',tm),ti],!one&&it.loc&&hg>=80&&!narrow?h('div',{class:'tiny muted tgt',style:{'--lc':1}},it.loc):null)})());
+  col.append(b)});
   if(d===t0)col.append(h('div',{class:'nowl',style:{top:(nowM/60*HH)+'px'}}));
   grid.append(col)});
  body.append(grid);requestAnimationFrame(()=>{body.scrollTop=Math.max(0,(days.includes(t0)?nowM/60-1.5:7)*HH)});
- return h('div',{class:'card',style:{padding:'10px'}},h('div',{class:'tg-in',style:{minWidth:days.length>1?(48+days.length*92)+'px':'0'}},head,chipRow,body))}
+ return h('div',{class:'card',style:{padding:'10px'}},h('div',{class:'tg-in',style:{minWidth:days.length>1?(GW+days.length*92)+'px':'0'}},head,chipRow,body))}
 function yearView(y){
  const all=items(y+'-01-01',y+'-12-31'),by={};all.forEach(it=>{for(let d=it.date;d<=it.end&&d.slice(0,4)==y;d=addDays(d,1))by[d]=(by[d]||0)+1});
  const g=h('div',{class:'grid',style:{gridTemplateColumns:'repeat(auto-fill,minmax(210px,1fr))'}}),t0=todayStr();
@@ -1480,19 +1483,19 @@ function label(){const v=D().ui.view,d=ui.date;if(v==='day')return dLabel(d);if(
 function newEvent(p){eventForm(null,p)}
 App.register({id:'calendar',title:'Kalendarz',icon:'calendar',group:'Życie',order:15,
  render(el){
-  const d=D();if(!ui.ph&&innerWidth<640){ui.ph=true;if(d.ui.view==='week')d.ui.view='3d'}const v=d.ui.view;
+  const d=D();HH=ZS[d.ui.zoom!=null?d.ui.zoom:(innerWidth<640?1:0)]||46;if(!ui.ph&&innerWidth<640){ui.ph=true;if(d.ui.view==='week')d.ui.view='3d'}const v=d.ui.view;
   if(v==='auto'){el.append(h('div',{style:{marginBottom:'12px'}},seg(VIEWS,v,x=>{d.ui.view=x;App.commit()})));const pg=h('div');Auto.page(pg);el.append(pg);return}
-  el.append(h('div',{class:'row wrap',style:{margin:'0 0 12px',gap:'8px'}},ibtn('chevL','Wstecz',()=>{stepDate(-1);App.render()}),h('b',{style:{minWidth:'170px',textAlign:'center',fontSize:'17px'}},label()),ibtn('chevR','Dalej',()=>{stepDate(1);App.render()}),btn('Dziś',()=>{ui.date=todayStr();App.render()},'sm'),h('div',{class:'sp'}),
-   btn('Szukaj',searchUI,'sm','search'),btn('Auto-zapełnij',()=>Auto.open(),'sm','target'),btn('Wolne terminy',freeUI,'sm','target'),btn('Dodaj wydarzenie',()=>eventForm(null,{date:v==='month'||v==='stats'?(mkOf(ui.date)===curMk()?todayStr():ui.date):ui.date}),'primary','plus')));
-  el.append(h('div',{style:{marginBottom:'12px'}},seg(VIEWS,v,x=>{d.ui.view=x;App.commit()}),v==='multi'?h('select',{style:{width:'auto',marginLeft:'8px'},'aria-label':'Liczba tygodni',value:d.ui.weeks,onchange:e=>{d.ui.weeks=+e.target.value;App.commit()}},[2,3,4,6].map(n=>h('option',{value:n},n+' tyg.'))):null));
+  el.append(h('div',{class:'row wrap',style:{margin:'0 0 12px',gap:'8px'}},ibtn('chevL','Wstecz',()=>{stepDate(-1);App.render()}),h('b',{style:{minWidth:'170px',textAlign:'center',fontSize:'17px'}},label()),ibtn('chevR','Dalej',()=>{stepDate(1);App.render()}),btn('Dziś',()=>{ui.date=todayStr();App.render()},'sm'),innerWidth>860?btn(d.ui.side===false?'Pokaż panel':'Ukryj panel',()=>{d.ui.side=d.ui.side===false?true:false;App.commit()},'sm ghost'):null,h('div',{class:'sp'}),
+   btn('Szukaj',searchUI,'sm','search'),btn('Auto-zapełnij',()=>Auto.open(),'sm','target'),btn('Wolne terminy',freeUI,'sm','target'),innerWidth<640?null:btn('Dodaj wydarzenie',()=>eventForm(null,{date:v==='month'||v==='stats'?(mkOf(ui.date)===curMk()?todayStr():ui.date):ui.date}),'primary','plus')));
+  el.append(h('div',{style:{marginBottom:'12px',display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}},seg(VIEWS,v,x=>{d.ui.view=x;App.commit()}),['day','3d','week'].includes(v)?h('div',{style:{display:'inline-flex',alignItems:'center',gap:'6px',marginLeft:'4px',verticalAlign:'middle'}},h('span',{class:'tiny muted'},'Godziny'),seg([['0','S'],['1','M'],['2','L']],String(d.ui.zoom!=null?d.ui.zoom:(innerWidth<640?1:0)),x=>{d.ui.zoom=+x;App.commit()})):null,v==='multi'?h('select',{style:{width:'auto',marginLeft:'8px'},'aria-label':'Liczba tygodni',value:d.ui.weeks,onchange:e=>{d.ui.weeks=+e.target.value;App.commit()}},[2,3,4,6].map(n=>h('option',{value:n},n+' tyg.'))):null));
   const main=h('div',{style:{minWidth:0}});
   if(!visIds().length)main.append(h('div',{class:'card'},empty('Żaden kalendarz nie jest zaznaczony','Zaznacz kalendarze w panelu po lewej albo wybierz zestaw.')));
   else{const dt=ui.date;
    if(v==='day')main.append(timeGrid([dt]));else if(v==='3d')main.append(timeGrid([0,1,2].map(i=>addDays(dt,i))));else if(v==='week'){const s=wkStart(dt);main.append(timeGrid([0,1,2,3,4,5,6].map(i=>addDays(s,i))))}
-   else if(v==='month'){const f=mkOf(dt)+'-01',w=Math.ceil((dow(f)+daysIn(mkOf(dt)))/7);main.append(h('div',{class:'card'},monthCells(f,w,mkOf(dt),3)))}
+   else if(v==='month'){const f=mkOf(dt)+'-01',w=Math.ceil((dow(f)+daysIn(mkOf(dt)))/7);main.append(h('div',{class:'card'},monthCells(f,w,mkOf(dt),3)));if(innerWidth<640){const sd=ui.sel&&mkOf(ui.sel)===mkOf(dt)?ui.sel:(mkOf(todayStr())===mkOf(dt)?todayStr():f),li=items(sd,sd);main.append(h('div',{class:'card',style:{marginTop:'12px'}},h('div',{class:'row',style:{justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}},h('b',null,dLabel(sd)),btn('Dodaj',()=>eventForm(null,{date:sd}),'sm primary','plus')),li.length?li.map(it=>itemRow(it)):h('div',{class:'small muted'},'Brak wydarzeń tego dnia.')))}}
    else if(v==='multi')main.append(h('div',{class:'card'},monthCells(wkStart(dt),d.ui.weeks,null,4)));
    else if(v==='year')main.append(yearView(dt.slice(0,4)));else if(v==='agenda')main.append(agendaView(dt));else if(v==='schedule')main.append(scheduleView(dt));else main.append(statsView(dt))}
-  el.append(h('div',{class:'calwrap'},sideBar(),main))},
+  el.append(h('div',{class:'calwrap'+(d.ui.side===false?' noside':'')},sideBar(),main))},
  widgets:[
   {id:'cal-today',title:'Dziś w kalendarzu',size:2,render(n){const t0=todayStr(),l=items(t0,t0,{all:true}),nx=items(addDays(t0,1),addDays(t0,7),{all:true}).filter(x=>x.kind==='ev').slice(0,3);
    if(!l.length)n.append(empty('Dzień wolny od planów','Nic nie zaplanowano na dziś.'));l.forEach(it=>n.append(itemRow(it)));
@@ -1510,9 +1513,16 @@ document.head.append(h('style',null,`.calwrap{display:grid;grid-template-columns
 .ev{border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 17%,var(--card));padding:1px 6px;border-radius:6px;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;margin-top:2px;line-height:1.5}.ev.done{opacity:.55;text-decoration:line-through}.ev:hover{filter:brightness(.96)}
 .evd{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;vertical-align:middle}
 .tg-r{display:grid}.tg-d{text-align:center;padding:6px 0}.tg-d.today b{background:var(--accent);color:#fff;border-radius:50%;width:30px;height:30px;line-height:30px;margin:0 auto}
-.tg-b{max-height:66vh;overflow:auto;position:relative}.tg-g>div{border-top:1px solid var(--line);padding-left:4px;box-sizing:border-box}.tg-c{position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent ${HH-1}px,var(--line) ${HH-1}px,var(--line) ${HH}px)}.tg-c.today{background-color:var(--accent-soft)}
+.tg-b{max-height:66vh;overflow:auto;position:relative}.tg-g>div{border-top:1px solid var(--line);padding-left:4px;box-sizing:border-box}.tg-c{position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--hh) - 1px),var(--line) calc(var(--hh) - 1px),var(--line) var(--hh))}.tg-c.today{background-color:var(--accent-soft)}
 .tgb{position:absolute;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 22%,var(--card));border-radius:7px;padding:2px 6px;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.15);box-sizing:border-box}.tgb.done{opacity:.55}.tgb.conf{outline:1.5px solid var(--bad)}
 .nowl{position:absolute;left:0;right:0;height:2px;background:var(--bad);z-index:3;pointer-events:none}
+.tgt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--lc,2);overflow:hidden;line-height:1.25;overflow-wrap:anywhere;font-weight:500}
+.tgb{min-width:0}.tgb:hover{z-index:4;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.cal .dc .ev{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.cal .dc .dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px}.cal .dc .dots .evd{width:7px;height:7px;margin:0}.cal .dc.sel{border-color:var(--accent);background:var(--accent-soft)}
+@media(min-width:861px){.cal .dc{min-height:104px}}
+.calwrap.noside{grid-template-columns:minmax(0,1fr)}.calwrap.noside>details{display:none}
+@media(max-width:640px){.cal .dc{min-height:54px;text-align:center}.calwrap{gap:8px}.tg-b{max-height:70vh}}
 @media(max-width:860px){.calwrap{grid-template-columns:1fr}.calside summary{display:block}}`));
 /* przypomnienia i konflikty */
 App.notifiers.push(()=>{const out=[],t0=todayStr(),now=new Date(),nm=now.getHours()*60+now.getMinutes(),go=()=>App.go('calendar');
@@ -4240,7 +4250,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='6.9';App.ver=VER;let reg=null,upd=false;
+const VER='7.0';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const paint=()=>{const on=navigator.onLine;chip.className='btn ghost netchip '+(on?'on':'off');chip.innerHTML='<span class="dot" style="background:'+(on?'var(--good,#30d158)':'var(--warn,#ff9f0a)')+'"></span><span class="nt">'+(on?'Online':'Offline')+'</span>';chip.title=on?'Połączono z internetem. Dane zapisują się na urządzeniu.':'Brak internetu. Aplikacja działa dalej, a dane zapisują się na urządzeniu.'};
 chip.onclick=()=>toast(navigator.onLine?'Online – dane i tak zawsze zapisują się na tym urządzeniu.':'Offline – możesz normalnie pracować, wszystko zapisuje się na urządzeniu.');
