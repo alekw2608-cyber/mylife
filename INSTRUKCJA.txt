@@ -194,3 +194,7 @@ CZĘŚĆ 30 (wersja 6.5)
 - Samouczek ma ilustracje (wygenerowane w Canvie, po 3–7 KB, działają offline) i delikatnie „pływają".
 - Konfetti po zrobieniu zadania lub nawyku (Ustawienia → Wygląd → można wyłączyć; wyłączone też przy „ogranicz ruch" w systemie).
 - Przyciski mają sprężyste „wciśnięcie".
+
+CZĘŚĆ 31 (wersja 6.6)
+- Zadania: przesunięcie w lewo przekłada zadanie na jutro (komunikat z „Cofnij"); w prawo – zrobione. Usuwanie nadal przyciskiem kosza (i przesunięciem w lewo przy zadaniach zakończonych).
+- Zaległe zadania mają przyciski „Jutro" i „+7 dni" – bez otwierania edycji.
