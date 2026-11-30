@@ -256,3 +256,8 @@ CZĘŚĆ 42 — wersja 7.7
 - Eksport CSV/PDF także dla modułów: Zdrowie (pomiary), Ćwiczenia (treningi po seriach), Garderoba, Inwentarz.
 - Ostrzeżenie o starej kopii: jeśli ostatnia kopia ma ponad 30 dni (albo jej nie było), a w koncie jest 50+ wpisów, pojawia się ramka „Kopia zapasowa jest stara” z przyciskami „Zrób kopię teraz” / „Za tydzień” (działa także przy wyłączonej automatycznej kopii).
 - Duże bazy: dane powyżej 1,5 MB są kompresowane przed zaszyfrowaniem. Test: 10 000 transakcji + 5 000 zadań + 5 000 wydarzeń (4,8 MB) wcześniej nie mieściły się w pamięci przeglądarki (limit ~5 MB), teraz zajmują ok. 0,45 MB; odblokowanie ok. 0,4 s, przełączanie modułów <0,15 s.
+
+CZĘŚĆ 43 — wersja 7.8: praca offline od pierwszej chwili
+- Aplikacja zapisuje się na urządzeniu w całości już przy pierwszym otwarciu (razem z ustawieniami synchronizacji), więc można od razu włączyć tryb samolotowy: założyć konto, wpisywać dane i zamykać/otwierać aplikację bez internetu. Konto i dane trzymane są na urządzeniu, a po połączeniu z OneDrive synchronizują się same.
+- Otwieranie z ikony, skrótów i „udostępnij” działa offline (adresy z parametrami też).
+- Do OneDrive potrzebny jest internet tylko przy samym łączeniu konta i dołączaniu nowego urządzenia.

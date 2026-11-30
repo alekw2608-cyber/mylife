@@ -4269,10 +4269,10 @@ App.installCard=()=>{const st=standalone();const steps=iOS?['Otwórz stronę w S
   !web&&!st?h('p',{class:'small warn',style:{marginBottom:0}},'Plik jest otwarty lokalnie, więc przeglądarka nie zainstaluje go jako aplikacji i nie zapisze trybu offline. Wgraj paczkę „MyLife-PWA” na dowolny hosting HTTPS (np. GitHub Pages, Netlify, Cloudflare Pages) i otwórz stamtąd. Dane i tak zostają tylko w Twojej przeglądarce.'):null,
   web&&'serviceWorker' in navigator?h('p',{class:'tiny muted',style:{marginBottom:0}},'Tryb offline: '+(navigator.serviceWorker.controller?'aktywny':'włączy się po ponownym otwarciu strony.')):null)};
 if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l)}catch(e){}
- if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+ if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='7.7';App.ver=VER;let reg=null,upd=false;
+const VER='7.8';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
