@@ -282,3 +282,7 @@ CZĘŚĆ 47 — wersja 8.2
 - Kopia na bieżąco (komputer, Chrome/Edge): po wybraniu folderu (Ustawienia → Kopia zapasowa do pliku → Wybierz folder, np. folder OneDrive) aplikacja ok. 30 s po każdej zmianie zapisuje jeden plik „MyLife-<konto>-aktualna-kopia.json” (zaszyfrowany Twoim hasłem). Można wyłączyć pole wyboru. Po ponownym uruchomieniu przeglądarki może poprosić jednym kliknięciem o zgodę na zapis.
 - Ostrzeżenie „Twoje dane są tylko na tym urządzeniu”: pojawia się, gdy konto nie jest połączone z OneDrive, nie ma kopii na bieżąco ani kopii z ostatnich 14 dni. Przyciski: Połącz z OneDrive / Zrób kopię / Później (7 dni).
 - Ustawienia → Miejsce w pamięci: „Ochrona danych przed automatycznym czyszczeniem: tak/nie” + przycisk „Poproś o ochronę”.
+
+CZĘŚĆ 48 — wersja 8.3
+- Poprawki układu na wąskich ekranach: kalendarz zadań na telefonie pokazuje kolorowe kropki zamiast ściętych tytułów, podgląd notatek ma 2 linie, etykieta „zost.” w kalendarzu budżetu jest skrócona. Sprawdzono 30 modułów przy szerokościach 360 / 768 / 1440 / 1920 px: brak przesuwania w bok.
+- Automatyczne testy: „./test.sh” (szybkie) oraz „./test.sh full” (dodatkowo zapis do IndexedDB, kopia do folderu, tryb samolotowy, przeciąganie w kalendarzu, eksport, synchronizacja OneDrive z drugim urządzeniem).

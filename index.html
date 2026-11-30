@@ -950,7 +950,7 @@ function vCalendar(el){
   const left=r.pool-cum;
   cal.append(h('button',{class:'dc'+(ds===t?' today':'')+(ds===ui.day?' hl':''),style:{textAlign:'left',color:'inherit',font:'inherit'},onclick:()=>{ui.day=ds;App.render()},'aria-label':dLabel(ds)},
    h('div',{class:'n'},d),inc>0?h('div',{class:'tiny good num'},'+'+money(inc).replace(/\s?zł/,'')):null,co>0?h('div',{class:'tiny bad num'},'−'+money(co).replace(/\s?zł/,'')):null,
-   (l.length||ds<=t)&&r.pool!==0?h('div',{class:'tiny muted num'},'zost. '+money(left).replace(/\s?zł/,'')):null))}
+   (l.length||ds<=t)&&r.pool!==0?h('div',{class:'tiny muted num'},(innerWidth<640?String(Math.round(left)):'zost. '+money(left).replace(/\s?zł/,''))):null))}
  el.append(h('div',{class:'card'},cal,h('div',{class:'tiny muted',style:{marginTop:'10px'}},'W komórce dnia: przychód, wydatek oraz ile zostaje z kwoty do rozdysponowania w miesiącu (po odliczeniu wydatków do tego dnia).')));
  if(ui.day&&mkOf(ui.day)===mk){const l=(byDay[ui.day]||[]);
   el.append(h('div',{class:'card',style:{marginTop:'16px'}},h('h3',null,dLabel(ui.day),h('span',{class:'sp'}),btn('Dodaj wpis',()=>entryForm(null,ui.day),'sm primary','plus')),
@@ -1235,7 +1235,7 @@ function vCal(el){
  const nav=h('div',{class:'row',style:{margin:'14px 0 10px'}},ibtn('chevL','Poprzedni',()=>{ui.mk=addMonths(mk,-1);App.render()}),h('b',{style:{minWidth:'150px',textAlign:'center'}},mkLabel(mk)),ibtn('chevR','Następny',()=>{ui.mk=addMonths(mk,1);App.render()}),btn('Dziś',()=>{ui.mk=curMk();App.render()},'sm ghost'));
  const cal=h('div',{class:'cal'});DOW.forEach(d=>cal.append(h('div',{class:'dh'},d)));for(let i=0;i<off;i++)cal.append(h('div'));
  for(let d=1;d<=daysIn(mk);d++){const ds=`${mk}-${pad(d)}`,ts=l.filter(t=>t.due===ds);
-  cal.append(h('button',{class:'dc'+(ds===t0?' today':'')+(ds===ui.day?' hl':''),style:{textAlign:'left',color:'inherit',font:'inherit'},onclick:()=>{ui.day=ds;App.render()}},h('div',{class:'n'},d),ts.slice(0,2).map(t=>h('div',{class:'tiny',style:{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',borderLeft:'3px solid '+CATCOL[t.cat],paddingLeft:'4px',marginTop:'2px',textDecoration:t.status==='done'?'line-through':'none'}},t.title)),ts.length>2?h('div',{class:'tiny muted'},'+'+(ts.length-2)):null))}
+  cal.append(h('button',{class:'dc'+(ds===t0?' today':'')+(ds===ui.day?' hl':''),style:{textAlign:'left',color:'inherit',font:'inherit'},onclick:()=>{ui.day=ds;App.render()}},h('div',{class:'n'},d),innerWidth<640?(ts.length?h('div',{style:{display:'flex',gap:'3px',flexWrap:'wrap',marginTop:'4px'}},ts.slice(0,4).map(t=>h('i',{style:{width:'7px',height:'7px',borderRadius:'50%',background:CATCOL[t.cat],opacity:t.status==='done'?.4:1}})),ts.length>4?h('span',{class:'tiny muted'},'+'+(ts.length-4)):null):null):[ts.slice(0,2).map(t=>h('div',{class:'tiny',style:{display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',overflowWrap:'anywhere',borderLeft:'3px solid '+CATCOL[t.cat],paddingLeft:'4px',marginTop:'2px',textDecoration:t.status==='done'?'line-through':'none'}},t.title)),ts.length>2?h('div',{class:'tiny muted'},'+'+(ts.length-2)):null]))}
  el.append(nav,h('div',{class:'card'},cal));
  if(ui.day){const ds=ui.day;el.append(h('div',{class:'card',style:{marginTop:'14px'}},h('h3',null,dLabel(ds),h('span',{class:'sp'}),btn('Dodaj zadanie',()=>taskForm(null,{due:ds}),'sm primary','plus')),l.filter(t=>t.due===ds).length?l.filter(t=>t.due===ds).map(row):empty('Brak zadań tego dnia')))}}
 function vProjects(el){
@@ -4189,7 +4189,7 @@ function split(el,L,q){
  const sel=L.find(n=>n.id===ui.sel);
  const left=h('div',{style:{display:'flex',flexDirection:'column',gap:'8px',maxHeight:'calc(100vh - 230px)',overflowY:'auto',paddingRight:'4px'}},L.map(n=>h('div',{class:'card',style:{padding:'10px 12px',cursor:'pointer',borderLeft:'4px solid '+(n.color||'transparent'),outline:n.id===ui.sel?'2px solid var(--accent)':'none',minWidth:0},tabindex:'0',role:'button',onclick:()=>{if(n.id===ui.sel)return;ui.cleanup&&ui.cleanup();ui.sel=n.id;App.render()},onkeydown:e=>{if(e.key==='Enter')e.target.click()}},
   h('div',{style:{fontWeight:600,overflowWrap:'anywhere'}},(n.pin?'📌 ':'')+(n.title||(n.list?'Lista':'Bez tytułu'))),
-  h('div',{class:'tiny muted',style:{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},(text(n)||'').replace(/\s+/g,' ').slice(0,70)||'—'),h('div',{class:'tiny muted'},dShort(n.upd)))));
+  h('div',{class:'tiny muted',style:{display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',overflowWrap:'anywhere'}},(text(n)||'').replace(/\s+/g,' ').slice(0,140)||'—'),h('div',{class:'tiny muted'},dShort(n.upd)))));
  const pane=h('div',{class:'card',style:{minWidth:0}});
  el.append(h('div',{style:{display:'grid',gridTemplateColumns:'minmax(240px,320px) minmax(0,1fr)',gap:'16px',alignItems:'start'}},left,pane));
  if(sel)editor(sel,false,pane);else pane.append(h('div',{class:'muted'},'Wybierz notatkę'))}
@@ -4311,7 +4311,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.2';App.ver=VER;let reg=null,upd=false;
+const VER='8.3';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
