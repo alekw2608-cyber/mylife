@@ -266,3 +266,7 @@ CZĘŚĆ 44 — wersja 7.9
 - Wskaźnik synchronizacji nie pokazuje już „Do wysłania” zaraz po dołączeniu nowego urządzenia ani po drobnych zmianach, które aplikacja robi sama (podsumowanie tygodnia, podpowiedzi). Pierwsza synchronizacja rusza ok. 1,5 s po odblokowaniu konta.
 - Kalendarz: wydarzenia można przeciągać na inny dzień także w widokach Agenda i Harmonogram (mysz: przeciągnij; telefon: przytrzymaj ok. pół sekundy).
 - Zdjęcia: kliknięcie zdjęcia w oknie szczegółów (Garderoba, Inwentarz, Jedzenie i inne) otwiera podgląd na pełnym ekranie. Powiększanie: kółko myszy, szczypanie, dwuklik/dwukrotne dotknięcie, klawisze + i −; przeciąganie przesuwa; Esc lub ✕ zamyka.
+
+CZĘŚĆ 45 — wersja 8.0
+- Ostrzeżenie o pamięci: od 60% zapełnienia limitu przeglądarki pojawia się ramka (od 85% – pilna) z przyciskami „Zobacz miejsce”, „Zrób kopię” i „Później” (odkłada na 3 dni, pilna na 1 dzień). Wskazuje moduł, w którym zdjęcia zajmują najwięcej. Ramki przypomnień (pamięć, stara kopia) układają się jedna nad drugą.
+- Podgląd zdjęć z list: na miniaturach w siatkach i listach (Garderoba, Inwentarz – kafelki, Jedzenie i inne) jest znaczek ⤢ otwierający zdjęcie na pełnym ekranie, a na telefonie wystarczy przytrzymać miniaturę. Zwykłe kliknięcie nadal otwiera szczegóły.
