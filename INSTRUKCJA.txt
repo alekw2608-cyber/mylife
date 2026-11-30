@@ -270,3 +270,10 @@ CZĘŚĆ 44 — wersja 7.9
 CZĘŚĆ 45 — wersja 8.0
 - Ostrzeżenie o pamięci: od 60% zapełnienia limitu przeglądarki pojawia się ramka (od 85% – pilna) z przyciskami „Zobacz miejsce”, „Zrób kopię” i „Później” (odkłada na 3 dni, pilna na 1 dzień). Wskazuje moduł, w którym zdjęcia zajmują najwięcej. Ramki przypomnień (pamięć, stara kopia) układają się jedna nad drugą.
 - Podgląd zdjęć z list: na miniaturach w siatkach i listach (Garderoba, Inwentarz – kafelki, Jedzenie i inne) jest znaczek ⤢ otwierający zdjęcie na pełnym ekranie, a na telefonie wystarczy przytrzymać miniaturę. Zwykłe kliknięcie nadal otwiera szczegóły.
+
+CZĘŚĆ 46 — wersja 8.1: główna baza w pamięci urządzenia (bez limitu 5 MB)
+- Dane kont i kopie bazowe synchronizacji zapisują się teraz w IndexedDB (pamięć urządzenia; limit zależy od wolnego miejsca na dysku) zamiast w localStorage (ok. 5 MB). Wszystkie funkcje działają jak wcześniej.
+- Migracja jest automatyczna przy pierwszym uruchomieniu: dane są kopiowane, sprawdzane odczytem zwrotnym i dopiero potem (tylko duże) zwalniane ze starego miejsca. Małe bazy (do ok. 1 MB) zostają dodatkowo także w localStorage jako zapas.
+- Gdy przeglądarka nie udostępnia IndexedDB (np. niektóre tryby prywatne), aplikacja działa po staremu.
+- Aplikacja prosi przeglądarkę o trwałe przechowywanie danych, żeby system nie czyścił ich przy braku miejsca.
+- Ustawienia → Miejsce w pamięci pokazuje zajęte miejsce względem limitu urządzenia.

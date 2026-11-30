@@ -294,6 +294,43 @@ html[data-hand] .modal footer .btn{flex:1}
 </div>
 <div id="toasts" aria-live="polite"></div>
 <script>
+/* ============ PAMIĘĆ GŁÓWNEJ BAZY: IndexedDB zamiast localStorage (brak limitu ~5 MB) ============
+   Klucze z danymi kont (zycie.v1.<konto>) i kopie bazowe synchronizacji (zycie.sbase.*) trafiają do IndexedDB.
+   Reszta kodu nadal używa localStorage.getItem/setItem – te metody są tu "przechwycone" dla wybranych kluczy.
+   Bezpieczeństwo: migracja kopiuje dane, sprawdza odczytem zwrotnym i nic nie kasuje, dopóki nowa kopia nie jest potwierdzona.
+   Bazy do ~1 MB zostają dodatkowo także w localStorage (lustro) – na wypadek problemów z IndexedDB.
+   Gdy IndexedDB jest niedostępne, wszystko działa po staremu (localStorage). */
+(()=>{
+const BIGRE=/^zycie\.(v1\.(?!mode$|accounts$)|sbase\.)/,LSMAX=1e6;
+let S;try{S=window.localStorage}catch(e){S=null}
+const P=Storage.prototype,o={g:P.getItem,s:P.setItem,r:P.removeItem};
+const mem=new Map();let db=null,ok=false,quota=0,pend=new Map(),fl=null,bc=null;
+const isBig=(t,k)=>ok&&t===S&&typeof k==='string'&&BIGRE.test(k);
+const idb=()=>new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('no idb'));const r=indexedDB.open('mylife-main',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))});
+const tx=(mode,fn)=>new Promise((res,rej)=>{const t=db.transaction('kv',mode),st=t.objectStore('kv');let out;try{out=fn(st)}catch(e){return rej(e)}t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abort'))});
+function fail(e){try{console.error('IDB',e)}catch(_){}try{window.toast&&toast('Nie udało się zapisać danych na urządzeniu. Zrób kopię zapasową (Ustawienia) i napisz do autora.')}catch(_){}}
+function flush(){if(fl)return fl;fl=(async()=>{while(pend.size){const batch=[...pend];pend=new Map();try{await tx('readwrite',st=>{batch.forEach(([k,v])=>v===null?st.delete(k):st.put(v,k))})}catch(e){fail(e)}}fl=null})();return fl}
+function mirror(k,v){try{if(v===null||v.length>LSMAX)o.r.call(S,k);else o.s.call(S,k,v)}catch(e){/* lustro opcjonalne – limit localStorage nie boli */}}
+P.getItem=function(k){if(isBig(this,k)){return mem.has(k)?mem.get(k):null}return o.g.call(this,k)};
+P.setItem=function(k,v){if(isBig(this,k)){v=String(v);mem.set(k,v);pend.set(k,v);flush();mirror(k,v);try{bc&&bc.postMessage({k})}catch(e){}return}return o.s.call(this,k,v)};
+P.removeItem=function(k){if(isBig(this,k)){mem.delete(k);pend.set(k,null);flush();mirror(k,null);try{bc&&bc.postMessage({k})}catch(e){}return}return o.r.call(this,k)};
+const ready=(async()=>{
+ if(!S)return;
+ try{db=await idb();
+  const keys=await tx('readonly',st=>st.getAllKeys()),vals=await tx('readonly',st=>st.getAll());keys.forEach((k,i)=>mem.set(k,vals[i]));
+  /* migracja z localStorage: kopiuj → sprawdź → dopiero wtedy ewentualnie zwolnij miejsce (tylko duże wpisy) */
+  const cand=[];for(let i=0;i<S.length;i++){const k=S.key(i);if(k&&BIGRE.test(k)&&!mem.has(k))cand.push(k)}
+  if(cand.length){const vv=cand.map(k=>[k,o.g.call(S,k)]);await tx('readwrite',st=>vv.forEach(([k,v])=>st.put(v,k)));
+   for(const [k,v] of vv){const back=await tx('readonly',st=>st.get(k));if(back!==v)throw new Error('migracja: niezgodność '+k)}
+   vv.forEach(([k,v])=>{mem.set(k,v);if(v.length>LSMAX)o.r.call(S,k)});try{o.s.call(S,'zycie.idb.on','1')}catch(e){}}
+  ok=true;
+  try{if(window.BroadcastChannel){bc=new BroadcastChannel('mylife-main');bc.onmessage=async m=>{const k=m.data&&m.data.k;if(!k||pend.size)return;try{const v=await tx('readonly',st=>st.get(k));if(v===undefined)mem.delete(k);else mem.set(k,v)}catch(e){}}}}catch(e){}
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  try{navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(q=>{quota=q.quota||0}).catch(()=>{})}catch(e){}
+ }catch(e){ok=false;mem.clear();try{console.warn('IndexedDB niedostępne – używam localStorage',e)}catch(_){}}
+})();
+window.Big={ready,ok:()=>ok,quota:()=>quota,bytes:()=>{let n=0;mem.forEach((v,k)=>n+=(k.length+v.length)*2);return n},flush:()=>fl||Promise.resolve()};
+})();
 'use strict';
 /* ============ NARZĘDZIA ============ */
 const $=(s,r=document)=>r.querySelector(s);
@@ -649,7 +686,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  $('#demo-reset').onclick=()=>App.resetDemo(false);
  window.__splash=()=>{const sp=h('div',{id:'splash'},h('div',{class:'sp-mark'},h('span',{class:'sp-ring'}),h('img',{class:'sp-logo',alt:'',src:window.MYLIFE_LOGO||'',width:96,height:96})),h('div',{class:'sp-name'},'MyLife App'),h('div',{class:'sp-sub'},'Twoje życie w jednym miejscu'),h('div',{class:'sp-bar'},h('i')));document.body.append(sp);const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;setTimeout(()=>sp.classList.add('off'),rm?0:1500);setTimeout(()=>sp.remove(),rm?200:2200)};window.__splash();
  const last=localStorage.getItem('zycie.v1.mode');
- $('#start').hidden=true;setTimeout(()=>App.start(),matchMedia('(prefers-reduced-motion:reduce)').matches?0:1000);
+ $('#start').hidden=true;setTimeout(()=>Big.ready.then(()=>App.start()),matchMedia('(prefers-reduced-motion:reduce)').matches?0:1000);
 });
 /* ============ BUDŻET: dane i obliczenia ============ */
 const Budget=(()=>{
@@ -4274,7 +4311,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.0';App.ver=VER;let reg=null,upd=false;
+const VER='8.1';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -5583,8 +5620,8 @@ const kb=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,
 function scan(){const by={};let total=0;
  const walk=(o,top)=>{if(!o||typeof o!=='object')return;for(const k in o){const v=o[k];if(typeof v==='string'){if(v.startsWith('data:image')||v.startsWith('data:application')){by[top]=(by[top]||0)+v.length;total+=v.length}}else if(typeof v==='object')walk(v,top)}};
  const db=App.db||{};for(const m in db)if(m!=='settings')walk(db[m],m);return{by,total}}
-function usage(){let a=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('zycie.')===0)a+=(k.length+localStorage.getItem(k).length)*2}}catch(e){}return a}
-App.spaceInfo=()=>{const u=usage(),p=scan(),pct=Math.min(100,Math.round(u/10485760*100));return{used:u,photos:p.total*2,by:p.by,pct}};
+function usage(){let a=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('zycie.')===0&&!(Big.ok()&&/^zycie\.(v1\.(?!mode$|accounts$)|sbase\.)/.test(k)))a+=(k.length+localStorage.getItem(k).length)*2}}catch(e){}return a+(Big.ok()?Big.bytes():0)}
+App.spaceInfo=()=>{const u=usage(),p=scan(),lim=Big.ok()?(Big.quota()||5e8):10485760,pct=Math.min(100,Math.round(u/lim*100));return{used:u,photos:p.total*2,by:p.by,pct,lim,idb:Big.ok()}};
 App.spaceCard=function(){
  const i=App.spaceInfo(),names={fashion:'Stylizacje i ubrania',budget:'Paragony i wydatki',health:'Zdrowie',inventory:'Inwentarz',notepad:'Notatnik',travel:'Podróże',home:'Dom',kb:'Baza wiedzy',people:'Ludzie',vault:'Sejf',hobby:'Hobby'};
  const top=Object.entries(i.by).sort((a,b)=>b[1]-a[1]).slice(0,5);
@@ -5592,7 +5629,7 @@ App.spaceCard=function(){
  const bar=h('div',{style:{height:'8px',borderRadius:'99px',background:'var(--line,#ddd)',overflow:'hidden',margin:'8px 0'}},h('div',{style:{width:i.pct+'%',height:'100%',background:warn?'var(--warn,#ff9f0a)':'var(--accent,#0a84ff)'}}));
  const ext=App.key&&Blobs.on();const st=h('div',{class:'small muted',id:'blst'},ext?'Zdjęcia są trzymane w osobnej, większej pamięci (zaszyfrowane) – nie zapełniają głównej bazy.':'');
  const card=h('div',{class:'card'},h('h3',null,'Miejsce w pamięci'),
-  h('div',{class:'small'},'Główna baza: ',h('b',null,kb(i.used)),' z ok. 10 MB limitu przeglądarki (',i.pct+'%)'),bar,
+  h('div',{class:'small'},'Główna baza: ',h('b',null,kb(i.used)),i.idb?' w pamięci urządzenia (limit zależy od wolnego miejsca, ok. '+kb(i.lim)+')':' z ok. 10 MB limitu przeglądarki ('+i.pct+'%)'),bar,
   warn?h('div',{class:'small warn',style:{marginBottom:'8px'}},'Pamięć kończy się. Usuń stare zdjęcia (paragony, stylizacje) lub zrób kopię i wyczyść to, czego nie potrzebujesz.'):null,
   h('div',{class:'small muted'},'Zdjęcia i pliki razem: ',h('b',null,kb(i.photos))),st,
   top.length?h('div',{style:{marginTop:'6px'}},top.map(([m,n])=>h('div',{class:'small row',style:{justifyContent:'space-between'}},h('span',null,names[m]||m),h('span',{class:'muted'},kb(n*2))))):null,
