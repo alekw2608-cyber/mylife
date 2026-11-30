@@ -261,3 +261,8 @@ CZĘŚĆ 43 — wersja 7.8: praca offline od pierwszej chwili
 - Aplikacja zapisuje się na urządzeniu w całości już przy pierwszym otwarciu (razem z ustawieniami synchronizacji), więc można od razu włączyć tryb samolotowy: założyć konto, wpisywać dane i zamykać/otwierać aplikację bez internetu. Konto i dane trzymane są na urządzeniu, a po połączeniu z OneDrive synchronizują się same.
 - Otwieranie z ikony, skrótów i „udostępnij” działa offline (adresy z parametrami też).
 - Do OneDrive potrzebny jest internet tylko przy samym łączeniu konta i dołączaniu nowego urządzenia.
+
+CZĘŚĆ 44 — wersja 7.9
+- Wskaźnik synchronizacji nie pokazuje już „Do wysłania” zaraz po dołączeniu nowego urządzenia ani po drobnych zmianach, które aplikacja robi sama (podsumowanie tygodnia, podpowiedzi). Pierwsza synchronizacja rusza ok. 1,5 s po odblokowaniu konta.
+- Kalendarz: wydarzenia można przeciągać na inny dzień także w widokach Agenda i Harmonogram (mysz: przeciągnij; telefon: przytrzymaj ok. pół sekundy).
+- Zdjęcia: kliknięcie zdjęcia w oknie szczegółów (Garderoba, Inwentarz, Jedzenie i inne) otwiera podgląd na pełnym ekranie. Powiększanie: kółko myszy, szczypanie, dwuklik/dwukrotne dotknięcie, klawisze + i −; przeciąganie przesuwa; Esc lub ✕ zamyka.
