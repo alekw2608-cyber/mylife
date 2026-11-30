@@ -277,3 +277,8 @@ CZĘŚĆ 46 — wersja 8.1: główna baza w pamięci urządzenia (bez limitu 5 M
 - Gdy przeglądarka nie udostępnia IndexedDB (np. niektóre tryby prywatne), aplikacja działa po staremu.
 - Aplikacja prosi przeglądarkę o trwałe przechowywanie danych, żeby system nie czyścił ich przy braku miejsca.
 - Ustawienia → Miejsce w pamięci pokazuje zajęte miejsce względem limitu urządzenia.
+
+CZĘŚĆ 47 — wersja 8.2
+- Kopia na bieżąco (komputer, Chrome/Edge): po wybraniu folderu (Ustawienia → Kopia zapasowa do pliku → Wybierz folder, np. folder OneDrive) aplikacja ok. 30 s po każdej zmianie zapisuje jeden plik „MyLife-<konto>-aktualna-kopia.json” (zaszyfrowany Twoim hasłem). Można wyłączyć pole wyboru. Po ponownym uruchomieniu przeglądarki może poprosić jednym kliknięciem o zgodę na zapis.
+- Ostrzeżenie „Twoje dane są tylko na tym urządzeniu”: pojawia się, gdy konto nie jest połączone z OneDrive, nie ma kopii na bieżąco ani kopii z ostatnich 14 dni. Przyciski: Połącz z OneDrive / Zrób kopię / Później (7 dni).
+- Ustawienia → Miejsce w pamięci: „Ochrona danych przed automatycznym czyszczeniem: tak/nie” + przycisk „Poproś o ochronę”.

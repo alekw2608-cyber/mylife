@@ -325,11 +325,11 @@ const ready=(async()=>{
    vv.forEach(([k,v])=>{mem.set(k,v);if(v.length>LSMAX)o.r.call(S,k)});try{o.s.call(S,'zycie.idb.on','1')}catch(e){}}
   ok=true;
   try{if(window.BroadcastChannel){bc=new BroadcastChannel('mylife-main');bc.onmessage=async m=>{const k=m.data&&m.data.k;if(!k||pend.size)return;try{const v=await tx('readonly',st=>st.get(k));if(v===undefined)mem.delete(k);else mem.set(k,v)}catch(e){}}}}catch(e){}
-  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  try{navigator.storage&&navigator.storage.persisted&&navigator.storage.persisted().then(v=>{Big.persisted=v;if(!v&&navigator.storage.persist)navigator.storage.persist().then(r=>{Big.persisted=r}).catch(()=>{})}).catch(()=>{})}catch(e){}
   try{navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(q=>{quota=q.quota||0}).catch(()=>{})}catch(e){}
  }catch(e){ok=false;mem.clear();try{console.warn('IndexedDB niedostępne – używam localStorage',e)}catch(_){}}
 })();
-window.Big={ready,ok:()=>ok,quota:()=>quota,bytes:()=>{let n=0;mem.forEach((v,k)=>n+=(k.length+v.length)*2);return n},flush:()=>fl||Promise.resolve()};
+window.Big={ready,persisted:null,persist:async()=>{try{const r=await navigator.storage.persist();Big.persisted=r;return r}catch(e){return false}},ok:()=>ok,quota:()=>quota,bytes:()=>{let n=0;mem.forEach((v,k)=>n+=(k.length+v.length)*2);return n},flush:()=>fl||Promise.resolve()};
 })();
 'use strict';
 /* ============ NARZĘDZIA ============ */
@@ -4311,7 +4311,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.1';App.ver=VER;let reg=null,upd=false;
+const VER='8.2';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -5632,8 +5632,10 @@ App.spaceCard=function(){
   h('div',{class:'small'},'Główna baza: ',h('b',null,kb(i.used)),i.idb?' w pamięci urządzenia (limit zależy od wolnego miejsca, ok. '+kb(i.lim)+')':' z ok. 10 MB limitu przeglądarki ('+i.pct+'%)'),bar,
   warn?h('div',{class:'small warn',style:{marginBottom:'8px'}},'Pamięć kończy się. Usuń stare zdjęcia (paragony, stylizacje) lub zrób kopię i wyczyść to, czego nie potrzebujesz.'):null,
   h('div',{class:'small muted'},'Zdjęcia i pliki razem: ',h('b',null,kb(i.photos))),st,
+  h('div',{class:'small',id:'bkpers',style:{marginTop:'6px'}}),
   top.length?h('div',{style:{marginTop:'6px'}},top.map(([m,n])=>h('div',{class:'small row',style:{justifyContent:'space-between'}},h('span',null,names[m]||m),h('span',{class:'muted'},kb(n*2))))):null,
   ext?h('div',{style:{marginTop:'8px'}},btn('Wyczyść nieużywane zdjęcia',async()=>{const n=await Blobs.gc(App.mode,App.key);toast(n<0?'Nie udało się sprawdzić historii – spróbuj później':n?'Usunięto '+n+' nieużywanych plików':'Nie ma nic do wyczyszczenia')},'sm')):null);
+ {const el=card.querySelector('#bkpers'),show=async()=>{let p=null;try{p=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():null}catch(e){}el.innerHTML='';el.append(document.createTextNode('Ochrona danych przed automatycznym czyszczeniem przez system: '),h('b',{style:{color:p?'var(--good,#30d158)':'var(--warn,#ff9f0a)'}},p===null?'nieznana':p?'tak':'nie'));if(p===false)el.append(document.createTextNode(' '),btn('Poproś o ochronę',async()=>{const r=await Big.persist();toast(r?'Dane są teraz chronione':'Przeglądarka odmówiła – zainstaluj aplikację na ekranie głównym i używaj jej regularnie, a ochrona zwykle włącza się sama');show()},'sm'))};show()}
  if(ext)Blobs.stats(App.mode).then(async s=>{let t='Osobna pamięć zdjęć: '+s.n+' plików, '+kb(s.bytes);try{const q=await navigator.storage.estimate();if(q.quota)t+=' · łącznie w przeglądarce '+kb(q.usage)+' z '+kb(q.quota)}catch(x){}const el=card.querySelector('#blst');if(el)el.textContent=t});
  return card};
 /* wspólny pojemnik na ramki-przypomnienia (nie nakładają się na siebie) */
@@ -5665,6 +5667,21 @@ async function toFolder(ask){const dir=await idbGet('dir');if(!dir||!(await perm
   const names=[];for await(const [n] of dir.entries())if(/^zycie-kopia(-zaszyfrowana)?-\d{4}-\d{2}-\d{2}\.json$/.test(n))names.push(n);names.sort().reverse();
   for(const n of names.slice(8)){try{await dir.removeEntry(n)}catch(e){}}return dir.name||true}catch(e){console.error(e);return false}}
 App.backupNow=async()=>{const r=await toFolder(true);if(r){toast('Kopia zapisana w folderze „'+r+'"');App.render();return}await App.exportJSON();App.render();toast('Kopia pobrana')};
+
+/* ---------- Kopia "na bieżąco": jeden plik w wybranym folderze, odświeżany ~30 s po każdej zmianie ---------- */
+let mt=0,needPerm=false;const safe=s=>String(s||'konto').replace(/[^\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ-]+/g,'_').slice(0,30);
+const mkey=()=>'zycie.mirror.at.'+App.mode;
+async function mirror(ask){const a=App,s=a.db&&a.db.settings;if(!s||a.mode==='demo'||s.mirror===false||!a.key)return false;
+ const dir=await idbGet('dir');if(!dir)return false;if(!(await perm(dir,ask))){needPerm=true;try{barPerm()}catch(e){}return false}
+ try{await a._p;const text=await a.fullEnv();const f=await dir.getFileHandle('MyLife-'+safe(a.accName(a.mode))+'-aktualna-kopia.json',{create:true}),w=await f.createWritable();await w.write(text);await w.close();needPerm=false;try{localStorage.setItem(mkey(),new Date().toISOString())}catch(e){}const bp=document.getElementById('bk-perm');if(bp)bp.remove();
+  const el=document.getElementById('mirst');if(el)el.textContent=mirTxt();return true}catch(e){console.error(e);return false}}
+const mirTxt=()=>{let t=null;try{t=localStorage.getItem(mkey())}catch(e){}return t?'Ostatni zapis na bieżąco: '+new Date(t).toLocaleString('pl-PL'):'Jeszcze nie zapisano na bieżąco.'};
+App._mirror=mirror;function schedMirror(){clearTimeout(mt);mt=setTimeout(()=>{mirror(false).catch(()=>{})},30000)}
+const sv0=App.save;App.save=function(){const r=sv0.apply(this,arguments);try{if(this.mode&&this.mode!=='demo')schedMirror()}catch(e){}return r};
+function barPerm(){if(document.getElementById('bk-perm')||barPerm.off)return;const bar=document.createElement('div');bar.id='bk-perm';bar.setAttribute('role','alert');bar.style.cssText=App.barStyle;
+ bar.append(h('div',{style:{fontWeight:700,marginBottom:'4px'}},'Zezwól na zapis kopii w folderze'),h('div',{class:'small muted',style:{marginBottom:'10px'}},'Przeglądarka po ponownym uruchomieniu prosi o zgodę na zapis w wybranym folderze. Jedno kliknięcie wystarczy.'),
+  h('div',{class:'row wrap',style:{gap:'8px'}},btn('Zezwól',async()=>{const ok=await mirror(true);if(ok)toast('Kopia zapisana w folderze')},'primary'),btn('Nie teraz',()=>{barPerm.off=true;bar.remove()},'ghost')));App.bars().append(bar)}
+setTimeout(()=>{},0);
 let chk=false;
 async function check(){const s=App.db&&App.db.settings;if(!s||App.mode==='demo'||s.autoBackup==='off')return;
  const last=s.lastBackup?new Date(s.lastBackup).getTime():0;if(Date.now()-last<7*864e5)return;if(!last&&App.db.created&&Date.now()-new Date(App.db.created)<3*864e5)return;
@@ -5673,7 +5690,18 @@ async function check(){const s=App.db&&App.db.settings;if(!s||App.mode==='demo'|
  const dn=last?Math.floor((Date.now()-last)/864e5):null;
  confirmBox(dn===null?'Nie masz jeszcze kopii zapasowej tego konta. Pobrać ją teraz?':'Ostatnia kopia ma '+dn+' dni. Pobrać nową?',()=>{App.exportJSON().then(()=>{App.render();toast('Kopia pobrana')})},{yes:'Pobierz kopię',danger:false})}
 const r0=App.render;
-App.render=function(){const r=r0.apply(this,arguments);if(this.db&&!chk){chk=true;setTimeout(()=>{check().catch(console.error);setTimeout(stale,2500)},5000)}return r};
+App.render=function(){const r=r0.apply(this,arguments);if(this.db&&!chk){chk=true;setTimeout(()=>{check().catch(console.error);setTimeout(stale,2500);setTimeout(()=>{mirror(false).catch(()=>{});noCloud()},4000)},5000)}return r};
+
+/* ---------- Ostrzeżenie: dane tylko na tym urządzeniu (brak OneDrive, brak kopii na bieżąco i brak świeżej kopii) ---------- */
+function noCloud(){const a=App,s=a.db&&a.db.settings;if(!s||a.mode==='demo'||document.getElementById('bk-nocloud'))return;
+ let od='local';try{od=OD.status().k}catch(e){}if(od!=='local')return;if(count(a.db)<10)return;
+ let mir=null;try{mir=localStorage.getItem(mkey())}catch(e){}if(mir&&Date.now()-new Date(mir)<14*864e5)return;
+ const last=s.lastBackup?new Date(s.lastBackup).getTime():0;if(last&&Date.now()-last<14*864e5)return;
+ const k='zycie.nocloud.'+a.mode;try{if(Date.now()<+localStorage.getItem(k))return}catch(e){}
+ const bar=document.createElement('div');bar.id='bk-nocloud';bar.setAttribute('role','alert');bar.style.cssText=App.barStyle;
+ bar.append(h('div',{style:{fontWeight:700,marginBottom:'4px'}},'Twoje dane są tylko na tym urządzeniu'),h('div',{class:'small muted',style:{marginBottom:'10px'}},'Wyczyszczenie danych przeglądarki, odinstalowanie aplikacji albo awaria telefonu skasuje wszystko. Połącz konto z OneDrive albo zrób kopię do pliku.'),
+  h('div',{class:'row wrap',style:{gap:'8px'}},btn('Połącz z OneDrive',()=>{bar.remove();App.go('settings')},'primary'),btn('Zrób kopię',async()=>{bar.remove();await App.backupNow()},''),btn('Później',()=>{try{localStorage.setItem(k,String(Date.now()+7*864e5))}catch(e){}bar.remove()},'ghost')));App.bars().append(bar)}
+App._noCloud=()=>noCloud();
 /* ---------- Ostrzeżenie: kopia starsza niż miesiąc, a danych dużo ---------- */
 App._stale=()=>stale();function stale(){const a=App,s=a.db&&a.db.settings;if(!s||a.mode==='demo'||document.getElementById('bk-stale'))return;
  const last=s.lastBackup?new Date(s.lastBackup).getTime():(a.db.created?new Date(a.db.created).getTime():0);if(!last)return;
@@ -5689,6 +5717,8 @@ App.backupCard=function(){const s=App.db.settings;let nm='';
   h('div',{class:'small muted',style:{marginTop:0,marginBottom:'8px'}},'Raz w tygodniu aplikacja zapisze (lub przypomni o) kopii konta w pliku. Na komputerze z Chrome/Edge możesz wskazać folder, a wtedy zapis dzieje się sam, bez pytania.'),
   h('div',{class:'field'},seg([['weekly','Co tydzień'],['off','Wyłączona']],s.autoBackup==='off'?'off':'weekly',v=>{s.autoBackup=v;App.save();App.render()})),
   h('div',{class:'small',id:'bkdir',style:{marginBottom:'8px'}}),
+  h('label',{class:'row',style:{gap:'8px',margin:'0 0 6px',alignItems:'center'}},h('input',{type:'checkbox',checked:s.mirror!==false,onchange:e=>{s.mirror=e.target.checked;App.save();if(s.mirror)mirror(true)}}),h('span',{class:'small'},'Zapisuj aktualną kopię w folderze na bieżąco (ok. 30 s po zmianie, jeden plik)')),
+  h('div',{class:'tiny muted',id:'mirst',style:{marginBottom:'8px'}},mirTxt()),
   h('div',{class:'row wrap'},btn('Zrób kopię teraz',()=>App.backupNow(),'primary','download'),btn('Sprawdź plik kopii',()=>verifyBackup(),'','check'),
    window.showDirectoryPicker?btn('Wybierz folder',async()=>{try{const d=await window.showDirectoryPicker({mode:'readwrite',id:'mylife'});await idbSet('dir',d);toast('Folder ustawiony: '+d.name);App.render()}catch(e){}},'','folder'):null));
  idbGet('dir').then(d=>{const el=card.querySelector('#bkdir');if(el)el.textContent=d?'Folder kopii: '+d.name:(window.showDirectoryPicker?'Folder nie wybrany – kopia będzie pobierana jako plik.':'Ta przeglądarka pobiera kopię jako plik.')});
