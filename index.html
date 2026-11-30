@@ -2741,8 +2741,12 @@ const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=0x8000)s+=S
 const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const ok=()=>!!(window.crypto&&crypto.subtle);
 async function derive(pw,salt,iter){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter||250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function seal(key,data){const iv=crypto.getRandomValues(new Uint8Array(12));const txt=typeof data==='string'?data:JSON.stringify(data);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(txt));return{i:b64(iv),c:b64(ct)}}
-async function open(key,box){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(box.i)},key,unb(box.c));return JSON.parse(dec.decode(pt))}
+const gz=async(u8,m)=>new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new (m==='c'?CompressionStream:DecompressionStream)('gzip'))).arrayBuffer());
+async function seal(key,data){const iv=crypto.getRandomValues(new Uint8Array(12));const txt=typeof data==='string'?data:JSON.stringify(data);let bytes=enc.encode(txt),z=0;
+ /* duże bazy (>1,5 MB) kompresujemy przed szyfrowaniem – inaczej nie mieszczą się w limicie ~5 MB przeglądarki */
+ if(bytes.length>1.5e6&&typeof CompressionStream!=='undefined'){try{bytes=await gz(bytes,'c');z=1}catch(e){bytes=enc.encode(txt)}}
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes);const o={i:b64(iv),c:b64(ct)};if(z)o.z=1;return o}
+async function open(key,box){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(box.i)},key,unb(box.c));if(box.z){if(typeof DecompressionStream==='undefined')throw new Error('Ta przeglądarka nie obsługuje skompresowanych danych');return JSON.parse(dec.decode(await gz(new Uint8Array(pt),'d')))}return JSON.parse(dec.decode(pt))}
 const rand=n=>crypto.getRandomValues(new Uint8Array(n));
 /* siła hasła: szacunek entropii z zestawu znaków i długości */
 function strength(p){if(!p)return{bits:0,label:'brak',lvl:0};let cs=0;if(/[a-z]/.test(p))cs+=26;if(/[A-Z]/.test(p))cs+=26;if(/\d/.test(p))cs+=10;if(/[^A-Za-z0-9]/.test(p))cs+=33;let bits=Math.log2(cs||1)*p.length;
@@ -4268,7 +4272,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='7.6';App.ver=VER;let reg=null,upd=false;
+const VER='7.7';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -5614,7 +5618,17 @@ async function check(){const s=App.db&&App.db.settings;if(!s||App.mode==='demo'|
  const dn=last?Math.floor((Date.now()-last)/864e5):null;
  confirmBox(dn===null?'Nie masz jeszcze kopii zapasowej tego konta. Pobrać ją teraz?':'Ostatnia kopia ma '+dn+' dni. Pobrać nową?',()=>{App.exportJSON().then(()=>{App.render();toast('Kopia pobrana')})},{yes:'Pobierz kopię',danger:false})}
 const r0=App.render;
-App.render=function(){const r=r0.apply(this,arguments);if(this.db&&!chk){chk=true;setTimeout(()=>{check().catch(console.error)},5000)}return r};
+App.render=function(){const r=r0.apply(this,arguments);if(this.db&&!chk){chk=true;setTimeout(()=>{check().catch(console.error);setTimeout(stale,2500)},5000)}return r};
+/* ---------- Ostrzeżenie: kopia starsza niż miesiąc, a danych dużo ---------- */
+App._stale=()=>stale();function stale(){const a=App,s=a.db&&a.db.settings;if(!s||a.mode==='demo'||document.getElementById('bk-stale'))return;
+ const last=s.lastBackup?new Date(s.lastBackup).getTime():(a.db.created?new Date(a.db.created).getTime():0);if(!last)return;
+ const days=Math.floor((Date.now()-last)/864e5);if(days<30||count(a.db)<50)return;
+ const k='zycie.bk.stale.'+a.mode;try{if(Date.now()<+localStorage.getItem(k))return}catch(e){}
+ const bar=document.createElement('div');bar.id='bk-stale';bar.setAttribute('role','alert');bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:8800;width:min(440px,calc(100vw - 24px));background:var(--card,#fff);color:var(--text,#111);border:1px solid var(--warn,#ff9f0a);border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:14px';
+ bar.append(h('div',{style:{fontWeight:700,marginBottom:'4px'}},'Kopia zapasowa jest stara'),h('div',{class:'small muted',style:{marginBottom:'10px'}},(s.lastBackup?'Ostatnia kopia ma '+days+' dni':'Nie robiłeś kopii od '+days+' dni')+', a masz '+count(a.db)+' wpisów. Zrób kopię, żeby nic nie przepadło.'),
+  h('div',{class:'row wrap',style:{gap:'8px'}},btn('Zrób kopię teraz',async()=>{bar.remove();await App.backupNow()},'primary','download'),btn('Za tydzień',()=>{try{localStorage.setItem(k,String(Date.now()+7*864e5))}catch(e){}bar.remove()},'ghost')));
+ document.body.append(bar)}
+
 App.backupCard=function(){const s=App.db.settings;let nm='';
  const card=h('div',{class:'card'},h('h3',null,'Kopia zapasowa do pliku'),
   h('div',{class:'small muted',style:{marginTop:0,marginBottom:'8px'}},'Raz w tygodniu aplikacja zapisze (lub przypomni o) kopii konta w pliku. Na komputerze z Chrome/Edge możesz wskazać folder, a wtedy zapis dzieje się sam, bez pytania.'),
@@ -5794,6 +5808,13 @@ const SETS={
  habits:{name:'nawyki',title:'Nawyki',get(o){o=o||{};const H=A.db.habits,per=o.per||'30',mk=per==='cur'?todayStr().slice(0,7):per==='prev'?addMonths(todayStr().slice(0,7),-1):null,ds=mk?Array.from({length:daysIn(mk)},(_,i)=>mk+'-'+pad(i+1)):days(+per),DN=['Pn','Wt','Śr','Cz','Pt','So','Nd'];
   const rows=[['Nawyk','Dni tygodnia','Wykonań w okresie','Wykonań łącznie',...ds]];
   (H.items||[]).filter(x=>!x.archived).forEach(x=>{const l=(H.log||{})[x.id]||{};rows.push([x.name,(x.days||[]).map(i=>DN[i]).join(' '),ds.filter(d=>l[d]).length,Object.keys(l).length,...ds.map(d=>l[d]?'✓':'')])});return rows}},
+ health:{name:'pomiary-zdrowotne',title:'Pomiary zdrowotne',get(){const HM={bp:'Ciśnienie (mmHg)',pulse:'Tętno (/min)',temp:'Temperatura (°C)',glucose:'Glukoza (mg/dl)',spo2:'Saturacja (%)',weight:'Masa ciała (kg)'};
+  const rows=[['Data','Godzina','Pomiar','Wartość','Wartość 2 (rozkurczowe)','Notatka']];((A.db.health||{}).meas||[]).slice().sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''))).forEach(m=>rows.push([m.date||'',m.time||'',HM[m.type]||m.type||'',String(m.v??'').replace('.',','),String(m.v2??'').replace('.',','),m.note||'']));return rows}},
+ fitness:{name:'treningi',title:'Treningi',get(){const F=A.db.fitness,en=id=>((F.ex||[]).find(x=>x.id===id)||{}).name||id||'';
+  const rows=[['Data','Trening','Ćwiczenie','Powtórzenia','Ciężar (kg)','Czas (min)','Dystans (km)','RPE','Notatka']];(F.sessions||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(s=>{const st=(s.sets||[]).filter(x=>x.done!==false);if(!st.length)rows.push([s.date||'',s.name||'','','','',s.min||'','',s.rpe||'',s.note||'']);st.forEach(x=>rows.push([s.date||'',s.name||'',en(x.ex),x.reps||'',x.w||'',x.min||'',x.km||'',s.rpe||'',s.note||'']))});return rows}},
+ fashion:{name:'garderoba',title:'Garderoba',get(){const rows=[['Nazwa','Kategoria','Kolor','Marka','Rozmiar','Cena','Data zakupu','Status','Ulubione']];((A.db.fashion||{}).items||[]).forEach(i=>rows.push([i.name||'',i.cat||'',i.color||'',i.brand||'',i.size||'',String(i.price??'').replace('.',','),i.bought||'',i.status||'',i.fav?'tak':'']));return rows}},
+ inventory:{name:'inwentarz',title:'Inwentarz',get(){const I=A.db.inv,cn=id=>((I.cats||[]).find(c=>c.id===id)||{}).name||id||'',ln=id=>((I.locs||[]).find(c=>c.id===id)||{}).name||id||'';
+  const rows=[['Kod','Nazwa','Kategoria','Lokalizacja','Ilość','Jednostka','Cena','Wartość','Data zakupu','Gwarancja do','Stan','Nr seryjny']];(I.items||[]).filter(i=>!i.archived).forEach(i=>rows.push([i.code||'',i.name||'',cn(i.cat),ln(i.loc),i.qty??'',i.unit||'',String(i.price??'').replace('.',','),String(i.value??'').replace('.',','),i.date||'',i.warrantyEnd||'',i.cond||'',i.serial||'']));return rows}},
  budget:{name:'budzet',title:'Transakcje',get(o){o=o||{};const B=Budget.B(),mk=o.mk||todayStr().slice(0,7);
   const rows=[['Data','Rodzaj','Kategoria','Podkategoria','Od/dla','Wydarzenie','Opis','Forma','Waluta','Kwota']];
   (B.entries||[]).filter(e=>e.date&&e.date.slice(0,7)===mk&&(!o.kind||o.kind==='all'||(o.kind==='income')===(e.type==='income'))).sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>rows.push([e.date,e.type==='income'?'przychód':'koszt',Budget.catName(e.catId,e.type),e.sub||'',e.party||'',e.title||'',e.desc||'',e.method==='cash'?'gotówka':'karta',e.cur||'',String(e.amount).replace('.',',')]));return rows}}
@@ -5802,7 +5823,7 @@ const OPT={
  tasks:()=>[['show','Które zadania',[['all','Wszystkie'],['open','Tylko niezrobione'],['done','Tylko zrobione']]],['cat','Kategoria',[['','Wszystkie'],...Object.entries(CATS)]]],
  habits:()=>[['per','Okres',[['30','Ostatnie 30 dni'],['60','Ostatnie 60 dni'],['90','Ostatnie 90 dni'],['cur','Ten miesiąc'],['prev','Poprzedni miesiąc']]]],
  budget:()=>[['mk','Miesiąc',null],['kind','Rodzaj',[['all','Przychody i koszty'],['cost','Tylko koszty'],['income','Tylko przychody']]]]};
-function ask(id,fn){const o={},f=OPT[id](),box=h('div',{class:'col',style:{gap:'12px'}});
+function ask(id,fn){if(!OPT[id])return fn({});const o={},f=OPT[id](),box=h('div',{class:'col',style:{gap:'12px'}});
  f.forEach(([k,l,opts])=>{let inp;if(opts){inp=h('select',{onchange:e=>o[k]=e.target.value},opts.map(([v,t])=>h('option',{value:v},t)));o[k]=opts[0][0]}else{inp=h('input',{type:'month',value:todayStr().slice(0,7),onchange:e=>o[k]=e.target.value||todayStr().slice(0,7)});o[k]=todayStr().slice(0,7)}
   box.append(h('div',{class:'field',style:{margin:0}},h('label',null,l),inp))});
  const close=modal({title:'Zakres eksportu – '+SETS[id].title,body:box,actions:[btn('Eksportuj',()=>{close();fn(o)},'primary'),btn('Anuluj',()=>close(),'ghost')]})}
