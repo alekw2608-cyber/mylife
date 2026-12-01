@@ -301,3 +301,12 @@ CZĘŚĆ 50 — wersja 8.5 (dopracowane animacje)
 - Nawyki: płomyk serii „podskakuje” po zaznaczeniu nawyku.
 - Wykresy liniowe „rysują się” po wejściu do modułu; sekcje rozwijane i przełączniki (segmenty) mają płynniejszy ruch.
 - Wszystko wyłącza się przy ustawieniu systemu „ogranicz ruch”.
+
+CZĘŚĆ 51 — wersja 8.6 (narzędzia)
+- Twój rok w liczbach: Analizy lub Ustawienia → „Pokaż podsumowanie roku” (albo Ctrl+K → „rok”). Obraz (wydatki, nawyki, treningi, cele, podróże, zadania, wydatki miesiąc po miesiącu) powstaje na urządzeniu; „Zapisz jako obraz” pobiera PNG lub otwiera udostępnianie w telefonie.
+- Przegląd tygodnia: w poniedziałek i wtorek pojawia się przypomnienie „Przegląd zeszłego tygodnia jest gotowy” (Dashboard → Powiadomienia), a klik otwiera go od razu.
+- Ustawienia → Narzędzia: Szukaj duplikatów (zadania, osoby, wydatki, wydarzenia, notatki; „Zostaw jedną” usuwa kopie do kosza na 30 dni, a przy osobach scala puste pola), Wspólna lista (plik), Szablony list zakupów.
+- Wspólna lista: wyślij plik listy (zakupy dom, zakupy jedzenie, zadania) drugiej osobie; ona wczytuje go u siebie. Nowe pozycje się dodają, „zrobione” zostaje zaznaczone. Bez wspólnego konta.
+- Szablony list zakupów: 4 gotowe + własne („Zapisz bieżącą listę jako szablon”). Przyciski także na listach zakupów w modułach Dom i Jedzenie.
+- Ctrl+K: nowe polecenia (rok, duplikaty, wspólna lista, szablony, motyw, blokada, kopia zapasowa). Zapisane wyszukiwania: „Zapisz to wyszukiwanie” w oknie szukania.
+- Cele oszczędnościowe: wykres postępu wpłat z linią celu.
