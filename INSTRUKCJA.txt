@@ -286,3 +286,10 @@ CZĘŚĆ 47 — wersja 8.2
 CZĘŚĆ 48 — wersja 8.3
 - Poprawki układu na wąskich ekranach: kalendarz zadań na telefonie pokazuje kolorowe kropki zamiast ściętych tytułów, podgląd notatek ma 2 linie, etykieta „zost.” w kalendarzu budżetu jest skrócona. Sprawdzono 30 modułów przy szerokościach 360 / 768 / 1440 / 1920 px: brak przesuwania w bok.
 - Automatyczne testy: „./test.sh” (szybkie) oraz „./test.sh full” (dodatkowo zapis do IndexedDB, kopia do folderu, tryb samolotowy, przeciąganie w kalendarzu, eksport, synchronizacja OneDrive z drugim urządzeniem).
+
+CZĘŚĆ 49 — wersja 8.4 (oprawa graficzna w stylu logo)
+- Menu: każda ikona modułu jest na kafelku z niebieskim gradientem jak w logo; odcień zależy od grupy. Moduły mają teraz różne ikony (Przygotowanie, Baza wiedzy, Gra i Przeprowadzka dostały własne).
+- Animacje: liczby w kafelkach „dorastają” po wejściu do modułu; odhaczenie pola daje falę w kolorze akcentu; wciśnięcie przycisku lekko się „zapada”; zmiana motywu jest płynna; ukończenie celu uruchamia konfetti (teraz w odcieniach niebieskiego). Przy ustawieniu systemu „ogranicz ruch” animacje są wyłączone.
+- Ustawienia → Motyw: nowy „Czarny” (prawdziwa czerń dla ekranów OLED). Kolor akcentu: więcej gotowych kolorów z palety logo oraz własny kolor; jasne tło akcentu dopasowuje się do wybranego koloru.
+- Ustawienia: „Delikatna wibracja przy akcjach” (telefony z Androidem; iPhone nie wspiera wibracji w przeglądarce).
+- Testy: „./test.sh full” ma nową grupę [7] Grafika.
