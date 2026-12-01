@@ -293,3 +293,11 @@ CZĘŚĆ 49 — wersja 8.4 (oprawa graficzna w stylu logo)
 - Ustawienia → Motyw: nowy „Czarny” (prawdziwa czerń dla ekranów OLED). Kolor akcentu: więcej gotowych kolorów z palety logo oraz własny kolor; jasne tło akcentu dopasowuje się do wybranego koloru.
 - Ustawienia: „Delikatna wibracja przy akcjach” (telefony z Androidem; iPhone nie wspiera wibracji w przeglądarce).
 - Testy: „./test.sh full” ma nową grupę [7] Grafika.
+
+CZĘŚĆ 50 — wersja 8.5 (dopracowane animacje)
+- Zadania: po odhaczeniu tytuł się przekreśla, a wiersz płynnie się zwija, dopiero potem lista się odświeża.
+- Okna na telefonie: ściągnięcie okna palcem w dół zamyka je (krótkie pociągnięcie wraca ze sprężystym odbiciem).
+- Dolny pasek: podświetlenie płynnie przesuwa się między zakładkami.
+- Nawyki: płomyk serii „podskakuje” po zaznaczeniu nawyku.
+- Wykresy liniowe „rysują się” po wejściu do modułu; sekcje rozwijane i przełączniki (segmenty) mają płynniejszy ruch.
+- Wszystko wyłącza się przy ustawieniu systemu „ogranicz ruch”.
