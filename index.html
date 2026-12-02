@@ -560,7 +560,7 @@ function modal({title,body,actions,wide,onClose}){
   ovl.append(m);document.body.append(ovl);
   const kd=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',kd);
   function close(){document.removeEventListener('keydown',kd);ovl.remove();onClose&&onClose()}
-  setTimeout(()=>{const f=$('input:not([type=checkbox]),select,textarea',m);f&&f.focus()},30);
+  setTimeout(()=>{if(m.contains(document.activeElement)&&document.activeElement!==m)return;const f=$('input:not([type=checkbox]),select,textarea',m);f&&f.focus()},30);
   return close}
 function confirmBox(text,onYes,{yes='Usuń',danger=true}={}){
   const close=modal({title:'Potwierdź',body:h('p',null,text),actions:[h('button',{class:'btn',onclick:()=>close()},'Anuluj'),h('button',{class:'btn '+(danger?'danger':'primary'),onclick:()=>{close();onYes()}},yes)]})}
@@ -1136,7 +1136,10 @@ const CATS=[['work','Praca'],['study','Nauka'],['home','Dom'],['private','Prywat
 const CATCOL={work:'#5e5ce6',study:'#bf5af2',home:'#34c759',private:'#ff9f0a'};
 const catL=c=>(CATS.find(x=>x[0]===c)||[0,'—'])[1];
 const PRL={1:'Wysoki',2:'Średni',3:'Niski'},PRC={1:'bad',2:'warn',3:''};
-const ui={view:'list',f:{cat:'',q:'',show:'open'},mk:curMk(),day:null};
+const ui={view:'list',f:{cat:'',q:'',show:'open'},mk:curMk(),day:null,sel:null};
+/* pamięć widoku: ostatnia zakładka i filtry wracają po ponownym otwarciu (tylko na tym urządzeniu) */
+try{const m=JSON.parse(localStorage.getItem('mylife.ui.tasks')||'null');if(m){if(['list','horizon','kanban','cal','projects'].includes(m.view))ui.view=m.view;if(typeof m.cat==='string')ui.f.cat=m.cat;if(['open','all','done'].includes(m.show))ui.f.show=m.show}}catch(e){}
+const rememberUi=()=>{try{localStorage.setItem('mylife.ui.tasks',JSON.stringify({view:ui.view,cat:ui.f.cat,show:ui.f.show}))}catch(e){}};
 const changed=t=>{App.log('Zadania: '+t);App.commit()};
 const isOver=t=>t.status!=='done'&&t.due&&t.due<todayStr();
 function nextDue(d,r){const n=Math.max(1,r.n||1);if(r.type==='daily')return addDays(d,n);if(r.type==='weekly')return addDays(d,7*n);
@@ -1174,6 +1177,7 @@ function taskForm(t,preset){
 function row(t){
  const subs=t.subs||[],sd=subs.filter(s=>s.done).length,done=t.status==='done';
  const box=h('div',{class:'li',style:{alignItems:'flex-start',opacity:done?.6:1}},
+  ui.sel?h('input',{type:'checkbox',checked:ui.sel.has(t.id),style:{marginTop:'3px'},'aria-label':'Zaznacz: '+t.title,onchange:e=>{e.target.checked?ui.sel.add(t.id):ui.sel.delete(t.id);const c=document.getElementById('bulkcount');if(c)c.textContent=ui.sel.size}}):
   h('input',{type:'checkbox',checked:done,style:{marginTop:'3px'},'aria-label':'Wykonane',onchange:e=>{setDone(t,e.target.checked);changed('zmiana statusu: '+t.title)}}),
   h('div',{class:'sp'},h('div',{class:'t',style:done?{textDecoration:'line-through'}:null},t.title),
    h('div',{class:'row wrap',style:{gap:'6px',marginTop:'3px'}},
@@ -1194,8 +1198,21 @@ const byDue=(a,b)=>(a.due||'9').localeCompare(b.due||'9')||a.prio-b.prio;
 const LIM=60,lim={};
 function capped(key,list,mk){const n=lim[key]||LIM,box=h('div');list.slice(0,n).forEach(x=>box.append(mk(x)));if(list.length>n)box.append(h('div',{style:{textAlign:'center',marginTop:'8px'}},btn('Pokaż więcej ('+(list.length-n)+')',()=>{lim[key]=n+100;App.render()},'sm')));return box}
 function section(title,list,cls){if(!list.length)return null;return h('div',{class:'card',style:{marginTop:'14px'}},h('h3',{class:cls||''},title,h('span',{class:'chip'},list.length)),capped(title,list,row))}
+function bulkBar(l){
+ const ids=()=>[...ui.sel].map(id=>T().items.find(t=>t.id===id)).filter(Boolean);
+ const act=(label,fn,cls)=>btn(label,()=>{const a=ids();if(!a.length){toast('Zaznacz zadania');return}fn(a)},cls||'sm');
+ const done=()=>{ui.sel=new Set();changed('zbiorcza zmiana')};
+ return h('div',{class:'card',role:'region','aria-label':'Zbiorcze działania',style:{marginTop:'14px',position:'sticky',top:'8px',zIndex:4}},
+  h('div',{class:'row wrap',style:{gap:'8px'}},h('b',null,'Zaznaczone: ',h('span',{id:'bulkcount'},String(ui.sel.size))),h('div',{class:'sp'}),
+   btn('Zaznacz widoczne',()=>{l.forEach(t=>ui.sel.add(t.id));App.render()},'sm ghost'),
+   act('Wykonane',a=>{a.forEach(t=>setDone(t,true));done()}),
+   act('Na jutro',a=>{const d=addDays(todayStr(),1);a.forEach(t=>{t.due=d});done()}),
+   act('Wysoki priorytet',a=>{a.forEach(t=>{t.prio=1});done()}),
+   h('select',{'aria-label':'Zmień kategorię zaznaczonych',style:{width:'auto'},onchange:e=>{const v=e.target.value;if(!v)return;const a=ids();if(!a.length){toast('Zaznacz zadania');e.target.value='';return}a.forEach(t=>{t.cat=v});done()}},h('option',{value:''},'Kategoria…'),CATS.map(c=>h('option',{value:c[0]},c[1]))),
+   act('Usuń',a=>confirmBox('Usunąć zaznaczone zadania ('+a.length+')?',()=>{const s=new Set(a.map(t=>t.id));T().items=T().items.filter(t=>!s.has(t.id));done()}),'sm danger')))}
 function vList(el){
  const l=filtered().sort(byDue),t0=todayStr();
+ if(ui.sel)el.append(bulkBar(l));
  if(!l.length){el.append(h('div',{class:'card',style:{marginTop:'14px'}},empty(ui.f.q||ui.f.cat?'Brak pasujących zadań':'Brak zadań','Dodaj pierwsze zadanie w polu powyżej.')));return}
  if(ui.f.show==='done'){el.append(section('Wykonane',l.sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''))));return}
  const open=l.filter(t=>t.status!=='done');
@@ -1261,9 +1278,10 @@ App.register({id:'tasks',title:'Zadania',icon:'check',group:'Życie',order:20,
    h('div',{class:'card kpi'},h('div',{class:'l'},'Wykonane w tym tygodniu'),h('div',{class:'v'},String(b.items.filter(t=>t.doneAt&&t.doneAt>=ws).length)),h('div',{class:'s'},'otwarte łącznie: '+open.length))));
   const qa=h('input',{type:'text',placeholder:'Szybkie dodawanie, np. „Zadzwonić do banku jutro !1 #praca”',style:{flex:1},'aria-label':'Szybkie dodawanie zadania',onkeydown:e=>{if(e.key==='Enter'){const o=parseQuick(qa.value);if(!o.title){toast('Wpisz treść zadania');return}b.items.push({id:uid(),status:'todo',created:todayStr(),desc:'',project:'',time:'',recur:null,subs:[],...o});changed('dodano '+o.title)}}});
   el.append(h('div',{class:'card',style:{marginTop:'14px'}},h('div',{class:'row wrap'},qa,btn('Szablony',()=>tplModal(),'','layers'),btn('Dodaj szczegółowo',()=>taskForm(),'primary','plus')),h('div',{class:'tiny muted',style:{marginTop:'6px'}},'Rozpoznaję: dziś / jutro / pojutrze, daty (24.11 lub 2026-11-24), priorytet !1–!3 oraz #praca #nauka #dom #prywatne. Enter dodaje zadanie.')));
-  el.append(h('div',{class:'row wrap',style:{margin:'14px 0 0'}},seg([['list','Lista'],['horizon','Teraz/Później'],['kanban','Kanban'],['cal','Kalendarz'],['projects','Projekty']],ui.view,v=>{ui.view=v;App.render()}),h('div',{class:'sp'}),
-   h('select',{style:{width:'auto'},'aria-label':'Kategoria',value:ui.f.cat,onchange:e=>{ui.f.cat=e.target.value;App.render()}},h('option',{value:''},'Wszystkie kategorie'),CATS.map(c=>h('option',{value:c[0]},c[1]))),
-   ui.view==='list'?h('select',{style:{width:'auto'},'aria-label':'Pokaż',value:ui.f.show,onchange:e=>{ui.f.show=e.target.value;App.render()}},[['open','Otwarte'],['all','Wszystkie'],['done','Wykonane']].map(x=>h('option',{value:x[0]},x[1]))):null,
+  el.append(h('div',{class:'row wrap',style:{margin:'14px 0 0'}},seg([['list','Lista'],['horizon','Teraz/Później'],['kanban','Kanban'],['cal','Kalendarz'],['projects','Projekty']],ui.view,v=>{ui.view=v;if(v!=='list')ui.sel=null;rememberUi();App.render()}),h('div',{class:'sp'}),
+   ui.view==='list'?btn(ui.sel?'Gotowe':'Zaznacz',()=>{ui.sel=ui.sel?null:new Set();App.render()},'sm'):null,
+   h('select',{style:{width:'auto'},'aria-label':'Kategoria',value:ui.f.cat,onchange:e=>{ui.f.cat=e.target.value;rememberUi();App.render()}},h('option',{value:''},'Wszystkie kategorie'),CATS.map(c=>h('option',{value:c[0]},c[1]))),
+   ui.view==='list'?h('select',{style:{width:'auto'},'aria-label':'Pokaż',value:ui.f.show,onchange:e=>{ui.f.show=e.target.value;rememberUi();App.render()}},[['open','Otwarte'],['all','Wszystkie'],['done','Wykonane']].map(x=>h('option',{value:x[0]},x[1]))):null,
    h('input',{type:'text',placeholder:'Szukaj…',value:ui.f.q,style:{width:'180px'},'aria-label':'Szukaj zadań',onchange:e=>{ui.f.q=e.target.value;App.render()}})));
   ({list:vList,horizon:vHorizon,kanban:vKanban,cal:vCal,projects:vProjects})[ui.view](el)},
  widgets:[{id:'task-prio',title:'Najważniejsze priorytety',size:1,render(n){const l=T().items.filter(t=>t.status!=='done').sort((a,b)=>a.prio-b.prio||byDue(a,b)).slice(0,5);
@@ -4316,7 +4334,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.8';App.ver=VER;let reg=null,upd=false;
+const VER='8.9';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -6384,6 +6402,7 @@ function build(c){const m=byId(c.metric),r=range(c.period),fmt=fmtOf(m),afmt=axi
  if(m.kind==='multi'){const ml=m.multi(from,r.to);const all=ml.flatMap(x=>Object.keys(x.daily));if(r.all&&all.length)from=all.sort()[0];const keys=buckets(from,r.to,g),multi=keys[0].slice(0,4)!==keys[keys.length-1].slice(0,4);
   const series=ml.map((x,i)=>({name:x.name,color:COL[i%COL.length],values:aggregate(x.daily,keys,g,'sum')}));if(c.cum)series.forEach(s=>{let a=0;s.values=s.values.map(v=>a+=v||0)});
   const t=series.reduce((s,x)=>s+x.values.reduce((a,b)=>a+(b||0),0),0);
+  if(!t)return{html:'<div class="empty small">Brak danych w tym okresie</div>',sum:''};
   return{html:axis(keys.map(k=>blabel(k,g,multi)),series,{type:type==='stack'?'bars':type==='lines'?'line':'area',stack:type!=='lines',fmt,afmt}),sum:c.cum?'':`<div class="row wrap small muted" style="gap:14px;margin-top:8px"><span>Razem: <b>${esc(fmt(t))}</b></span><span>Serii: <b>${series.length}</b></span></div>`}}
  let daily=m.daily(from,r.to);if(r.all){const ks=Object.keys(daily).sort();if(ks.length)from=ks[0]}
  const keys=buckets(from,r.to,g),multi=keys[0].slice(0,4)!==keys[keys.length-1].slice(0,4);let vals=aggregate(daily,keys,g,m.agg);
@@ -6392,6 +6411,7 @@ function build(c){const m=byId(c.metric),r=range(c.period),fmt=fmtOf(m),afmt=axi
  if(c.cum&&m.agg==='sum'){let a=0;vals=vals.map((v,i)=>keys[i]>toEnd.slice(0,keys[i].length>7?10:7)&&!v?null:a+=v||0);if(cmpVals){let b=0;cmpVals=cmpVals.map(v=>b+=v||0)}}
  const real=vals.filter(v=>v!=null),tot=real.reduce((s,x)=>s+x,0),av=real.length?tot/real.length:null;
  const series=[{name:c.cum?'Narastająco':m.label,color:COL[0],values:vals}];if(cmpVals)series.push({name:'Poprzedni okres',color:'#8e8e93',dash:true,values:cmpVals});
+ if(!real.some(v=>v)&&!(cmpVals&&cmpVals.some(v=>v)))return{html:'<div class="empty small">Brak danych w tym okresie</div>',sum:''};
  const t2=type==='area'||type==='line'||type==='bars'?type:'bars';
  const html=axis(keys.map(k=>blabel(k,g,multi)),series,{type:t2,fmt,afmt,avg:c.avg&&!c.cum?av:null});
  const mxI=real.length?vals.indexOf(Math.max(...real)):-1,mnI=real.length?vals.indexOf(Math.min(...real)):-1;
@@ -6420,9 +6440,24 @@ function builder(c,onSave,onChange){const out=h('div'),host=h('div',{style:{marg
   host.innerHTML='';host.append(chartView(c));out.append(host);out.append(h('div',{class:'row wrap',style:{marginTop:'8px'}},btn('Zapisz jako obraz',()=>savePng(host,byId(c.metric).label),'sm','download')))};
  draw();return out}
 function openBuilder(preset,done){const c={...DEF(),...(preset||{})};let close;const edit=preset&&preset.id;
- const nameI=h('input',{class:'inp',placeholder:'Nazwa wykresu (do zapisania)',value:c.name||'',style:{marginTop:'12px',width:'100%'}});
+ const nameI=h('input',{class:'inp',placeholder:'Nazwa wykresu (do zapisania)','aria-label':'Nazwa wykresu',value:c.name||'',style:{marginTop:'12px',width:'100%'}});
  const b=builder(c);
  close=modal({title:edit?'Edytuj wykres':'Kreator wykresów',wide:true,body:h('div',null,b,nameI),actions:[btn(edit?'Zapisz zmiany':'Zapisz wykres',()=>{const o={...c,name:(nameI.value||'').trim()||byId(c.metric).label};delete o.id;if(edit){Object.assign(SV().find(x=>x.id===edit),o)}else SV().push({id:uid(),...o});App.commit();toast('Wykres zapisany w „Moich wykresach”');close();done&&done();App.render()},'primary','star'),btn('Zamknij',()=>close())]});return close}
+
+/* raport PDF z wykresami (okno drukowania → „Zapisz jako PDF”) */
+function report(){let per='year',cmp=true;const body=h('div');
+ const set=[['fin-cost','bars'],['fin-income','bars'],['fin-net','bars'],['fin-cat','donut'],['fin-party','hbar'],['task-done','bars']];
+ const saved=SV();
+ body.append(h('div',{class:'small muted'},'Raport zawiera wydatki, przychody, bilans, kategorie, największych sprzedawców i wykonane zadania'+(saved.length?' oraz Twoje zapisane wykresy ('+saved.length+')':'')+'.'),
+  h('div',{class:'row wrap',style:{gap:'10px',marginTop:'12px',alignItems:'center'}},h('span',{class:'small muted'},'Okres'),sel(PER,per,v=>{per=v},'Okres raportu')),
+  h('label',{class:'chk',style:{marginTop:'10px'}},h('input',{type:'checkbox',checked:true,onchange:e=>{cmp=e.target.checked}}),'Dołącz porównanie z poprzednim okresem (tam, gdzie to możliwe)'));
+ const close=modal({title:'Raport PDF z wykresami',body,actions:[btn('Anuluj',()=>close(),'ghost'),btn('Otwórz do druku',()=>{close();
+  const doc=h('div');const pl=(PER.find(x=>x[0]===per)||[])[1]||'';
+  doc.append(h('p',null,'Okres: '+pl+' · wygenerowano '+dLabel(todayStr())));
+  const add1=(c,title)=>{const m=byId(c.metric);if(!m)return;const b=build(c);if(/Brak danych/.test(b.html))return;doc.append(h('h3',{style:{margin:'18px 0 6px'}},title||m.label),h('div',{html:b.html+b.sum,style:{pageBreakInside:'avoid'}}))};
+  set.forEach(([id,type])=>{const m=byId(id);add1({...DEF(),metric:id,type,period:per,cmp:cmp&&m&&m.kind==='ts'})});
+  saved.forEach(x=>add1({...x,period:per},x.name));
+  printReport('Raport MyLife',doc);toast('W oknie drukowania wybierz „Zapisz jako PDF”')},'primary','download')]})}
 function savedBlock(filter){const L=SV().filter(x=>!filter||filter(byId(x.metric)));const w=h('div');
  if(!L.length){w.append(h('div',{class:'small muted'},'Nie masz jeszcze zapisanych wykresów. Utwórz pierwszy przyciskiem „Nowy wykres”.'));return w}
  L.forEach(x=>{const card=h('div',{class:'card',style:{background:'var(--card2)',boxShadow:'none',marginTop:'10px'}},h('div',{class:'row',style:{gap:'6px',alignItems:'center'}},h('b',{class:'sp'},x.name),ibtn('download','Zapisz jako obraz',()=>savePng(card,x.name)),ibtn('edit','Edytuj wykres',()=>openBuilder(x)),ibtn('trash','Usuń wykres',()=>confirmBox('Usunąć wykres „'+x.name+'”?',()=>{const a=SV();a.splice(a.indexOf(x),1);App.commit();App.render()},{yes:'Usuń'}))),h('label',{class:'chk small',style:{marginTop:'6px'}},h('input',{type:'checkbox',checked:x.dash?true:null,onchange:e=>{x.dash=e.target.checked;App.commit();toast(x.dash?'Wykres pojawi się na pulpicie':'Wykres zniknął z pulpitu')}}),'Pokaż na pulpicie'),chartView(x));w.append(card)});return w}
@@ -6457,7 +6492,7 @@ function ask(q){if(!/wykres|narysuj|rozklad/.test(q))return null;
 /* karty w Analityce i Budżecie */
 const r0=App.render;App.render=function(){syncWidgets();const r=r0.apply(this,arguments);
  try{const id=App.curMod&&App.curMod.id,v=document.getElementById('view');if(!v||v.querySelector('.chartcard'))return r;
-  if(id==='analytics'){const c=h('div',{class:'card chartcard',style:{marginBottom:'14px'}},h('div',{class:'row',style:{gap:'8px',alignItems:'center'}},h('h3',{class:'sp',style:{margin:0}},'Moje wykresy'),btn('Nowy wykres',()=>openBuilder(),'primary','plus')),h('p',{class:'small muted',style:{margin:'4px 0 0'}},'Wybierz dane (finanse, zadania, nawyki, zdrowie, fitness, jedzenie), rodzaj wykresu i okres.'),savedBlock());v.insertBefore(c,v.children[1]||null)}
+  if(id==='analytics'){const c=h('div',{class:'card chartcard',style:{marginBottom:'14px'}},h('div',{class:'row',style:{gap:'8px',alignItems:'center'}},h('h3',{class:'sp',style:{margin:0}},'Moje wykresy'),btn('Raport PDF',()=>report(),'ghost','download'),btn('Nowy wykres',()=>openBuilder(),'primary','plus')),h('p',{class:'small muted',style:{margin:'4px 0 0'}},'Wybierz dane (finanse, zadania, nawyki, zdrowie, fitness, jedzenie), rodzaj wykresu i okres.'),savedBlock());v.insertBefore(c,v.children[1]||null)}
   else if(id==='budget'){const c=h('div',{class:'card chartcard',style:{marginTop:'14px'}},h('div',{class:'row wrap',style:{gap:'8px',alignItems:'center'}},h('h3',{class:'sp',style:{margin:0}},'Wykresy finansowe'),btn('Wydatki wg kategorii',()=>openBuilder({metric:'fin-cat',type:'donut',period:'12m'}),'sm'),btn('Wydatki w czasie',()=>openBuilder({metric:'fin-cost',type:'bars',period:'12m',cmp:true}),'sm'),btn('Bilans',()=>openBuilder({metric:'fin-net',type:'bars',period:'12m'}),'sm'),btn('Własny wykres',()=>openBuilder({}),'sm','plus')),SV().some(x=>byId(x.metric).group==='Finanse')?savedBlock(m=>m.group==='Finanse'):null);v.append(c)}}catch(e){}return r};
 App.searchers.push(q=>/wykres|kreator|chart|analiz/.test(q)?[{title:'Kreator wykresów',sub:'Polecenie',mod:'Polecenie',go:()=>setTimeout(()=>openBuilder(),30)}]:[]);
 App._chartsReady=1;
@@ -6489,7 +6524,7 @@ const v0=document.getElementById('view');if(v0){v0.setAttribute('role','main');v
 
 /* okna: fokus wraca na element, który je otworzył; Tab krąży wewnątrz; Esc zamyka tylko górne okno */
 const prev=new WeakMap();
-new MutationObserver(ms=>{ms.forEach(m=>{m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList&&n.classList.contains('ovl')){const a=document.activeElement;if(a&&a!==document.body)prev.set(n,a)}});
+new MutationObserver(ms=>{ms.forEach(m=>{m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList&&n.classList.contains('ovl')){const a=document.activeElement;if(a&&a!==document.body)prev.set(n,a);setTimeout(()=>{try{const md=n.querySelector('.modal');if(!md||md.contains(document.activeElement))return;const f=md.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=file]),textarea,select')||md.querySelector('footer .primary')||md.querySelector('footer button')||md.querySelector('button,a[href]');if(f)f.focus({preventScroll:true});else{md.tabIndex=-1;md.focus({preventScroll:true})}}catch(e){}},60)}});
  m.removedNodes.forEach(n=>{if(n.nodeType===1&&n.classList&&n.classList.contains('ovl')){const a=prev.get(n);if(a&&a.isConnected&&!document.querySelector('.ovl')){try{a.focus({preventScroll:true})}catch(e){}}}})})}).observe(document.body,{childList:true});
 const FOC='a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 document.addEventListener('keydown',e=>{const all=document.querySelectorAll('.ovl');if(!all.length)return;const top=all[all.length-1],m=top.querySelector('.modal');

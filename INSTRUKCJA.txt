@@ -322,3 +322,8 @@ CZĘŚĆ 52 — wersja 8.7 (kreator wykresów)
 CZĘŚĆ 53 (wersja 8.8)
 - Wykresy: dymki po dotknięciu, zapis wykresu jako widżet na pulpicie, zapis jako obraz PNG, więcej danych (podróże, magazyn, cele, hobby), pytania o własne dane w asystencie.
 - Dostępność: lepszy kontrast (plakietki, awatary, kolory ostrzeżeń), link „pomiń do treści”, pułapka fokusu w oknach, Esc zamyka najwyższe okno.
+
+CZĘŚĆ 54 (wersja 8.9)
+- Zadania: przycisk „Zaznacz” – zbiorcze działania (wykonane, na jutro, wysoki priorytet, kategoria, usuń z możliwością cofnięcia). Aplikacja pamięta ostatnią zakładkę i filtry zadań (na tym urządzeniu).
+- Wykresy: komunikat „Brak danych w tym okresie” także dla wykresów w czasie; „Raport PDF” w Analizach (okno drukowania → Zapisz jako PDF).
+- Poprawka: okno nie przejmuje już fokusu, jeśli użytkownik zdążył kliknąć inne pole (przyczyna losowych błędów przy zakładaniu konta). Fokus trafia do każdego nowego okna, pole nazwy wykresu ma etykietę dla czytników ekranu.
