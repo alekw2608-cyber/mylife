@@ -163,7 +163,7 @@ tr:last-child td{border-bottom:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* przewijanie: suwak, a na telefonie przesuwanie palcem */
 .card{max-width:100%;overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-.tw,.seg,.scroll-x,pre{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-x pan-y}
+.tw,.seg,pre{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-x pan-y}
 .tw table{min-width:max-content}
 .card .li{min-width:0}
 .card h3,.card .t{overflow-wrap:break-word}
@@ -2031,7 +2031,6 @@ const t0=()=>todayStr();
 const AREAS=['Zdrowie','Finanse','Praca i kariera','Relacje','Rozwój','Rodzina','Odpoczynek','Pasje'];
 const goalPct=g=>{if(g.status==='done')return 100;const m=g.milestones||[];return m.length?Math.round(m.filter(x=>x.done).length/m.length*100):(g.manual||0)};
 const isOver=g=>g.status==='active'&&g.deadline&&g.deadline<t0();
-function periodDefaults(p){return p==='month'?curMk():p==='year'?t0().slice(0,4):''}
 function goalForm(g){const isNew=!g;
  formModal({title:isNew?'Nowy cel':'Edytuj cel',wide:true,submit:isNew?'Dodaj':'Zapisz',values:g?{...g,pyear:g.period==='year'?+g.pkey:undefined,msText:(g.milestones||[]).map(m=>m.t).join('\n')}:{horizon:'short',period:'none',manual:0,cat:'Rozwój'},
   fields:[{k:'title',label:'Cel',req:true},{k:'desc',label:'Opis / dlaczego to ważne',type:'textarea'},{k:'horizon',label:'Horyzont',type:'select',options:[{v:'short',l:'Krótkoterminowy'},{v:'long',l:'Długoterminowy'}]},
@@ -2243,7 +2242,6 @@ function opForm(it,type,after){
     if(o.budget){const cats=Budget.B().costCats;Budget.addEntry({date:t0(),type:'cost',party:o.store||'Zakup',title:'Zakup: '+it.name,method:'card',cur:Budget.base(),amount:r2(o.qty*o.unitPrice),catId:(cats.find(c=>c.id==='k_hobby')||cats[0]).id})}}
    changed(OPT[type]+' '+it.name+(type==='correct'?' ('+before+' → '+it.qty+')':''));after&&after()};
   const f=type==='in'&&$('#invrec')&&$('#invrec').files[0];if(f){if(readFile(f,300,go)===false)return false}else go(null)}})}
-function copyIt(it){const c=JSON.parse(JSON.stringify(it));return c}
 /* ---------- szczegóły ---------- */
 function detail(it){
  const box=h('div'),re=()=>{close();const f=I().items.find(x=>x.id===it.id);f&&detail(f)};
@@ -2910,7 +2908,6 @@ const catList=()=>B2()?B2().B().costCats:[];
 function B2(){return typeof Budget!=='undefined'?Budget:null}
 const clothCat=()=>{const l=catList();const c=l.find(x=>/odzie|ubran|moda|garder/i.test(x.name));return c?c.id:''};
 const swatch=(i,s=56)=>i.photo?h('img',{src:i.photo,alt:i.name,style:{width:s+'px',height:s+'px',objectFit:'cover',borderRadius:'12px'}}):h('div',{style:{width:s+'px',height:s+'px',borderRadius:'12px',background:colBg(i.color),border:'1px solid var(--line)',display:'grid',placeItems:'center',color:'#fff',fontSize:'11px',flex:'none'},'aria-hidden':'true',html:ico('shirt')});
-const budgetBox=(fields,vals)=>{ /* wspólne pola zakupu */ };
 function itemForm(x,pre){const isNew=!x;let photo=x?x.photo:'';
  const prev=h('div',{class:'row',style:{gap:'10px'}},h('div',{id:'fphoto'}),h('input',{type:'file',accept:'image/*','aria-label':'Zdjęcie ubrania',onchange:e=>{const f=e.target.files[0];if(f)readPhoto(f,d=>{photo=d;draw()})}}),btn('Usuń zdjęcie',()=>{photo='';draw()},'sm ghost'));
  const draw=()=>{const n=prev.querySelector('#fphoto');n.innerHTML='';n.append(swatch({photo,color:'x',name:''},52))};
@@ -3992,7 +3989,6 @@ const kids=id=>K().cats.filter(c=>(c.parent||'')===(id||'')).sort((a,b)=>a.name.
 const path=id=>{const o=[];let c=cat(id),g=0;while(c&&g++<10){o.unshift(c.name);c=cat(c.parent)}return o};
 const desc=id=>{const o=[id];kids(id).forEach(k=>desc(k.id).forEach(x=>o.push(x)));return o};
 const cnt=id=>{const s=new Set(desc(id));return K().notes.filter(n=>s.has(n.cat)).length};
-const esc2=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const rx=q=>q?new RegExp('('+q.split(/\s+/).filter(Boolean).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'):null;
 const hl=(txt,q)=>{const r=rx(q);if(!r||!txt)return String(txt||'');const f=document.createDocumentFragment();String(txt).split(r).forEach((p,i)=>f.append(i%2?h('mark',null,p):document.createTextNode(p)));return f};
 const norm=s=>String(s||'').toLowerCase();
@@ -4334,7 +4330,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.9.1';App.ver=VER;let reg=null,upd=false;
+const VER='8.9.2';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -6271,8 +6267,6 @@ App.searchers.push(q=>{const out=[];
  CMDS.forEach(([t,kw,fn])=>{if(nz(t).includes(q)||kw.includes(q))out.push({title:t,sub:'Polecenie',mod:'Polecenie',go:()=>setTimeout(fn,30)})});return out});
 
 /* ---------- 5. zapisane wyszukiwania w oknie szukania (tagi i filtry już są w p84) ---------- */
-function allTags(){const m={};const add=a=>(a||[]).forEach(t=>{t=String(t).replace(/^#/,'').trim();if(t)m[t]=(m[t]||0)+1});
- ((D().notepad||{}).notes||[]).forEach(n=>add(n.tags));((D().kb||{}).notes||[]).forEach(n=>add(n.tags));return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,12)}
 const su=App.searchUI;App.searchUI=function(){const r=su.apply(this,arguments);
  try{const m=document.querySelector('.modal'),inp=m&&m.querySelector('input[type=text]');if(!inp)return r;const bar=h('div',{class:'row wrap',style:{gap:'6px',marginTop:'8px'}});
   const setQ=v=>{inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus()};

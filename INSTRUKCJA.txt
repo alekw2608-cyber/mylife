@@ -330,3 +330,6 @@ CZĘŚĆ 54 (wersja 8.9)
 
 CZĘŚĆ 55 (wersja 8.9.1)
 - Poprawka: dolny pasek na telefonie nie miga – był przebudowywany co 0,7 s, teraz rysuje się tylko przy zmianie zakładek lub widoku.
+
+CZĘŚĆ 56 (wersja 8.9.2)
+- Porządki w kodzie: usunięto 5 nieużywanych funkcji i 1 nieużywany selektor CSS (bez zmian w działaniu).
