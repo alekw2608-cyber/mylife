@@ -310,3 +310,11 @@ CZĘŚĆ 51 — wersja 8.6 (narzędzia)
 - Szablony list zakupów: 4 gotowe + własne („Zapisz bieżącą listę jako szablon”). Przyciski także na listach zakupów w modułach Dom i Jedzenie.
 - Ctrl+K: nowe polecenia (rok, duplikaty, wspólna lista, szablony, motyw, blokada, kopia zapasowa). Zapisane wyszukiwania: „Zapisz to wyszukiwanie” w oknie szukania.
 - Cele oszczędnościowe: wykres postępu wpłat z linią celu.
+
+CZĘŚĆ 52 — wersja 8.7 (kreator wykresów)
+- Analityka → „Moje wykresy” → „Nowy wykres” (także Ctrl+K → „wykres”, oraz Budżet → „Wykresy finansowe”).
+- Co pokazać: wydatki, przychody, bilans, liczba transakcji, średni wydatek, wydatki/przychody wg kategorii, sprzedawcy, sposobu płatności, stałe vs zmienne, kategorie w czasie; wykonane zadania, nawyki (odhaczenia, realizacja %, wg nawyku); sen, samopoczucie, energia, woda, aktywność, waga; treningi, kalorie.
+- Rodzaj: słupki, linia, obszar (dane w czasie); pierścień, ranking, słupki, tabela (podziały); słupki skumulowane, linie, obszary (kategorie w czasie).
+- Okres: 30 dni, 90 dni, 6 i 12 miesięcy, ten rok, poprzedni rok, cały czas; grupowanie po dniach, tygodniach lub miesiącach (automatycznie lub ręcznie).
+- Opcje: narastająco, porównanie z poprzednim okresem (ze zmianą w %), linia średniej. Pod wykresem: razem, średnio, najwięcej, najmniej.
+- „Zapisz wykres” dodaje go do „Moich wykresów” w Analityce (można edytować i usuwać); wykresy finansowe są też w Budżecie.
