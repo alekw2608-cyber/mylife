@@ -318,3 +318,7 @@ CZĘŚĆ 52 — wersja 8.7 (kreator wykresów)
 - Okres: 30 dni, 90 dni, 6 i 12 miesięcy, ten rok, poprzedni rok, cały czas; grupowanie po dniach, tygodniach lub miesiącach (automatycznie lub ręcznie).
 - Opcje: narastająco, porównanie z poprzednim okresem (ze zmianą w %), linia średniej. Pod wykresem: razem, średnio, najwięcej, najmniej.
 - „Zapisz wykres” dodaje go do „Moich wykresów” w Analityce (można edytować i usuwać); wykresy finansowe są też w Budżecie.
+
+CZĘŚĆ 53 (wersja 8.8)
+- Wykresy: dymki po dotknięciu, zapis wykresu jako widżet na pulpicie, zapis jako obraz PNG, więcej danych (podróże, magazyn, cele, hobby), pytania o własne dane w asystencie.
+- Dostępność: lepszy kontrast (plakietki, awatary, kolory ostrzeżeń), link „pomiń do treści”, pułapka fokusu w oknach, Esc zamyka najwyższe okno.
