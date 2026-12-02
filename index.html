@@ -4334,7 +4334,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.9';App.ver=VER;let reg=null,upd=false;
+const VER='8.9.1';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -4863,7 +4863,8 @@ confirmBox=function(text,onYes,o){
 const TABS0=[['today','Dziś','sun'],['calendar','Kalendarz','calendar'],['prep','Mój dzień','check'],['tasks','Zadania','check']];let TABS=TABS0;
 const bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label','Główna nawigacja');document.body.append(bar);
 function paintBar(){TABS=(App.tabsList&&App.tabsList())||TABS0;const app=document.getElementById('app');bar.style.display=(app&&!app.hidden)?'':'none';if(bar.style.display==='none')return;
- const cur=(location.hash.replace('#/','')||'today').split('/')[0];bar.innerHTML='';
+ const cur=(location.hash.replace('#/','')||'today').split('/')[0];
+ const sig=cur+'|'+TABS.map(t=>t.join(':')).join(',');if(sig===bar._sig&&bar.querySelector('.tb'))return;bar._sig=sig;bar.innerHTML='';
  TABS.forEach(([id,l,ic])=>{const b=document.createElement('button');b.type='button';b.className='tb'+(cur===id?' on':'');b.innerHTML='<span>'+ico(ic)+'</span><b>'+l+'</b>';b.onclick=()=>{document.getElementById('nav').classList.remove('open');App.go(id)};bar.append(b)});
  const m=document.createElement('button');m.type='button';m.className='tb'+(!TABS.some(t=>t[0]===cur)?' on':'');m.innerHTML='<span>'+ico('menu')+'</span><b>Więcej</b>';m.onclick=()=>document.getElementById('nav').classList.toggle('open');bar.append(m)}
 bar.addEventListener('repaint',paintBar);window.addEventListener('hashchange',paintBar);setInterval(paintBar,700);paintBar();

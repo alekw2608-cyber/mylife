@@ -327,3 +327,6 @@ CZĘŚĆ 54 (wersja 8.9)
 - Zadania: przycisk „Zaznacz” – zbiorcze działania (wykonane, na jutro, wysoki priorytet, kategoria, usuń z możliwością cofnięcia). Aplikacja pamięta ostatnią zakładkę i filtry zadań (na tym urządzeniu).
 - Wykresy: komunikat „Brak danych w tym okresie” także dla wykresów w czasie; „Raport PDF” w Analizach (okno drukowania → Zapisz jako PDF).
 - Poprawka: okno nie przejmuje już fokusu, jeśli użytkownik zdążył kliknąć inne pole (przyczyna losowych błędów przy zakładaniu konta). Fokus trafia do każdego nowego okna, pole nazwy wykresu ma etykietę dla czytników ekranu.
+
+CZĘŚĆ 55 (wersja 8.9.1)
+- Poprawka: dolny pasek na telefonie nie miga – był przebudowywany co 0,7 s, teraz rysuje się tylko przy zmianie zakładek lub widoku.
