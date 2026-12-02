@@ -333,3 +333,8 @@ CZĘŚĆ 55 (wersja 8.9.1)
 
 CZĘŚĆ 56 (wersja 8.9.2)
 - Porządki w kodzie: usunięto 5 nieużywanych funkcji i 1 nieużywany selektor CSS (bez zmian w działaniu).
+
+CZĘŚĆ 57 (wersja 8.10)
+- Zbiorcze zaznaczanie („Zaznacz” → działania na wielu pozycjach naraz) także w: Budżet → Transakcje (kategoria, forma płatności, usuń), Notatnik (archiwizuj, przypnij, dodaj tag, usuń), Jedzenie → Zakupy i Dom → Zakupy domowe (kupione, kategoria/dział, usuń). Usunięcie można cofnąć.
+- Pamięć widoku (na tym urządzeniu): zakładki Budżetu, Jedzenia i Domu, filtry transakcji, zakładka Notatnika.
+- Konto bez hasła: opcja „Szyfruj hasłem pobierane kopie” (Ustawienia → Kopia zapasowa). Plik otwierasz tym samym hasłem przy wczytywaniu. Kopie zapisywane automatycznie do folderu zostają bez szyfrowania.
