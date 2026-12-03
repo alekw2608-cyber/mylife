@@ -343,3 +343,10 @@ CZĘŚĆ 58 (wersja 8.11)
 - Finanse: każdy wydatek można oznaczyć jako „potrzebny” lub „zbędny” – w formularzu wpisu, ikoną ✓ na liście Transakcji (potrzebny → zbędny → bez oceny), zbiorczo (Zaznacz → Ocena) albo szybko po kolei przyciskiem „Oceń wydatki”. W Transakcjach jest filtr „Ocena”, a w eksporcie CSV kolumna „Ocena”.
 - Nowa zakładka Budżet → „Cięcie kosztów”: ile wydajesz na zbędne rzeczy (okres 30 dni / 3 miesiące / 12 miesięcy), cel miesięcznego oszczędzania i suwak „o ile ograniczę zbędne”, zbędne wg kategorii i sprzedawców oraz podpowiedzi, co ciąć: subskrypcje (z przyciskiem Wstrzymaj), wydatki rosnące i drobne, ale częste zakupy.
 - Wykresy: nowe pozycje „Wydatki zbędne”, „potrzebne / zbędne / bez oceny” i „Zbędne wg kategorii”.
+
+CZĘŚĆ 59 (wersja 8.12)
+- Nowy moduł „Samochód” (grupa Życie): kilka aut, tankowania (litry, cena za litr lub kwota rachunku, przebieg), spalanie liczone metodą „od pełnego do pełnego baku”, średnia cena paliwa, koszty paliwa i auta w roku, koszt kilometra.
+- Serwis i koszty (serwis, naprawy, opony, ubezpieczenie, przegląd, myjnia, opłaty, mandaty) z podziałem, na co idą pieniądze.
+- Terminy: OC, AC, NNW/assistance, przegląd techniczny, serwis, olej, opony – po dacie lub przy danym przebiegu. Przypomnienia w powiadomieniach i na Dziś. Przycisk „Odnów” ustawia nowy termin, zapisuje koszt i historię odnowień.
+- Opcjonalnie koszt paliwa i serwisu można od razu zapisać w Budżecie (kategoria Transport); wybór jest zapamiętywany.
+- Wyszukiwarka Ctrl+K znajduje auta, terminy i koszty. W Wykresach nowe pozycje: wydatki na paliwo, litry, koszty auta, koszty wg rodzaju.

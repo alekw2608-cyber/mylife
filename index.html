@@ -4373,7 +4373,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.11';App.ver=VER;let reg=null,upd=false;
+const VER='8.12';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -6343,6 +6343,11 @@ const top=(m,n=9)=>{let a=Object.entries(m).filter(x=>x[1]>0).sort((a,b)=>b[1]-a
 /* ---- definicje danych ---- */
 const M=[];const add=(id,group,label,o)=>M.push({id,group,label,kind:'ts',agg:'sum',unit:'',...o});
 add('fin-cost','Finanse','Wydatki',{unit:'money',daily:(f,t)=>mp(ent(f,t,'cost'),(e,m)=>addTo(m,e.date,val(e)))});
+const carD=()=>App.db&&App.db.car||{fuel:[],costs:[]};
+add('car-fuel','Samochód','Wydatki na paliwo',{unit:'money',daily:(f,t)=>mp(carD().fuel.filter(e=>e.date>=f&&e.date<=t),(e,m)=>addTo(m,e.date,+e.total||0))});
+add('car-fuel-l','Samochód','Zatankowane litry',{unit:'l',daily:(f,t)=>mp(carD().fuel.filter(e=>e.date>=f&&e.date<=t),(e,m)=>addTo(m,e.date,+e.liters||0))});
+add('car-cost','Samochód','Wszystkie koszty auta (paliwo, serwis, opłaty)',{unit:'money',daily:(f,t)=>{const m={};carD().fuel.filter(e=>e.date>=f&&e.date<=t).forEach(e=>addTo(m,e.date,+e.total||0));carD().costs.filter(e=>e.date>=f&&e.date<=t).forEach(e=>addTo(m,e.date,+e.amount||0));return m}});
+add('car-split','Samochód','Koszty auta wg rodzaju',{kind:'part',unit:'money',items:(f,t)=>{const m={};carD().fuel.filter(e=>e.date>=f&&e.date<=t).forEach(e=>addTo(m,'Paliwo',+e.total||0));carD().costs.filter(e=>e.date>=f&&e.date<=t).forEach(e=>addTo(m,({service:'Serwis',repair:'Naprawa',parts:'Części',insurance:'Ubezpieczenie',inspection:'Przegląd',tires:'Opony',wash:'Myjnia',parking:'Parkingi i opłaty',fine:'Mandat'})[e.kind]||'Inne',+e.amount||0));return top(m)}});
 add('fin-want','Finanse','Wydatki zbędne (ocenione)',{unit:'money',daily:(f,t)=>mp(ent(f,t,'cost').filter(e=>e.need==='want'),(e,m)=>addTo(m,e.date,val(e)))});
 add('fin-needsplit','Finanse','Wydatki: potrzebne / zbędne / bez oceny',{kind:'part',unit:'money',items:(f,t)=>{const m={};ent(f,t,'cost').forEach(e=>addTo(m,e.need==='want'?'Zbędne':e.need==='need'?'Potrzebne':'Bez oceny',val(e)));return top(m)}});
 add('fin-wantcat','Finanse','Zbędne wydatki wg kategorii',{kind:'part',unit:'money',items:(f,t)=>top(mp(ent(f,t,'cost').filter(e=>e.need==='want'),(e,m)=>addTo(m,catN(e),val(e))))});
@@ -6646,6 +6651,143 @@ function render(el){
  el.append(card('Co najłatwiej ciąć',cand.length?'':'Na razie nic nie rzuca się w oczy. Dodaj subskrypcje w Rachunkach i oceniaj wydatki, a pojawią się tu podpowiedzi.',...cand));
  el.append(h('div',{class:'row wrap',style:{margin:'14px 0',gap:'8px'}},btn('Zobacz zbędne w Transakcjach',()=>Budget.openTx({need:'want'}),'ghost'),btn('Wykres zbędnych wydatków',()=>Charts.open({metric:'fin-want',type:'bars',period:st.per==='30d'?'30d':st.per==='3m'?'90d':'12m'}),'ghost','chart')))}
 return{render,review}})();
+/* ===== 8.12: SAMOCHÓD: auta, tankowania i spalanie, serwis i koszty, terminy (OC, AC, przegląd, olej, opony) ===== */
+const Car=(()=>{
+ICONS.car='<path d="M5 16V11l1.7-4.2A2 2 0 018.6 5.500h6.800a2 2 0 011.900 1.300L19 11v5"/><path d="M3.500 16h17v2.500a.8.8 0 01-.8.800h-1.400a.8.8 0 01-.8-.8V17.500H6.500v1.300a.8.8 0 01-.8.800H4.300a.8.8 0 01-.8-.8z"/><circle cx="7.800" cy="13.200" r=".9"/><circle cx="16.200" cy="13.200" r=".9"/>';
+App.defaults.car=()=>({cars:[],fuel:[],costs:[],dues:[]});
+const C=()=>App.db.car,t0=()=>todayStr(),norm=s=>String(s||'').toLowerCase();
+const ui={tab:'over',car:null},svC=App.keep('car',ui,['tab','car'],{tab:['over','fuel','costs','dues']});
+const changed=m=>{App.log('Samochód: '+m);App.commit()};
+const N=(x,d=1)=>(+x||0).toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const km=x=>Math.round(+x||0).toLocaleString('pl-PL')+' km';
+const pd=n=>n===1?'1 dzień':n+' dni';
+const daysTo=d=>Math.round((parseD(d)-parseD(t0()))/864e5);
+const KIND=[['oc','Ubezpieczenie OC'],['ac','Ubezpieczenie AC'],['nnw','Ubezpieczenie NNW / assistance'],['inspection','Przegląd techniczny'],['service','Serwis okresowy'],['oil','Wymiana oleju'],['tires','Zmiana opon'],['custom','Inny termin']];
+const KN=Object.fromEntries(KIND);
+const YEARLY={oc:1,ac:1,nnw:1,inspection:1,tires:0};
+const CK=[['fuel','Paliwo'],['service','Serwis'],['repair','Naprawa'],['parts','Części'],['insurance','Ubezpieczenie'],['inspection','Przegląd'],['tires','Opony'],['wash','Myjnia'],['parking','Parkingi i opłaty'],['fine','Mandat'],['other','Inne']];
+const CKN=Object.fromEntries(CK);
+const cars=()=>C().cars,cur=()=>{const l=cars();return l.find(c=>c.id===ui.car)||l[0]||null};
+const byCar=(a,c)=>a.filter(x=>x.carId===(c&&c.id));
+const fuelOf=c=>byCar(C().fuel,c).sort((a,b)=>b.date.localeCompare(a.date)||(b.odo||0)-(a.odo||0));
+const costsOf=c=>byCar(C().costs,c).sort((a,b)=>b.date.localeCompare(a.date));
+const duesOf=c=>byCar(C().dues,c);
+function odoOf(c){let m=+c.odo||0;[...byCar(C().fuel,c),...byCar(C().costs,c)].forEach(x=>{if(+x.odo>m)m=+x.odo});return m}
+/* spalanie: metoda „od pełnego do pełnego baku” */
+function segs(c){const f=byCar(C().fuel,c).filter(x=>+x.odo>0).sort((a,b)=>a.odo-b.odo||a.date.localeCompare(b.date));const out=[];let base=null,l=0,cost=0;
+ f.forEach(x=>{if(base===null){if(x.full!==false)base=x.odo;return}l+=+x.liters||0;cost+=+x.total||0;if(x.full!==false){const d=x.odo-base;if(d>0&&l>0)out.push({date:x.date,odo:x.odo,km:d,l,cost,l100:l/d*100});base=x.odo;l=0;cost=0}});return out}
+function dueState(d,c){const od=odoOf(c),days=d.date?daysTo(d.date):null,left=+d.odo>0?+d.odo-od:null;
+ let lvl='ok',txt=[];
+ if(days!==null){txt.push(days<0?'po terminie o '+pd(-days):days===0?'dziś':'za '+pd(days));if(days<0)lvl='bad';else if(days<=(+d.remind||30))lvl='warn'}
+ if(left!==null){txt.push(left<=0?'przekroczone o '+km(-left):'za '+km(left));if(left<=0)lvl='bad';else if(left<=1000&&lvl==='ok')lvl='warn'}
+ return{lvl,days,left,txt:txt.join(' · ')||'bez terminu'}}
+const dueTitle=d=>d.title||KN[d.kind]||'Termin';
+const toBudget=(o)=>{try{if(typeof Budget==='undefined')return;Budget.addEntry({date:o.date,type:'cost',catId:'k_transport',sub:o.sub||'',party:o.party||'Samochód',title:o.title,desc:'z modułu Samochód',amount:+o.amount,method:'card'})}catch(e){}};
+const keepBud=()=>App.db.settings.carToBudget===true;
+const budBox={k:'budget',label:'Zapisz też jako wydatek w Budżecie (kategoria Transport)',type:'checkbox'};
+
+/* ---------- formularze ---------- */
+function carForm(c){const nw=!c;formModal({title:nw?'Nowy samochód':'Edytuj samochód',values:c||{fuelType:'Pb95',odo:''},submit:nw?'Dodaj':'Zapisz',
+ fields:[{k:'name',label:'Nazwa',req:true,placeholder:'np. Skoda Octavia'},{k:'plate',label:'Numer rejestracyjny'},{k:'year',label:'Rok produkcji',type:'number'},
+  {k:'fuelType',label:'Paliwo',type:'select',options:['Pb95','Pb98','Diesel','LPG','Hybryda','Elektryczny'].map(v=>({v,l:v}))},{k:'odo',label:'Aktualny przebieg (km)',type:'number',min:0},{k:'note',label:'Notatka (VIN, ciśnienie w oponach…)',type:'textarea'}],
+ onSubmit:o=>{o.odo=+o.odo||0;o.year=+o.year||'';if(nw){const x={id:uid(),...o};cars().push(x);ui.car=x.id;svC()}else Object.assign(c,o);changed((nw?'dodano auto: ':'zmieniono auto: ')+o.name)}})}
+function fuelForm(f,c){const nw=!f,last=fuelOf(c)[0];
+ formModal({title:nw?'Tankowanie':'Edytuj tankowanie',values:f||{date:t0(),full:true,station:last&&last.station||'',budget:keepBud()},submit:nw?'Dodaj':'Zapisz',
+ fields:[{k:'date',label:'Dzień',type:'date',req:true},{k:'liters',label:'Litry',type:'number',req:true,min:0.01,step:'any'},
+  {k:'price',label:'Cena za litr',type:'number',min:0,step:'any',hint:'Wpisz cenę za litr albo kwotę rachunku – drugą wartość policzę.'},{k:'total',label:'Kwota na rachunku',type:'number',min:0,step:'any'},
+  {k:'odo',label:'Przebieg (km)',type:'number',min:0,hint:'Z przebiegu liczę spalanie. Pełny bak do pełnego baku.'},
+  {k:'full',label:'Zatankowano do pełna',type:'checkbox'},{k:'station',label:'Stacja',suggest:()=>[...new Set(C().fuel.map(x=>x.station).filter(Boolean))]},
+  ...(nw?[budBox]:[])],
+ onSubmit:o=>{o.liters=+o.liters;let p=+o.price||0,t=+o.total||0;if(!t&&p)t=o.liters*p;if(!p&&t)p=t/o.liters;if(!t&&!p){toast('Podaj cenę za litr lub kwotę');return false}
+  o.price=Math.round(p*1000)/1000;o.total=Math.round(t*100)/100;o.odo=+o.odo||0;
+  if(nw){const x={id:uid(),carId:c.id,...o};delete x.budget;C().fuel.push(x);if(o.budget)toBudget({date:o.date,amount:o.total,title:'Paliwo – '+c.name,sub:'Paliwo',party:o.station||'Stacja'});App.db.settings.carToBudget=!!o.budget}else{const b=o.budget;delete o.budget;Object.assign(f,o)}
+  changed('tankowanie '+N(o.liters,2)+' l')}})}
+function costForm(x,c){const nw=!x;
+ formModal({title:nw?'Serwis / koszt':'Edytuj koszt',values:x||{date:t0(),kind:'service',budget:keepBud()},submit:nw?'Dodaj':'Zapisz',
+ fields:[{k:'date',label:'Dzień',type:'date',req:true},{k:'kind',label:'Rodzaj',type:'select',options:CK.filter(k=>k[0]!=='fuel').map(k=>({v:k[0],l:k[1]}))},
+  {k:'title',label:'Co zrobiono',req:true,placeholder:'np. Wymiana klocków hamulcowych'},{k:'amount',label:'Kwota',type:'number',req:true,min:0.01,step:'any'},
+  {k:'odo',label:'Przebieg (km)',type:'number',min:0},{k:'place',label:'Warsztat / miejsce',suggest:()=>[...new Set(C().costs.map(y=>y.place).filter(Boolean))]},...(nw?[budBox]:[])],
+ onSubmit:o=>{o.amount=+o.amount;o.odo=+o.odo||0;const b=o.budget;delete o.budget;if(nw){C().costs.push({id:uid(),carId:c.id,...o});if(b)toBudget({date:o.date,amount:o.amount,title:o.title,sub:CKN[o.kind],party:o.place||'Warsztat'});App.db.settings.carToBudget=!!b}else Object.assign(x,o);changed('koszt: '+o.title)}})}
+function dueForm(d,c){const nw=!d;
+ formModal({title:nw?'Nowy termin':'Edytuj termin',values:d||{kind:'oc',remind:30,date:addDays(t0(),365)},submit:nw?'Dodaj':'Zapisz',
+ fields:[{k:'kind',label:'Rodzaj',type:'select',options:KIND.map(k=>({v:k[0],l:k[1]}))},{k:'title',label:'Nazwa (opcjonalnie)',showIf:v=>v.kind==='custom',placeholder:'np. Wymiana rozrządu'},
+  {k:'date',label:'Termin (data)',type:'date',hint:'Dla OC, AC i przeglądu: data końca ważności.'},{k:'odo',label:'Albo przy przebiegu (km)',type:'number',min:0,showIf:v=>['service','oil','custom','tires'].includes(v.kind),hint:'Np. wymiana oleju przy 180 000 km. Przypomnę, gdy zostanie mniej niż 1000 km.'},
+  {k:'remind',label:'Przypomnij ile dni wcześniej',type:'number',min:0,max:120},{k:'provider',label:'Ubezpieczyciel / stacja / warsztat'},{k:'cost',label:'Koszt ostatniego odnowienia (opcjonalnie)',type:'number',min:0,step:'any'},{k:'note',label:'Notatka (numer polisy…)',type:'textarea'}],
+ onSubmit:o=>{o.remind=+o.remind||0;o.cost=+o.cost||0;o.odo=+o.odo||0;if(!o.date&&!o.odo){toast('Podaj datę lub przebieg');return false}if(nw)C().dues.push({id:uid(),carId:c.id,...o});else Object.assign(d,o);changed('termin: '+(o.title||KN[o.kind]))}})}
+function renew(d,c){const nd=d.date?addDays(d.date,YEARLY[d.kind]?365:(d.kind==='tires'?180:365)):'';
+ const ok=d.kind==='oc'||d.kind==='ac'||d.kind==='nnw'||d.kind==='inspection';
+ formModal({title:'Odnów: '+dueTitle(d),values:{date:nd,odo:d.odo?odoOf(c)+(d.every||15000):'',cost:'',budget:keepBud()},submit:'Zapisz odnowienie',
+ fields:[{k:'date',label:'Nowy termin (data)',type:'date'},...(d.odo?[{k:'odo',label:'Kolejny serwis przy (km)',type:'number'}]:[]),{k:'cost',label:'Ile kosztowało (opcjonalnie)',type:'number',min:0,step:'any',hint:'Zapiszę to w kosztach samochodu.'},budBox],
+ onSubmit:o=>{const cost=+o.cost||0;d.hist=d.hist||[];d.hist.push({date:t0(),was:d.date||'',cost});d.date=o.date||'';if(d.odo)d.odo=+o.odo||0;if(cost){const kind=['oc','ac','nnw'].includes(d.kind)?'insurance':d.kind==='inspection'?'inspection':d.kind==='tires'?'tires':'service';d.cost=cost;C().costs.push({id:uid(),carId:c.id,date:t0(),kind,title:dueTitle(d),amount:cost,odo:0,place:d.provider||''});if(o.budget)toBudget({date:t0(),amount:cost,title:dueTitle(d)+' – '+c.name,sub:CKN[kind],party:d.provider||'Samochód'});App.db.settings.carToBudget=!!o.budget}changed('odnowiono: '+dueTitle(d))}})}
+
+/* ---------- widoki ---------- */
+const kpi=(l,v,s,cls)=>h('div',{class:'card kpi'},h('div',{class:'l'},l),h('div',{class:'v '+(cls||'')},v),h('div',{class:'s'},s||''));
+const card=(title,...k)=>h('div',{class:'card',style:{marginTop:'14px'}},title?h('h3',{style:{margin:'0 0 6px'}},title):null,...k);
+const yearOf=()=>t0().slice(0,4);
+function spark(vals){if(vals.length<2)return null;const W=260,H=54,mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1;
+ const pts=vals.map((v,i)=>[6+i*(W-12)/(vals.length-1),H-8-(v-mn)/r*(H-16)]);
+ return h('div',{html:`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Spalanie w ostatnich tankowaniach" style="max-width:420px"><polyline fill="none" stroke="var(--accent)" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.600" fill="var(--accent)"/>`).join('')}</svg>`})}
+function stats(c){const y=yearOf(),S=segs(c),fa=C().fuel.filter(x=>x.carId===c.id),ca=C().costs.filter(x=>x.carId===c.id);
+ const kmS=sum(S,s=>s.km),lS=sum(S,s=>s.l),avg=kmS?lS/kmS*100:0,last=S.length?S[S.length-1].l100:0;
+ const fy=fa.filter(x=>x.date.startsWith(y)),cy=ca.filter(x=>x.date.startsWith(y));
+ const fuelY=sum(fy,x=>+x.total||0),costY=sum(cy,x=>+x.amount||0),lastP=fuelOf(c).slice(0,5);
+ const priceAvg=lastP.length?sum(lastP,x=>+x.price||0)/lastP.length:0;
+ const odos=[...fy,...cy].map(x=>+x.odo).filter(Boolean),kmY=odos.length>1?Math.max(...odos)-Math.min(...odos):0;
+ return{S,avg,last,fuelY,costY,priceAvg,kmY,perKm:kmY?(fuelY+costY)/kmY:0,litY:sum(fy,x=>+x.liters||0)}}
+function duesList(c,full){const l=duesOf(c).map(d=>({d,s:dueState(d,c)})).sort((a,b)=>{const x=a.s.days===null?9e9:a.s.days,y=b.s.days===null?9e9:b.s.days;return x-y});
+ if(!l.length)return h('div',{class:'small muted'},'Dodaj OC, przegląd lub serwis, a przypomnę o terminie z wyprzedzeniem.');
+ return h('div',null,l.slice(0,full?99:4).map(({d,s})=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},dueTitle(d)),h('div',{class:'d',style:{color:s.lvl==='bad'?'var(--bad-ink)':s.lvl==='warn'?'var(--warn-ink)':''}},(d.date?dShort(d.date)+' · ':'')+s.txt+(d.provider?' · '+d.provider:''))),
+  btn('Odnów',()=>renew(d,c),'sm'),full?ibtn('edit','Edytuj',()=>dueForm(d,c)):null,full?ibtn('trash','Usuń',()=>confirmBox('Usunąć termin „'+dueTitle(d)+'”?',()=>{C().dues=C().dues.filter(x=>x.id!==d.id);changed('usunięto termin')})):null)))}
+function vOver(el,c){const s=stats(c),od=odoOf(c),nx=duesOf(c).map(d=>({d,s:dueState(d,c)})).filter(x=>x.s.days!==null).sort((a,b)=>a.s.days-b.s.days)[0],lf=fuelOf(c)[0];
+ el.append(h('div',{class:'grid'},
+  kpi('Najbliższy termin',nx?dueTitle(nx.d):'—',nx?nx.s.txt:'dodaj OC lub przegląd',nx&&nx.s.lvl!=='ok'?(nx.s.lvl==='bad'?'bad':'warn'):''),
+  kpi('Średnie spalanie',s.avg?N(s.avg)+' l/100 km':'—',s.last?'ostatnio '+N(s.last)+' l/100 km':'potrzebne 2 pełne tankowania z przebiegiem'),
+  kpi('Cena paliwa',s.priceAvg?N(s.priceAvg,2)+' zł/l':'—',lf?'ostatnio '+N(lf.price,2)+' zł · '+dShort(lf.date):'brak tankowań'),
+  kpi('Paliwo w '+yearOf(),money(s.fuelY),N(s.litY,0)+' litrów'),
+  kpi('Koszty w '+yearOf(),money(s.fuelY+s.costY),'w tym serwis i opłaty '+money(s.costY)),
+  kpi('Koszt na kilometr',s.perKm?N(s.perKm,2)+' zł/km':'—',s.kmY?'przejechano '+km(s.kmY)+' w tym roku':'brak przebiegów'))) ;
+ el.append(card('Terminy',duesList(c,false),h('div',{class:'row wrap',style:{marginTop:'10px',gap:'8px'}},btn('Dodaj termin',()=>dueForm(null,c),'sm','plus'),btn('Wszystkie terminy',()=>{ui.tab='dues';svC();App.render()},'sm ghost'))));
+ const sp=spark(s.S.slice(-10).map(x=>x.l100));
+ el.append(card('Spalanie w ostatnich tankowaniach',sp||h('div',{class:'small muted'},'Wykres pojawi się po dwóch pełnych tankowaniach z podanym przebiegiem.'),h('div',{class:'row wrap',style:{marginTop:'10px',gap:'8px'}},btn('Zatankuj',()=>fuelForm(null,c),'primary','plus'),btn('Wykres kosztów paliwa',()=>Charts.open({metric:'car-fuel',type:'bars',period:'12m'}),'ghost','chart'))));
+ el.append(card(null,h('div',{class:'row wrap',style:{gap:'8px'}},h('div',{class:'sp'},h('b',null,c.name+(c.plate?' · '+c.plate:'')),h('div',{class:'small muted'},[c.year,c.fuelType,od?'przebieg '+km(od):''].filter(Boolean).join(' · '))),btn('Edytuj',()=>carForm(c),'sm'),btn('Usuń auto',()=>confirmBox('Usunąć samochód „'+c.name+'” razem z jego tankowaniami, kosztami i terminami?',()=>{const id=c.id;C().cars=cars().filter(x=>x.id!==id);C().fuel=C().fuel.filter(x=>x.carId!==id);C().costs=C().costs.filter(x=>x.carId!==id);C().dues=C().dues.filter(x=>x.carId!==id);ui.car=null;changed('usunięto auto')}),'sm danger')),c.note?h('div',{class:'small muted',style:{marginTop:'6px',whiteSpace:'pre-wrap'}},c.note):null))}
+function vFuel(el,c){const l=fuelOf(c),s=stats(c);
+ el.append(h('div',{class:'row wrap',style:{gap:'8px',margin:'0 0 10px'}},h('div',{class:'sp'},h('b',null,'Tankowania'),h('div',{class:'small muted'},l.length+' wpisów'+(s.avg?' · średnio '+N(s.avg)+' l/100 km':''))),btn('Zatankuj',()=>fuelForm(null,c),'primary','plus')));
+ if(!l.length){el.append(h('div',{class:'card'},empty('Brak tankowań','Dodaj pierwsze tankowanie: litry, cenę i przebieg, a policzę spalanie i koszt kilometra.')));return}
+ const mo={};l.forEach(x=>{const m=x.date.slice(0,7);mo[m]=(mo[m]||{t:0,l:0});mo[m].t+=+x.total||0;mo[m].l+=+x.liters||0});
+ const ms=Object.keys(mo).sort().slice(-12),mx=Math.max(1,...ms.map(m=>mo[m].t));
+ el.append(card('Wydatki na paliwo wg miesięcy',ms.map(m=>h('div',{style:{margin:'7px 0'}},h('div',{class:'row small',style:{gap:'8px'}},h('span',{class:'sp'},MONTHS[+m.slice(5)-1]+' '+m.slice(0,4)),h('span',{class:'muted'},N(mo[m].l,0)+' l'),h('b',{class:'num'},money(mo[m].t))),h('div',{style:{height:'6px',borderRadius:'3px',background:'var(--card2)',marginTop:'4px'}},h('div',{style:{height:'100%',width:Math.max(3,mo[m].t/mx*100)+'%',borderRadius:'3px',background:'var(--accent)'}}))))));
+ const sg=new Map(s.S.map(x=>[x.date+'|'+x.odo,x]));
+ el.append(card('Historia',l.map(x=>{const g=sg.get(x.date+'|'+x.odo);return h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},N(x.liters,2)+' l · '+money(x.total)+' · '+N(x.price,2)+' zł/l'),h('div',{class:'d'},dShort(x.date)+(x.station?' · '+x.station:'')+(x.odo?' · '+km(x.odo):'')+(x.full===false?' · częściowe':'')+(g?' · '+N(g.l100)+' l/100 km':''))),ibtn('edit','Edytuj',()=>fuelForm(x,c)),ibtn('trash','Usuń',()=>confirmBox('Usunąć to tankowanie?',()=>{C().fuel=C().fuel.filter(y=>y.id!==x.id);changed('usunięto tankowanie')})))})))}
+function vCosts(el,c){const l=costsOf(c),y=yearOf();
+ el.append(h('div',{class:'row wrap',style:{gap:'8px',margin:'0 0 10px'}},h('div',{class:'sp'},h('b',null,'Serwis i koszty'),h('div',{class:'small muted'},'Razem '+money(sum(l,x=>+x.amount||0))+' · w '+y+': '+money(sum(l.filter(x=>x.date.startsWith(y)),x=>+x.amount||0)))),btn('Dodaj koszt',()=>costForm(null,c),'primary','plus')));
+ if(!l.length){el.append(h('div',{class:'card'},empty('Brak kosztów','Zapisuj serwisy, naprawy, opony, ubezpieczenie i opłaty, a zobaczysz, ile naprawdę kosztuje auto.')));return}
+ const by={};l.forEach(x=>by[x.kind]=(by[x.kind]||0)+(+x.amount||0));const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=rows[0][1];
+ el.append(card('Na co idą pieniądze',rows.map(([k,v])=>h('div',{style:{margin:'7px 0'}},h('div',{class:'row small',style:{gap:'8px'}},h('span',{class:'sp'},CKN[k]||k),h('b',{class:'num'},money(v))),h('div',{style:{height:'6px',borderRadius:'3px',background:'var(--card2)',marginTop:'4px'}},h('div',{style:{height:'100%',width:Math.max(3,v/mx*100)+'%',borderRadius:'3px',background:'var(--accent)'}}))))));
+ el.append(card('Historia',l.map(x=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},x.title),h('div',{class:'d'},dShort(x.date)+' · '+(CKN[x.kind]||x.kind)+(x.place?' · '+x.place:'')+(x.odo?' · '+km(x.odo):''))),h('b',{class:'num'},money(x.amount)),ibtn('edit','Edytuj',()=>costForm(x,c)),ibtn('trash','Usuń',()=>confirmBox('Usunąć ten koszt?',()=>{C().costs=C().costs.filter(y=>y.id!==x.id);changed('usunięto koszt')}))))))}
+function vDues(el,c){el.append(h('div',{class:'row wrap',style:{gap:'8px',margin:'0 0 10px'}},h('div',{class:'sp'},h('b',null,'Terminy'),h('div',{class:'small muted'},'Ubezpieczenia, przegląd, serwis, olej, opony')),btn('Dodaj termin',()=>dueForm(null,c),'primary','plus')),card(null,duesList(c,true)));
+ const hist=duesOf(c).flatMap(d=>(d.hist||[]).map(x=>({d,x}))).sort((a,b)=>b.x.date.localeCompare(a.x.date)).slice(0,8);
+ if(hist.length)el.append(card('Ostatnie odnowienia',hist.map(({d,x})=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},dueTitle(d)),h('div',{class:'d'},dShort(x.date)+(x.was?' · poprzedni termin '+dShort(x.was):''))),x.cost?h('b',{class:'num'},money(x.cost)):null))))}
+
+function render(el){
+ if(!cars().length){el.append(h('div',{class:'card'},empty('Dodaj swój samochód','Zapisuj tankowania (litry, cena, spalanie), serwisy i koszty oraz pilnuj terminów: OC, AC, przeglądu, oleju i opon.'),h('div',{class:'row',style:{justifyContent:'center',marginTop:'12px'}},btn('Dodaj samochód',()=>carForm(),'primary','plus'))));return}
+ const c=cur();ui.car=c.id;
+ el.append(h('div',{class:'row wrap',style:{gap:'8px',marginBottom:'14px'}},seg([['over','Przegląd'],['fuel','Tankowania'],['costs','Serwis i koszty'],['dues','Terminy']],ui.tab,v=>{ui.tab=v;svC();App.render()}),
+  cars().length>1?h('select',{'aria-label':'Wybierz samochód',style:{width:'auto'},onchange:e=>{ui.car=e.target.value;svC();App.render()}},cars().map(x=>h('option',{value:x.id,selected:x.id===c.id},x.name))):null,
+  h('div',{class:'sp'}),btn('Dodaj auto',()=>carForm(),'sm ghost','plus')));
+ ({over:vOver,fuel:vFuel,costs:vCosts,dues:vDues})[ui.tab||'over'](el,c)}
+App.register({id:'car',title:'Samochód',icon:'car',group:'Życie',order:47,render});
+
+/* przypomnienia na Dziś i w powiadomieniach */
+App.notifiers.push(()=>{const out=[];cars().forEach(c=>duesOf(c).forEach(d=>{const s=dueState(d,c);if(s.lvl==='ok')return;out.push({lvl:s.lvl==='bad'?'warn':'info',text:c.name+': '+dueTitle(d)+' – '+s.txt+'.',go:()=>{ui.car=c.id;ui.tab='dues';App.go('car')}})}));return out});
+App.searchers.push(q=>{q=norm(q);const out=[];cars().forEach(c=>{if(norm(c.name+' '+c.plate).includes(q))out.push({title:c.name,sub:'Samochód'+(c.plate?' · '+c.plate:''),mod:'Samochód',go:()=>{ui.car=c.id;ui.tab='over';App.go('car')}});
+ duesOf(c).forEach(d=>{if(norm(dueTitle(d)+' '+d.provider+' '+d.note).includes(q))out.push({title:dueTitle(d),sub:c.name+(d.date?' · do '+dShort(d.date):''),mod:'Samochód',go:()=>{ui.car=c.id;ui.tab='dues';App.go('car')}})});
+ costsOf(c).forEach(x=>{if(norm(x.title+' '+x.place).includes(q))out.push({title:x.title,sub:c.name+' · '+dShort(x.date)+' · '+money(x.amount),mod:'Samochód',go:()=>{ui.car=c.id;ui.tab='costs';App.go('car')}})})});return out});
+App.seeds.car=db=>{const t=todayStr(),A=n=>addDays(t,n),id=uid(),o=db.car;
+ o.cars.push({id,name:'Skoda Octavia',plate:'WA 12345',year:2018,fuelType:'Pb95',odo:112400,note:'Ciśnienie w oponach: 2,4 bar'});
+ [[-84,108300,41.2,6.21,'Orlen'],[-62,108930,38.5,6.35,'Orlen'],[-41,109580,44.0,6.12,'Shell'],[-20,110210,40.3,6.29,'Orlen'],[-5,110830,36.8,6.18,'BP']].forEach(([d,odo,l,p,s])=>o.fuel.push({id:uid(),carId:id,date:A(d),liters:l,price:p,total:Math.round(l*p*100)/100,odo,full:true,station:s}));
+ o.costs.push({id:uid(),carId:id,date:A(-120),kind:'service',title:'Przegląd okresowy z wymianą oleju',amount:640,odo:104800,place:'ASO'},{id:uid(),carId:id,date:A(-200),kind:'tires',title:'Opony zimowe – przekładka',amount:120,odo:100100,place:'Wulkanizacja'},{id:uid(),carId:id,date:A(-35),kind:'wash',title:'Myjnia',amount:35,odo:111700,place:''});
+ o.dues.push({id:uid(),carId:id,kind:'oc',date:A(24),remind:30,provider:'PZU',cost:1180,note:''},{id:uid(),carId:id,kind:'inspection',date:A(190),remind:30,provider:'',cost:0,note:''},{id:uid(),carId:id,kind:'oil',date:'',odo:120000,remind:30,provider:'',cost:0,note:''},{id:uid(),carId:id,kind:'tires',date:A(-3),remind:14,provider:'',cost:0,note:'Zmiana na letnie'})};
+return{ui,segs}})();
 /* ===== Tylko jako zainstalowana aplikacja: w zwykłej karcie przeglądarki pokazujemy instrukcję instalacji ===== */
 (()=>{
 const web=/^https?:/.test(location.protocol);if(!web)return;
