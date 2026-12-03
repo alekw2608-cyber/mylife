@@ -338,3 +338,8 @@ CZĘŚĆ 57 (wersja 8.10)
 - Zbiorcze zaznaczanie („Zaznacz” → działania na wielu pozycjach naraz) także w: Budżet → Transakcje (kategoria, forma płatności, usuń), Notatnik (archiwizuj, przypnij, dodaj tag, usuń), Jedzenie → Zakupy i Dom → Zakupy domowe (kupione, kategoria/dział, usuń). Usunięcie można cofnąć.
 - Pamięć widoku (na tym urządzeniu): zakładki Budżetu, Jedzenia i Domu, filtry transakcji, zakładka Notatnika.
 - Konto bez hasła: opcja „Szyfruj hasłem pobierane kopie” (Ustawienia → Kopia zapasowa). Plik otwierasz tym samym hasłem przy wczytywaniu. Kopie zapisywane automatycznie do folderu zostają bez szyfrowania.
+
+CZĘŚĆ 58 (wersja 8.11)
+- Finanse: każdy wydatek można oznaczyć jako „potrzebny” lub „zbędny” – w formularzu wpisu, ikoną ✓ na liście Transakcji (potrzebny → zbędny → bez oceny), zbiorczo (Zaznacz → Ocena) albo szybko po kolei przyciskiem „Oceń wydatki”. W Transakcjach jest filtr „Ocena”, a w eksporcie CSV kolumna „Ocena”.
+- Nowa zakładka Budżet → „Cięcie kosztów”: ile wydajesz na zbędne rzeczy (okres 30 dni / 3 miesiące / 12 miesięcy), cel miesięcznego oszczędzania i suwak „o ile ograniczę zbędne”, zbędne wg kategorii i sprzedawców oraz podpowiedzi, co ciąć: subskrypcje (z przyciskiem Wstrzymaj), wydatki rosnące i drobne, ale częste zakupy.
+- Wykresy: nowe pozycje „Wydatki zbędne”, „potrzebne / zbędne / bez oceny” i „Zbędne wg kategorii”.
