@@ -365,3 +365,5 @@ CZĘŚĆ 62 – Powiadomienia: poprawna jednokolorowa ikona (koniec białego kwa
 CZĘŚĆ 63 – Dolny pasek: przycisk „Więcej" otwiera menu na telefonie, „Mój dzień" ma własną ikonę (inną niż Zadania).
 
 CZĘŚĆ 64 – Układ na telefonie (mały, duży, Android), tablecie (pion/poziom), laptopie i PC: menu boczne nie chowa się pod paskiem dolnym, karty nie wychodzą poza ekran 320 px. Nowy test tests/devices.js.
+
+CZĘŚĆ 65 – Bezpieczeństwo: po 4 błędnych hasłach blokada logowania na 1 minutę (przetrwa odświeżenie strony), polityka CSP (brak zewnętrznych skryptów, wtyczek i podmiany base), testy wstrzyknięć kodu w polach tekstowych wszystkich modułów.

@@ -2,6 +2,7 @@
 <html lang="pl" data-theme="light">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="theme-color" content="#0a84ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -520,7 +521,10 @@ const App={
  pick(mode,e){if(mode!=='demo'&&this.needsPw(mode)){this.forcePw(mode);return}const s=$('#start'),box=s.querySelector('.start-box'),cards=[...s.querySelectorAll('.start-card')],me=e&&e.currentTarget;if(matchMedia('(prefers-reduced-motion:reduce)').matches||!box){this.enter(mode);return}cards.forEach(k=>k.classList.add(k===me?'chosen':'gone'));box.classList.add('leaving');setTimeout(()=>{this.enter(mode);const a=$('#app');a.classList.remove('in');void a.offsetWidth;a.classList.add('in')},520)},
  unlockUI(mode,env){const s=$('#start');$('#app').hidden=true;s.hidden=false;s.innerHTML='';this.db=null;const err=h('div',{class:'bad small',role:'alert',style:{minHeight:'20px',marginTop:'8px'}});
   const pw=h('input',{type:'password',id:'unlock_pw',autocomplete:'current-password','aria-label':'Hasło',style:{textAlign:'center'}});
-  const go=async()=>{if(!pw.value)return;err.textContent='';try{const key=await Crypt.derive(pw.value,Crypt.unb(env.s),env.iter);const db=await Crypt.open(key,env);await Blobs.hydrate(db,{mode,key});this.key=key;this.salt=env.s;this.iter=env.iter;this.rec=env.rec||null;this.enter(mode,db);if(!env.rec)this.autoRecovery(pw.value)}catch(e){err.textContent='Nieprawidłowe hasło.';pw.select()}};
+  const LK='mylife.fail.'+mode,rd=()=>{try{return JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){return{}}},wr=o=>{try{o.n||o.until?localStorage.setItem(LK,JSON.stringify(o)):localStorage.removeItem(LK)}catch(e){}};
+  let tk=null;const wait=()=>{const L=rd(),left=Math.ceil(((L.until||0)-Date.now())/1000);if(left>0){err.textContent='Za dużo błędnych prób. Spróbuj ponownie za '+left+' s.';if(!tk)tk=setInterval(wait,500);return left}if(tk){clearInterval(tk);tk=null;err.textContent='';if(L.until)wr({n:0})}return 0};
+  setTimeout(wait,0);
+  const go=async()=>{if(!pw.value)return;if(wait())return;err.textContent='';try{const key=await Crypt.derive(pw.value,Crypt.unb(env.s),env.iter);const db=await Crypt.open(key,env);await Blobs.hydrate(db,{mode,key});this.key=key;this.salt=env.s;this.iter=env.iter;this.rec=env.rec||null;wr({n:0});if(tk){clearInterval(tk);tk=null}this.enter(mode,db);if(!env.rec)this.autoRecovery(pw.value)}catch(e){const L=rd();L.n=(L.n||0)+1;if(L.n>=4){wr({n:0,until:Date.now()+60000});wait()}else{wr(L);err.textContent='Nieprawidłowe hasło. Pozostało prób: '+(4-L.n)+'.';pw.select()}}};
   s.append(h('div',{class:'start-box'},h('div',{class:'brand',style:{justifyContent:'center',fontSize:'20px'}},h('i',null,h('img',{src:window.MYLIFE_LOGO||'icon-192.png',alt:''})),'MyLife App'),h('h1',null,'Dane są zablokowane'),h('p',null,'Podaj hasło, aby odszyfrować dane ('+(mode==='demo'?'wersja demo':'konto „'+this.accName(mode)+'”')+').'),
    h('form',{onsubmit:e=>{e.preventDefault();go()},style:{maxWidth:'320px',margin:'0 auto'}},pw,err,h('button',{class:'btn primary',type:'submit',style:{width:'100%'}},'Odblokuj')),
    h('p',{class:'small muted',style:{marginTop:'22px'}},'Nie pamiętasz hasła? ',h('a',{href:'#',onclick:e=>{e.preventDefault();this.recoverUI(mode,env)}},'Użyj kodu odzyskiwania'),'. Bez hasła i bez kodu danych nie da się odzyskać, a konto można usunąć tylko po podaniu hasła. ',h('a',{href:'#',onclick:e=>{e.preventDefault();this.key=null;this.start()}},'Wróć do wyboru konta'))));setTimeout(()=>pw.focus(),30)},
@@ -4388,7 +4392,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.17';App.ver=VER;let reg=null,upd=false;
+const VER='8.18';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
