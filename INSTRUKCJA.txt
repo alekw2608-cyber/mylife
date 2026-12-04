@@ -359,3 +359,5 @@ CZĘŚĆ 60 (wersja 8.13)
 - Narzędzia testowe: tests/perf.js (duże dane), tests/idle.js (procesor w spoczynku), tests/roundtrip.js (obieg kopii; uruchamiany w ./test.sh full).
 
 CZĘŚĆ 61 – Asystent odpowiada na pytania o samochód (paliwo, spalanie, przebieg, terminy OC/przegląd, koszty) i o zbędne wydatki/oszczędzanie, z okresem (w tym roku, zeszły miesiąc itd.).
+
+CZĘŚĆ 62 – Powiadomienia: poprawna jednokolorowa ikona (koniec białego kwadratu na pasku i ekranie blokady) oraz licznik zaległych zadań na ikonie aplikacji.

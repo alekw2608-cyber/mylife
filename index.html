@@ -4388,7 +4388,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.14';App.ver=VER;let reg=null,upd=false;
+const VER='8.15';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -5565,7 +5565,7 @@ const sent=()=>{try{return JSON.parse(localStorage.getItem(KS)||'{}')}catch(e){r
 const mark=(k,d)=>{const s=sent();s[k]=d;const t=todayStr();Object.keys(s).forEach(x=>{if(s[x]<addDays(t,-3))delete s[x]});try{localStorage.setItem(KS,JSON.stringify(s))}catch(e){}};
 const supported=()=>'Notification' in window;
 const granted=()=>supported()&&Notification.permission==='granted';
-async function show(title,body,tag){try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r&&r.showNotification){await r.showNotification(title,{body,tag,icon:'icon-192.png',badge:'icon-192.png',data:{url:'./'}});return true}}catch(e){}
+async function show(title,body,tag){try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r&&r.showNotification){await r.showNotification(title,{body,tag,icon:'icon-192.png',badge:'icon-badge.png',data:{url:'./'}});return true}}catch(e){}
  try{new Notification(title,{body,tag,icon:'icon-192.png'});return true}catch(e){return false}}
 function gather(){const t=todayStr(),o={late:[],today:[],pay:[],ev:[]};if(!App.db)return o;
  try{Tasks.items().filter(x=>x.status!=='done'&&x.due&&x.due<=t).forEach(x=>(x.due<t?o.late:o.today).push(x.title))}catch(e){}
@@ -5594,6 +5594,10 @@ App.notifCard=()=>{if(App.mode==='demo')return null;const c=cfg(),perm=supported
   c.on&&perm==='granted'?btn('Wyłącz',()=>{c.on=false;setCfg(c);App.render()},'ghost sm'):btn('Włącz powiadomienia',async()=>{if(await enable()){App.render();check(false)}},'primary')));
   if(c.on&&perm==='granted')rows.push(h('div',{class:'row wrap',style:{gap:'10px',alignItems:'center',marginTop:'8px'}},h('label',{class:'small'},'Podsumowanie od godz. ',hours),h('label',{class:'chk small'},h('input',{type:'checkbox',checked:c.ev,onchange:e=>{c.ev=e.target.checked;setCfg(c)}}),'Przypomnij o wydarzeniach'),btn('Wyślij próbne',async()=>{const ok=await show('MyLife','Tak będą wyglądać powiadomienia.','test');if(!ok)toast('Nie udało się pokazać powiadomienia')},'sm')))}
  return h('div',{class:'card',style:{marginTop:'14px'}},...rows)};
+/* znaczek z liczbą zaległych/dzisiejszych zadań na ikonie aplikacji (tam, gdzie system to obsługuje) */
+function badgeCount(){try{const t=todayStr();return Tasks.items().filter(x=>x.status!=='done'&&x.due&&x.due<=t).length}catch(e){return 0}}
+function paintBadge(){try{if(!navigator.setAppBadge||!App.db||App.mode==='demo')return;const n=badgeCount();if(n>0)navigator.setAppBadge(n);else navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}}
+setInterval(paintBadge,60000);setTimeout(paintBadge,5000);document.addEventListener('visibilitychange',paintBadge);
 setInterval(()=>{check(false)},60000);setTimeout(()=>check(false),4000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check(false)});
 return{check,gather,cfg,show,enable}})();
