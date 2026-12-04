@@ -4392,7 +4392,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.20';App.ver=VER;let reg=null,upd=false;
+const VER='8.21';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -6738,9 +6738,9 @@ return{render,review,autoRate,limitToast,limitState}})();
 /* ===== 8.12: SAMOCHÓD: auta, tankowania i spalanie, serwis i koszty, terminy (OC, AC, przegląd, olej, opony) ===== */
 const Car=(()=>{
 ICONS.car='<path d="M5 16V11l1.7-4.2A2 2 0 018.6 5.500h6.800a2 2 0 011.900 1.300L19 11v5"/><path d="M3.500 16h17v2.500a.8.8 0 01-.8.800h-1.400a.8.8 0 01-.8-.8V17.500H6.500v1.300a.8.8 0 01-.8.800H4.300a.8.8 0 01-.8-.8z"/><circle cx="7.800" cy="13.200" r=".9"/><circle cx="16.200" cy="13.200" r=".9"/>';
-App.defaults.car=()=>({cars:[],fuel:[],costs:[],dues:[],docs:[]});
+App.defaults.car=()=>({cars:[],fuel:[],costs:[],dues:[],docs:[],drivers:[],trips:[]});
 const C=()=>App.db.car,t0=()=>todayStr(),norm=s=>String(s||'').toLowerCase();
-const ui={tab:'over',car:null,selF:null,selC:null},svC=App.keep('car',ui,['tab','car'],{tab:['over','fuel','costs','dues']});
+const ui={tab:'over',car:null,selF:null,selC:null},svC=App.keep('car',ui,['tab','car'],{tab:['over','fuel','costs','dues','trips']});
 const changed=m=>{App.log('Samochód: '+m);App.commit()};
 const N=(x,d=1)=>(+x||0).toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d});
 const km=x=>Math.round(+x||0).toLocaleString('pl-PL')+' km';
@@ -6781,7 +6781,7 @@ function fuelForm(f,c){const nw=!f,last=fuelOf(c)[0];
   {k:'price',label:'Cena za litr',type:'number',min:0,step:'any',hint:'Wpisz cenę za litr albo kwotę rachunku – drugą wartość policzę.'},{k:'total',label:'Kwota na rachunku',type:'number',min:0,step:'any'},
   {k:'odo',label:'Przebieg (km)',type:'number',min:0,hint:'Z przebiegu liczę spalanie. Pełny bak do pełnego baku.'},
   {k:'full',label:'Zatankowano do pełna',type:'checkbox'},{k:'station',label:'Stacja',suggest:()=>[...new Set(C().fuel.map(x=>x.station).filter(Boolean))]},
-  ...(nw?[budBox]:[])],
+  ...drvField(),...(nw?[budBox]:[])],
  onSubmit:o=>{o.liters=+o.liters;let p=+o.price||0,t=+o.total||0;if(!t&&p)t=o.liters*p;if(!p&&t)p=t/o.liters;if(!t&&!p){toast('Podaj cenę za litr lub kwotę');return false}
   o.price=Math.round(p*1000)/1000;o.total=Math.round(t*100)/100;o.odo=+o.odo||0;
   if(nw){const x={id:uid(),carId:c.id,...o};delete x.budget;C().fuel.push(x);if(o.budget)toBudget({date:o.date,amount:o.total,title:'Paliwo – '+c.name,sub:'Paliwo',party:o.station||'Stacja'});App.db.settings.carToBudget=!!o.budget}else{const b=o.budget;delete o.budget;Object.assign(f,o)}
@@ -6790,7 +6790,7 @@ function costForm(x,c){const nw=!x;
  formModal({title:nw?'Serwis / koszt':'Edytuj koszt',values:x||{date:t0(),kind:'service',budget:keepBud()},submit:nw?'Dodaj':'Zapisz',
  fields:[{k:'date',label:'Dzień',type:'date',req:true},{k:'kind',label:'Rodzaj',type:'select',options:CK.filter(k=>k[0]!=='fuel').map(k=>({v:k[0],l:k[1]}))},
   {k:'title',label:'Co zrobiono',req:true,placeholder:'np. Wymiana klocków hamulcowych'},{k:'amount',label:'Kwota',type:'number',req:true,min:0.01,step:'any'},
-  {k:'odo',label:'Przebieg (km)',type:'number',min:0},{k:'place',label:'Warsztat / miejsce',suggest:()=>[...new Set(C().costs.map(y=>y.place).filter(Boolean))]},...(nw?[budBox]:[])],
+  {k:'odo',label:'Przebieg (km)',type:'number',min:0},{k:'place',label:'Warsztat / miejsce',suggest:()=>[...new Set(C().costs.map(y=>y.place).filter(Boolean))]},...drvField(),...(nw?[budBox]:[])],
  onSubmit:o=>{o.amount=+o.amount;o.odo=+o.odo||0;const b=o.budget;delete o.budget;if(nw){C().costs.push({id:uid(),carId:c.id,...o});if(b)toBudget({date:o.date,amount:o.amount,title:o.title,sub:CKN[o.kind],party:o.place||'Warsztat'});App.db.settings.carToBudget=!!b}else Object.assign(x,o);changed('koszt: '+o.title)}})}
 function dueForm(d,c){const nw=!d;
  formModal({title:nw?'Nowy termin':'Edytuj termin',values:d||{kind:'oc',remind:30,date:addDays(t0(),365)},submit:nw?'Dodaj':'Zapisz',
@@ -6810,6 +6810,43 @@ function docForm(c){let photo='';const pv=h('div',{id:'dcv',class:'small muted'}
  formModal({title:'Dokument samochodu',values:{title:'Dowód rejestracyjny'},extra:h('div',{class:'col',style:{gap:'8px'}},pick,pv),submit:'Dodaj',
  fields:[{k:'title',label:'Nazwa dokumentu',req:true,suggest:()=>['Dowód rejestracyjny','Polisa OC','Polisa AC','Karta pojazdu','Potwierdzenie przeglądu','Paragon / faktura']}],
  onSubmit:o=>{if(!photo){toast('Dodaj zdjęcie dokumentu');return false}(C().docs=C().docs||[]).push({id:uid(),carId:c.id,title:o.title,photo,date:t0()});changed('dokument auta: '+o.title)}})}
+
+/* ---------- kierowcy, kilometrówka, eksport ---------- */
+const drivers=()=>C().drivers||(C().drivers=[]);
+const drvField=()=>drivers().length?[{k:'driver',label:'Kierowca',type:'select',options:[{v:'',l:'—'},...drivers().map(d=>({v:d.name,l:d.name}))]}]:[];
+const tripsOf=c=>byCar(C().trips||[],c).sort((a,b)=>b.date.localeCompare(a.date)||(b.odoEnd||0)-(a.odoEnd||0));
+const PURP=[['work','Służbowa'],['private','Prywatna']],PN=Object.fromEntries(PURP);
+const places=()=>[...new Set((C().trips||[]).flatMap(x=>[x.from,x.to]).filter(Boolean))];
+const rate=()=>+App.db.settings.carKmRate||1.1567;
+function tripForm(t,c){const nw=!t,last=tripsOf(c)[0];
+ formModal({title:nw?'Nowa trasa':'Edytuj trasę',values:t||{date:t0(),purpose:'work',from:last&&last.to||'',driver:last&&last.driver||''},submit:nw?'Dodaj':'Zapisz',
+ fields:[{k:'date',label:'Dzień',type:'date',req:true},{k:'from',label:'Skąd',suggest:places},{k:'to',label:'Dokąd',req:true,suggest:places},{k:'purpose',label:'Cel przejazdu',type:'select',options:PURP.map(p=>({v:p[0],l:p[1]}))},
+  {k:'km',label:'Kilometry',type:'number',req:true,min:0.1,step:'any'},{k:'odoEnd',label:'Przebieg licznika po trasie (opcjonalnie)',type:'number',min:0},...drvField(),{k:'note',label:'Uwagi (np. klient, cel)'}],
+ onSubmit:o=>{o.km=+o.km;o.odoEnd=+o.odoEnd||0;if(nw)(C().trips=C().trips||[]).push({id:uid(),carId:c.id,...o});else Object.assign(t,o);if(o.odoEnd>(+c.odo||0))c.odo=o.odoEnd;changed('trasa '+N(o.km)+' km')}})}
+function driversBox(){const body=h('div');const draw=()=>{body.innerHTML='';
+ drivers().forEach(d=>body.append(h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},d.name)),ibtn('trash','Usuń kierowcę '+d.name,()=>{C().drivers=drivers().filter(x=>x.id!==d.id);changed('usunięto kierowcę');draw()}))));
+ if(!drivers().length)body.append(h('div',{class:'small muted'},'Dodaj osoby, które jeżdżą autem. Przy tankowaniach, kosztach i trasach pojawi się wybór kierowcy.'));
+ const inp=h('input',{type:'text',placeholder:'Imię','aria-label':'Imię kierowcy',style:{flex:'1'},onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();add()}}}),add=()=>{const n=inp.value.trim();if(!n)return;if(drivers().some(d=>norm(d.name)===norm(n))){toast('Taki kierowca już jest');return}drivers().push({id:uid(),name:n});changed('kierowca: '+n);draw()};
+ body.append(h('div',{class:'row',style:{gap:'8px',marginTop:'10px'}},inp,btn('Dodaj',add,'primary sm')))};draw();
+ const m=modal({title:'Kierowcy',body,actions:[btn('Gotowe',()=>{m();App.render()},'primary')]})}
+const dName=x=>x.driver||'';
+function exportCSV(c){const R=[['Typ','Data','Auto','Opis','Litry','Cena za litr','Kwota','Przebieg (km)','Miejsce','Kierowca']];
+ fuelOf(c).forEach(x=>R.push(['Tankowanie',x.date,c.name,'',x.liters,x.price,x.total,x.odo||'',x.station||'',dName(x)]));
+ costsOf(c).forEach(x=>R.push([CKN[x.kind]||x.kind,x.date,c.name,x.title,'','',x.amount,x.odo||'',x.place||'',dName(x)]));
+ tripsOf(c).forEach(x=>R.push(['Trasa ('+(PN[x.purpose]||'')+')',x.date,c.name,(x.from||'')+' → '+x.to,'','','',x.odoEnd||'',x.km+' km',dName(x)]));
+ download('samochod-'+(c.plate||c.name).replace(/[^\w-]+/g,'_')+'-'+t0()+'.csv',toCSV([R[0],...R.slice(1).sort((a,b)=>String(b[1]).localeCompare(String(a[1])))]),'text/csv;charset=utf-8')}
+function exportPDF(c){const s=stats(c),tbl=(head,rows)=>h('table',null,h('tr',null,head.map(x=>h('th',null,x))),rows.map(r=>h('tr',null,r.map(x=>h('td',null,String(x??''))))));
+ const n=h('div',null,h('h1',null,c.name+(c.plate?' · '+c.plate:'')),h('p',null,[c.year,c.fuelType,'przebieg '+km(odoOf(c)),'raport z '+dLabel(t0())].filter(Boolean).join(' · ')),
+  h('h2',null,'Podsumowanie'),tbl(['Wskaźnik','Wartość'],[['Średnie spalanie',s.avg?N(s.avg)+' l/100 km':'—'],['Paliwo w '+yearOf(),money(s.fuelY)],['Serwis i opłaty w '+yearOf(),money(s.costY)],['Koszt na kilometr',s.perKm?N(s.perKm,2)+' zł/km':'—']]),
+  h('h2',null,'Tankowania'),tbl(['Data','Litry','Cena/l','Kwota','Przebieg','Stacja'],fuelOf(c).map(x=>[dShort(x.date),N(x.liters,2),N(x.price,2),money(x.total),x.odo?km(x.odo):'',x.station||''])),
+  h('h2',null,'Serwis i koszty'),tbl(['Data','Rodzaj','Opis','Kwota','Przebieg'],costsOf(c).map(x=>[dShort(x.date),CKN[x.kind]||x.kind,x.title,money(x.amount),x.odo?km(x.odo):''])),
+  h('h2',null,'Terminy'),tbl(['Termin','Do','Stan'],duesOf(c).map(d=>[dueTitle(d),d.date?dShort(d.date):'',dueState(d,c).txt])));
+ printReport('Samochód – '+c.name,n);toast('W oknie drukowania wybierz „Zapisz jako PDF”')}
+function tripsPDF(c,ym){const l=tripsOf(c).filter(x=>x.date.startsWith(ym)).sort((a,b)=>a.date.localeCompare(b.date)),w=sum(l.filter(x=>x.purpose==='work'),x=>x.km);
+ const n=h('div',null,h('h1',null,'Ewidencja przebiegu – '+MONTHS[+ym.slice(5)-1]+' '+ym.slice(0,4)),h('p',null,c.name+(c.plate?' · '+c.plate:'')),
+  h('table',null,h('tr',null,['Data','Skąd','Dokąd','Cel','Km','Kierowca','Uwagi'].map(x=>h('th',null,x))),l.map(x=>h('tr',null,[dShort(x.date),x.from||'',x.to,PN[x.purpose]||'',N(x.km),x.driver||'',x.note||''].map(v=>h('td',null,v))))),
+  h('p',null,'Razem: '+N(sum(l,x=>x.km))+' km, w tym służbowe '+N(w)+' km (stawka '+N(rate(),4)+' zł/km: '+money(w*rate())+').'));
+ printReport('Kilometrówka '+ym,n);toast('W oknie drukowania wybierz „Zapisz jako PDF”')}
 /* ---------- widoki ---------- */
 const kpi=(l,v,s,cls)=>h('div',{class:'card kpi'},h('div',{class:'l'},l),h('div',{class:'v '+(cls||'')},v),h('div',{class:'s'},s||''));
 const card=(title,...k)=>h('div',{class:'card',style:{marginTop:'14px'}},title?h('h3',{style:{margin:'0 0 6px'}},title):null,...k);
@@ -6839,6 +6876,9 @@ function vOver(el,c){const s=stats(c),od=odoOf(c),nx=duesOf(c).map(d=>({d,s:dueS
  el.append(card('Terminy',duesList(c,false),h('div',{class:'row wrap',style:{marginTop:'10px',gap:'8px'}},btn('Dodaj termin',()=>dueForm(null,c),'sm','plus'),btn('Wszystkie terminy',()=>{ui.tab='dues';svC();App.render()},'sm ghost'))));
  const sp=spark(s.S.slice(-10).map(x=>x.l100));
  el.append(card('Spalanie w ostatnich tankowaniach',sp||h('div',{class:'small muted'},'Wykres pojawi się po dwóch pełnych tankowaniach z podanym przebiegiem.'),h('div',{class:'row wrap',style:{marginTop:'10px',gap:'8px'}},btn('Zatankuj',()=>fuelForm(null,c),'primary','plus'),btn('Wykres kosztów paliwa',()=>Charts.open({metric:'car-fuel',type:'bars',period:'12m'}),'ghost','chart'))));
+ const dv=drivers().map(d=>{const f=sum(fuelOf(c).filter(x=>x.driver===d.name&&x.date.startsWith(yearOf())),x=>+x.total||0),k=sum(costsOf(c).filter(x=>x.driver===d.name&&x.date.startsWith(yearOf())),x=>+x.amount||0),t=sum(tripsOf(c).filter(x=>x.driver===d.name&&x.date.startsWith(yearOf())),x=>x.km);return{d,f,k,t}});
+ el.append(card('Eksport i kierowcy',h('div',{class:'row wrap',style:{gap:'8px'}},btn('Eksport CSV',()=>exportCSV(c),'sm ghost','download'),btn('Raport PDF',()=>exportPDF(c),'sm ghost','download'),btn('Kierowcy ('+drivers().length+')',driversBox,'sm ghost')),
+  dv.length?h('div',{style:{marginTop:'8px'}},dv.map(x=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},x.d.name),h('div',{class:'d'},'w '+yearOf()+': paliwo '+money(x.f)+' · koszty '+money(x.k)+' · trasy '+N(x.t,0)+' km'))))):null));
  const docs=byCar(C().docs||[],c);
  el.append(card('Dokumenty i zdjęcia',docs.length?h('div',{class:'row wrap',style:{gap:'10px'}},docs.map(d=>h('div',{style:{width:'96px'}},h('img',{src:d.photo,alt:d.title,style:{width:'96px',height:'124px',objectFit:'cover',borderRadius:'12px',display:'block',background:'var(--card2)'}}),h('div',{class:'tiny',style:{marginTop:'4px',overflowWrap:'anywhere'}},d.title),h('button',{class:'btn sm ghost',type:'button','aria-label':'Usuń dokument '+d.title,onclick:()=>confirmBox('Usunąć dokument „'+d.title+'”?',()=>{C().docs=C().docs.filter(x=>x.id!==d.id);changed('usunięto dokument auta')}),style:{padding:'2px 6px'}},'Usuń')))):h('div',{class:'small muted'},'Zrób zdjęcie dowodu rejestracyjnego, polisy lub paragonu. Zawsze będą pod ręką, także offline.'),h('div',{style:{marginTop:'10px'}},btn('Dodaj zdjęcie dokumentu',()=>docForm(c),'sm','plus'))));
  el.append(card(null,h('div',{class:'row wrap',style:{gap:'8px'}},h('div',{class:'sp'},h('b',null,c.name+(c.plate?' · '+c.plate:'')),h('div',{class:'small muted'},[c.year,c.fuelType,od?'przebieg '+km(od):''].filter(Boolean).join(' · '))),btn('Edytuj',()=>carForm(c),'sm'),btn('Usuń auto',()=>confirmBox('Usunąć samochód „'+c.name+'” razem z jego tankowaniami, kosztami i terminami?',()=>{const id=c.id;C().cars=cars().filter(x=>x.id!==id);C().fuel=C().fuel.filter(x=>x.carId!==id);C().costs=C().costs.filter(x=>x.carId!==id);C().dues=C().dues.filter(x=>x.carId!==id);C().docs=(C().docs||[]).filter(x=>x.carId!==id);ui.car=null;changed('usunięto auto')}),'sm danger')),c.note?h('div',{class:'small muted',style:{marginTop:'6px',whiteSpace:'pre-wrap'}},c.note):null))}
@@ -6862,13 +6902,22 @@ function vDues(el,c){el.append(h('div',{class:'row wrap',style:{gap:'8px',margin
  const hist=duesOf(c).flatMap(d=>(d.hist||[]).map(x=>({d,x}))).sort((a,b)=>b.x.date.localeCompare(a.x.date)).slice(0,8);
  if(hist.length)el.append(card('Ostatnie odnowienia',hist.map(({d,x})=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},dueTitle(d)),h('div',{class:'d'},dShort(x.date)+(x.was?' · poprzedni termin '+dShort(x.was):''))),x.cost?h('b',{class:'num'},money(x.cost)):null))))}
 
+function vTrips(el,c){const ym=ui.tm||(ui.tm=t0().slice(0,7)),all=tripsOf(c),l=all.filter(x=>x.date.startsWith(ym)),w=sum(l.filter(x=>x.purpose==='work'),x=>x.km),p=sum(l.filter(x=>x.purpose!=='work'),x=>x.km);
+ const nav=d=>{ui.tm=addMonths(ym+'-01',d).slice(0,7);App.render()};
+ el.append(h('div',{class:'row wrap',style:{gap:'8px',margin:'0 0 10px',alignItems:'center'}},ibtn('chevL','Poprzedni miesiąc',()=>nav(-1)),h('b',null,MONTHS[+ym.slice(5)-1]+' '+ym.slice(0,4)),ibtn('chevR','Następny miesiąc',()=>nav(1)),h('div',{class:'sp'}),btn('Nowa trasa',()=>tripForm(null,c),'primary sm','plus')));
+ el.append(h('div',{class:'grid'},kpi('Służbowe',N(w)+' km','ryczałt '+money(w*rate())),kpi('Prywatne',N(p)+' km',l.length+' tras w miesiącu'),kpi('Razem',N(w+p)+' km',w+p?Math.round(w/(w+p)*100)+'% służbowo':'—')));
+ const rt=h('input',{type:'text',inputmode:'decimal',value:String(rate()).replace('.',','),'aria-label':'Stawka za kilometr (zł)',style:{width:'90px'},onchange:e=>{const v=num(e.target.value);App.db.settings.carKmRate=v>0?v:0;App.save();App.render()}});
+ el.append(card(null,h('div',{class:'row wrap',style:{gap:'8px',alignItems:'center'}},h('label',{class:'small'},'Stawka za 1 km (służbowe) ',rt,' zł'),h('div',{class:'sp'}),btn('PDF miesiąca',()=>tripsPDF(c,ym),'sm ghost','download'),btn('Eksport CSV',()=>{const R=[['Data','Auto','Nr rej.','Skąd','Dokąd','Cel','Km','Kierowca','Uwagi'],...l.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,c.name,c.plate||'',x.from||'',x.to,PN[x.purpose]||'',x.km,x.driver||'',x.note||''])];download('kilometrowka-'+ym+'.csv',toCSV(R),'text/csv;charset=utf-8')},'sm ghost','download'))));
+ if(!l.length){el.append(h('div',{class:'card',style:{marginTop:'14px'}},empty('Brak tras w tym miesiącu','Zapisuj przejazdy służbowe i prywatne, a policzę kilometry i ryczałt do rozliczenia.')));return}
+ el.append(card('Trasy',l.map(x=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},(x.from?x.from+' → ':'')+x.to),h('div',{class:'d'},dShort(x.date)+' · '+N(x.km)+' km · '+(PN[x.purpose]||'')+(x.driver?' · '+x.driver:'')+(x.note?' · '+x.note:''))),
+  ibtn('edit','Edytuj',()=>tripForm(x,c)),ibtn('trash','Usuń',()=>confirmBox('Usunąć trasę?',()=>{C().trips=C().trips.filter(y=>y.id!==x.id);changed('usunięto trasę');App.render()}))))))}
 function render(el){
  if(!cars().length){el.append(h('div',{class:'card'},empty('Dodaj swój samochód','Zapisuj tankowania (litry, cena, spalanie), serwisy i koszty oraz pilnuj terminów: OC, AC, przeglądu, oleju i opon.'),h('div',{class:'row',style:{justifyContent:'center',marginTop:'12px'}},btn('Dodaj samochód',()=>carForm(),'primary','plus'))));return}
  const c=cur();ui.car=c.id;
- el.append(h('div',{class:'row wrap',style:{gap:'8px',marginBottom:'14px'}},seg([['over','Przegląd'],['fuel','Tankowania'],['costs','Serwis i koszty'],['dues','Terminy']],ui.tab,v=>{ui.tab=v;ui.selF=ui.selC=null;svC();App.render()}),
+ el.append(h('div',{class:'row wrap',style:{gap:'8px',marginBottom:'14px'}},seg([['over','Przegląd'],['fuel','Tankowania'],['costs','Serwis i koszty'],['dues','Terminy'],['trips','Trasy']],ui.tab,v=>{ui.tab=v;ui.selF=ui.selC=null;svC();App.render()}),
   cars().length>1?h('select',{'aria-label':'Wybierz samochód',style:{width:'auto'},onchange:e=>{ui.car=e.target.value;svC();App.render()}},cars().map(x=>h('option',{value:x.id,selected:x.id===c.id},x.name))):null,
   h('div',{class:'sp'}),btn('Dodaj auto',()=>carForm(),'sm ghost','plus')));
- ({over:vOver,fuel:vFuel,costs:vCosts,dues:vDues})[ui.tab||'over'](el,c)}
+ ({over:vOver,fuel:vFuel,costs:vCosts,dues:vDues,trips:vTrips})[ui.tab||'over'](el,c)}
 App.register({id:'car',title:'Samochód',icon:'car',group:'Życie',order:47,render,widgets:[{id:'car-due',title:'Samochód: terminy',size:1,render(n){const c=cur();if(!c){n.append(empty('Brak samochodu','Dodaj go w module Samochód.'));return}n.append(h('div',{class:'small muted',style:{marginBottom:'4px'}},c.name),duesList(c,false))}}]});
 
 /* przypomnienia na Dziś i w powiadomieniach */
@@ -6896,6 +6945,7 @@ App.seeds.car=db=>{const t=todayStr(),A=n=>addDays(t,n),id=uid(),o=db.car;
  o.cars.push({id,name:'Skoda Octavia',plate:'WA 12345',year:2018,fuelType:'Pb95',odo:112400,note:'Ciśnienie w oponach: 2,4 bar'});
  [[-84,108300,41.2,6.21,'Orlen'],[-62,108930,38.5,6.35,'Orlen'],[-41,109580,44.0,6.12,'Shell'],[-20,110210,40.3,6.29,'Orlen'],[-5,110830,36.8,6.18,'BP']].forEach(([d,odo,l,p,s])=>o.fuel.push({id:uid(),carId:id,date:A(d),liters:l,price:p,total:Math.round(l*p*100)/100,odo,full:true,station:s}));
  o.costs.push({id:uid(),carId:id,date:A(-120),kind:'service',title:'Przegląd okresowy z wymianą oleju',amount:640,odo:104800,place:'ASO'},{id:uid(),carId:id,date:A(-200),kind:'tires',title:'Opony zimowe – przekładka',amount:120,odo:100100,place:'Wulkanizacja'},{id:uid(),carId:id,date:A(-35),kind:'wash',title:'Myjnia',amount:35,odo:111700,place:''});
+ o.drivers.push({id:uid(),name:'Ja'},{id:uid(),name:'Ola'});[[-9,'Dom','Klient – Mokotów',14.2,'work','Ja'],[-9,'Klient – Mokotów','Dom',13.8,'work','Ja'],[-6,'Dom','Sklep',6.1,'private','Ola'],[-3,'Dom','Biuro partnera',22.5,'work','Ja']].forEach(([d,f,t,k,p,dr])=>o.trips.push({id:uid(),carId:id,date:A(d),from:f,to:t,km:k,purpose:p,driver:dr}));
  o.dues.push({id:uid(),carId:id,kind:'oc',date:A(24),remind:30,provider:'PZU',cost:1180,note:''},{id:uid(),carId:id,kind:'inspection',date:A(190),remind:30,provider:'',cost:0,note:''},{id:uid(),carId:id,kind:'oil',date:'',odo:120000,remind:30,provider:'',cost:0,note:''},{id:uid(),carId:id,kind:'tires',date:A(-3),remind:14,provider:'',cost:0,note:'Zmiana na letnie'})};
 return{ui,segs}})();
 /* ===== Tylko jako zainstalowana aplikacja: w zwykłej karcie przeglądarki pokazujemy instrukcję instalacji ===== */

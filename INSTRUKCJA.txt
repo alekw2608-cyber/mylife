@@ -371,3 +371,5 @@ CZĘŚĆ 65 – Bezpieczeństwo: po 4 błędnych hasłach blokada logowania na 1
 CZĘŚĆ 66 – Poranne podsumowanie: jedno powiadomienie zawiera też terminy i przypomnienia z modułów (auto, zdrowie, domowe itd.); można to wyłączyć w Ustawieniach.
 
 CZĘŚĆ 67 – Finanse → Cięcie kosztów: miesięczny limit zbędnych wydatków (pasek, ostrzeżenie przy 80% i po przekroczeniu) oraz reguły automatycznej oceny (np. „Allegro” = zbędny), z możliwością zastosowania do wcześniejszych wydatków.
+
+CZĘŚĆ 68 – Samochód: eksport historii do CSV i raport PDF, kierowcy (wybór przy tankowaniu, kosztach i trasach, podsumowanie rocznie) oraz nowa zakładka Trasy – kilometrówka z kilometrami służbowymi i prywatnymi, stawką za km, eksportem CSV i PDF miesiąca.
