@@ -704,7 +704,7 @@ App.bulkCount=n=>{const c=document.getElementById('bulkcount');if(c)c.textConten
 App.bulkBox=(sel,id,name)=>h('input',{type:'checkbox',checked:sel.has(id),style:{marginTop:'3px'},'aria-label':'Zaznacz: '+name,onchange:e=>{e.target.checked?sel.add(id):sel.delete(id);App.bulkCount(sel.size)}});
 App.bulkBar=({sel,visible,actions,redraw})=>{
  const go=a=>{const ids=[...sel];if(!ids.length){toast('Zaznacz pozycje');return}
-  const run=v=>{a.run(ids,v);sel.clear();redraw&&redraw()};
+  const run=v=>{let snap=null;if(!a.confirm){try{snap=JSON.stringify(App.db)}catch(e){}}a.run(ids,v);sel.clear();redraw&&redraw();if(snap)setTimeout(()=>App.toastAct('Zmieniono pozycji: '+ids.length+'.','Cofnij',()=>{try{App.db=JSON.parse(snap);App.rev++;App.save(true);App.render();toast('Cofnięto zmiany')}catch(e){toast('Nie udało się cofnąć')}}),150)};
   if(a.confirm)confirmBox(a.confirm(ids.length),()=>run(),a.confirmOpts);else run()};
  return h('div',{class:'card',role:'region','aria-label':'Zbiorcze działania',style:{marginTop:'14px',marginBottom:'12px',position:'sticky',top:'8px',zIndex:4}},
   h('div',{class:'row wrap',style:{gap:'8px'}},h('b',null,'Zaznaczone: ',h('span',{id:'bulkcount'},String(sel.size))),h('div',{class:'sp'}),
@@ -4394,7 +4394,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.22';App.ver=VER;let reg=null,upd=false;
+const VER='8.23';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};

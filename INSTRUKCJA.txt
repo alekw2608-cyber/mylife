@@ -375,3 +375,5 @@ CZĘŚĆ 67 – Finanse → Cięcie kosztów: miesięczny limit zbędnych wydatk
 CZĘŚĆ 68 – Samochód: eksport historii do CSV i raport PDF, kierowcy (wybór przy tankowaniu, kosztach i trasach, podsumowanie rocznie) oraz nowa zakładka Trasy – kilometrówka z kilometrami służbowymi i prywatnymi, stawką za km, eksportem CSV i PDF miesiąca.
 
 CZĘŚĆ 69 – Zbiorcze zaznaczanie w Zdrowiu (pomiary, dokumenty) i Studiach (zadania, egzaminy) oraz szablony tankowań w Samochodzie (gwiazdka przy wpisie, „Szablony” → Użyj).
+
+CZĘŚĆ 70 – Akcje zbiorcze (zmiana oceny, kategorii, terminu, statusu itd.) pokazują „Cofnij”, tak jak usuwanie i edycja.
