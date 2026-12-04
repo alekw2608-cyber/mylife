@@ -379,3 +379,5 @@ CZĘŚĆ 69 – Zbiorcze zaznaczanie w Zdrowiu (pomiary, dokumenty) i Studiach (
 CZĘŚĆ 70 – Akcje zbiorcze (zmiana oceny, kategorii, terminu, statusu itd.) pokazują „Cofnij”, tak jak usuwanie i edycja.
 
 CZĘŚĆ 71 – Puste moduły (na koncie, nie w demo) pokazują kartę „Od czego zacząć” z przyciskiem wczytania przykładowych danych tego modułu (z Cofnij) i opcją „Nie pokazuj”.
+
+CZĘŚĆ 72 – Hasło konta: wskaźnik siły przy zakładaniu i zmianie hasła oraz podpowiedź o ochronie pliku kopii; karta „Od czego zacząć” także w Budżecie i Nawykach.
