@@ -4392,7 +4392,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.18';App.ver=VER;let reg=null,upd=false;
+const VER='8.19';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -5563,7 +5563,7 @@ return{run,sj,diff}})();
 /* Powiadomienia (4.5): zadania, płatności, wydarzenia. Działają, gdy aplikacja jest otwarta lub działa w tle. */
 const Notify=(()=>{
 const K='zycie.notif',KS='zycie.notif.sent';
-const cfg=()=>{try{return Object.assign({on:false,hour:8,ev:true},JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){return{on:false,hour:8,ev:true}}};
+const cfg=()=>{try{return Object.assign({on:false,hour:8,ev:true,mods:true},JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){return{on:false,hour:8,ev:true,mods:true}}};
 const setCfg=c=>{try{localStorage.setItem(K,JSON.stringify(c))}catch(e){}};
 const sent=()=>{try{return JSON.parse(localStorage.getItem(KS)||'{}')}catch(e){return{}}};
 const mark=(k,d)=>{const s=sent();s[k]=d;const t=todayStr();Object.keys(s).forEach(x=>{if(s[x]<addDays(t,-3))delete s[x]});try{localStorage.setItem(KS,JSON.stringify(s))}catch(e){}};
@@ -5582,6 +5582,9 @@ async function check(force){const c=cfg();if(!force&&!c.on)return 0;if(!granted(
  if(o.today.length)digest.push('Na dziś: '+o.today.slice(0,3).join(', ')+(o.today.length>3?' +'+(o.today.length-3):''));
  if(o.pay.length)digest.push('Płatności: '+o.pay.slice(0,3).join(', '));
  const allday=o.ev.filter(x=>!x.st);if(allday.length)digest.push('Wydarzenia: '+allday.slice(0,3).map(x=>x.title).join(', '));
+ if(c.mods!==false||force){try{const used=[].concat(o.late,o.today,o.pay).map(x=>String(x).toLowerCase().replace(/ \(.*$/,''));
+  const ex=App.notes().filter(x=>(x.lvl==='bad'||x.lvl==='warn')&&!used.some(u=>u&&x.text.toLowerCase().includes(u)));
+  if(ex.length)digest.push('Uwaga: '+ex.slice(0,3).map(x=>x.text.replace(/\.$/,'')).join('; ')+(ex.length>3?' +'+(ex.length-3):''))}catch(e){}}
  const dk='d:'+App.mode;if(digest.length&&(force||(now.getHours()>=c.hour&&sent()[dk]!==t))){if(await show('MyLife – dziś',digest.join('\n'),'digest')){mark(dk,t);n++}}
  if(c.ev||force){const nm=now.getHours()*60+now.getMinutes();for(const x of o.ev.filter(x=>x.st)){const[h2,m2]=String(x.st).split(':').map(Number),tr=+x.travel||0,d=h2*60+m2-tr-nm,k='e:'+App.mode+':'+(x.id||x.title)+':'+x.st;
   if(d>=0&&d<=15&&sent()[k]!==t){if(await show(tr?'Czas wyjść: '+x.title:x.title,tr?'Wydarzenie o '+x.st+', dojazd '+tr+' min. Wyjdź za '+(d||'mniej niż 1')+' min.':'Za '+(d||'mniej niż 1')+' min ('+x.st+')','ev-'+k)){mark(k,t);n++}}}}
@@ -5592,11 +5595,11 @@ async function enable(){if(!supported()){toast('Ta przeglądarka nie obsługuje 
  const c=cfg();c.on=true;setCfg(c);return true}
 App.notifCard=()=>{if(App.mode==='demo')return null;const c=cfg(),perm=supported()?Notification.permission:'unsupported';
  const hours=h('select',{'aria-label':'Godzina przypomnienia',onchange:e=>{c.hour=+e.target.value;setCfg(c)}},...[6,7,8,9,10,12,18].map(x=>h('option',{value:x,selected:x===c.hour},x+':00')));
- const rows=[h('h3',null,'Powiadomienia'),h('p',{class:'small muted',style:{marginTop:0}},'Poranne podsumowanie (zadania na dziś i zaległe, płatności, wydarzenia) oraz przypomnienie 15 minut przed wydarzeniem. Treść zostaje na tym urządzeniu. Działają, gdy aplikacja jest otwarta lub działa w tle.')];
+ const rows=[h('h3',null,'Powiadomienia'),h('p',{class:'small muted',style:{marginTop:0}},'Poranne podsumowanie w jednym powiadomieniu (zadania na dziś i zaległe, płatności, wydarzenia, terminy z modułów) oraz przypomnienie 15 minut przed wydarzeniem. Treść zostaje na tym urządzeniu. Działają, gdy aplikacja jest otwarta lub działa w tle.')];
  if(perm==='unsupported')rows.push(h('p',{class:'small warn'},'To urządzenie nie obsługuje powiadomień.'));
  else{rows.push(h('div',{class:'row wrap',style:{gap:'8px',alignItems:'center'}},h('span',{class:'chip '+(c.on&&perm==='granted'?'good':'warn')},c.on&&perm==='granted'?'Włączone':perm==='denied'?'Zablokowane w systemie':'Wyłączone'),
   c.on&&perm==='granted'?btn('Wyłącz',()=>{c.on=false;setCfg(c);App.render()},'ghost sm'):btn('Włącz powiadomienia',async()=>{if(await enable()){App.render();check(false)}},'primary')));
-  if(c.on&&perm==='granted')rows.push(h('div',{class:'row wrap',style:{gap:'10px',alignItems:'center',marginTop:'8px'}},h('label',{class:'small'},'Podsumowanie od godz. ',hours),h('label',{class:'chk small'},h('input',{type:'checkbox',checked:c.ev,onchange:e=>{c.ev=e.target.checked;setCfg(c)}}),'Przypomnij o wydarzeniach'),btn('Wyślij próbne',async()=>{const ok=await show('MyLife','Tak będą wyglądać powiadomienia.','test');if(!ok)toast('Nie udało się pokazać powiadomienia')},'sm')))}
+  if(c.on&&perm==='granted')rows.push(h('div',{class:'row wrap',style:{gap:'10px',alignItems:'center',marginTop:'8px'}},h('label',{class:'small'},'Podsumowanie od godz. ',hours),h('label',{class:'chk small'},h('input',{type:'checkbox',checked:c.mods!==false,onchange:e=>{c.mods=e.target.checked;setCfg(c)}}),'Dołącz terminy z modułów (auto, zdrowie, domowe)'),h('label',{class:'chk small'},h('input',{type:'checkbox',checked:c.ev,onchange:e=>{c.ev=e.target.checked;setCfg(c)}}),'Przypomnij o wydarzeniach'),btn('Wyślij próbne',async()=>{const ok=await show('MyLife','Tak będą wyglądać powiadomienia.','test');if(!ok)toast('Nie udało się pokazać powiadomienia')},'sm')))}
  return h('div',{class:'card',style:{marginTop:'14px'}},...rows)};
 /* znaczek z liczbą zaległych/dzisiejszych zadań na ikonie aplikacji (tam, gdzie system to obsługuje) */
 function badgeCount(){try{const t=todayStr();return Tasks.items().filter(x=>x.status!=='done'&&x.due&&x.due<=t).length}catch(e){return 0}}
