@@ -683,7 +683,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>App.applyTheme());
  window.addEventListener('hashchange',()=>App.render());
  window.addEventListener('beforeunload',()=>App.db&&App.save(true));
- document.addEventListener('click',e=>{const n=$('#nav');if(n.classList.contains('open')&&!n.contains(e.target)&&!$('#menu-btn').contains(e.target))n.classList.remove('open')});
+ document.addEventListener('click',e=>{const n=$('#nav');if(n.classList.contains('open')&&!n.contains(e.target)&&!$('#menu-btn').contains(e.target)&&!e.target.closest('#tabbar'))n.classList.remove('open')});
  $('#demo-reset').onclick=()=>App.resetDemo(false);
  window.__splash=()=>{const sp=h('div',{id:'splash'},h('div',{class:'sp-mark'},h('span',{class:'sp-ring'}),h('img',{class:'sp-logo',alt:'',src:window.MYLIFE_LOGO||'',width:96,height:96})),h('div',{class:'sp-name'},'MyLife App'),h('div',{class:'sp-sub'},'Twoje życie w jednym miejscu'),h('div',{class:'sp-bar'},h('i')));document.body.append(sp);const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;setTimeout(()=>sp.classList.add('off'),rm?0:1500);setTimeout(()=>sp.remove(),rm?200:2200)};window.__splash();
  const last=localStorage.getItem('zycie.v1.mode');
@@ -4388,7 +4388,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.15';App.ver=VER;let reg=null,upd=false;
+const VER='8.16';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -4817,7 +4817,7 @@ function vPlan(el,d,o){const H=(H1-H0)*PPM,blocks=BL().filter(x=>x.date===d);
   h('div',{class:'tiny muted',style:{margin:'4px 0 8px'}},'Przeciągnij blok palcem, by zmienić godzinę. Dolny pasek zmienia czas trwania. Dotknij, by edytować. Po lewej wydarzenia z kalendarza.'),
   pool.length?h('div',null,h('div',{class:'small',style:{fontWeight:600,marginBottom:'6px'}},'Do zaplanowania'),h('div',{class:'row wrap',style:{gap:'6px'}},pool.map(t=>h('button',{type:'button',class:'chip pill',onclick:()=>{BL().push({id:uid(),date:d,taskId:t.id,title:t.title,st:free(60),dur:60,done:false});App.commit()}},'+ '+t.title)))):null);
  el.append(side,h('div',{class:'card',style:{padding:'14px 10px 14px 6px'}},tl))}
-App.register({id:'prep',title:'Mój dzień',icon:'check',group:'Życie',order:2,
+App.register({id:'prep',title:'Mój dzień',icon:'day',group:'Życie',order:2,
  render(el){const d=day(),t=t0();let o;try{o=data(d)}catch(e){console.error(e);el.append(empty('Nie udało się zebrać danych dnia',String(e.message||e)));return}
   const isOff=ui.d?'x':String(ui.off);
   el.append(h('div',{class:'row wrap',style:{gap:'8px',marginBottom:'12px',alignItems:'center'}},
@@ -4924,7 +4924,7 @@ formModal=function(o){
    App.toastAct('Zapisano zmiany.','Cofnij',()=>{try{App.db=JSON.parse(snap);App.rev++;App.save(true);App.render();toast('Cofnięto zmiany')}catch(e){toast('Nie udało się cofnąć')}})},150);
   return r}})};
 /* --- dolny pasek na telefonie --- */
-const TABS0=[['today','Dziś','sun'],['calendar','Kalendarz','calendar'],['prep','Mój dzień','check'],['tasks','Zadania','check']];let TABS=TABS0;
+const TABS0=[['today','Dziś','sun'],['calendar','Kalendarz','calendar'],['prep','Mój dzień','day'],['tasks','Zadania','check']];let TABS=TABS0;
 const bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label','Główna nawigacja');document.body.append(bar);
 function paintBar(){TABS=(App.tabsList&&App.tabsList())||TABS0;const app=document.getElementById('app');bar.style.display=(app&&!app.hidden)?'':'none';if(bar.style.display==='none')return;
  const cur=(location.hash.replace('#/','')||'today').split('/')[0];
@@ -5603,6 +5603,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 return{check,gather,cfg,show,enable}})();
 /* 4.6: ikony liniowe zamiast emoji w interfejsie + ilustracje pustych paneli (styl Apple) */
 Object.assign(ICONS,{
+day:'<path d="M3 17h18"/><path d="M6.5 17a5.5 5.5 0 0111 0"/><path d="M12 6V4M5.6 9.6L4.2 8.2M18.4 9.6l1.4-1.4M3 13H2M22 13h-1"/><path d="M8 21h8"/>',
 pause:'<path d="M8 5v14M16 5v14"/>',
 layers:'<path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>',
 alert:'<path d="M12 3l10 18H2L12 3z"/><path d="M12 10v4.5M12 17.5v.01"/>',
