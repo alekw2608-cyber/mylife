@@ -369,3 +369,5 @@ CZĘŚĆ 64 – Układ na telefonie (mały, duży, Android), tablecie (pion/pozi
 CZĘŚĆ 65 – Bezpieczeństwo: po 4 błędnych hasłach blokada logowania na 1 minutę (przetrwa odświeżenie strony), polityka CSP (brak zewnętrznych skryptów, wtyczek i podmiany base), testy wstrzyknięć kodu w polach tekstowych wszystkich modułów.
 
 CZĘŚĆ 66 – Poranne podsumowanie: jedno powiadomienie zawiera też terminy i przypomnienia z modułów (auto, zdrowie, domowe itd.); można to wyłączyć w Ustawieniach.
+
+CZĘŚĆ 67 – Finanse → Cięcie kosztów: miesięczny limit zbędnych wydatków (pasek, ostrzeżenie przy 80% i po przekroczeniu) oraz reguły automatycznej oceny (np. „Allegro” = zbędny), z możliwością zastosowania do wcześniejszych wydatków.
