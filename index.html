@@ -706,6 +706,17 @@ App.bulkBar=({sel,visible,actions,redraw})=>{
   h('div',{class:'row wrap',style:{gap:'8px'}},h('b',null,'Zaznaczone: ',h('span',{id:'bulkcount'},String(sel.size))),h('div',{class:'sp'}),
    btn('Zaznacz widoczne',()=>{visible().forEach(i=>sel.add(i));redraw&&redraw()},'sm ghost'),
    actions.map(a=>a.options?h('select',{'aria-label':a.label,style:{width:'auto'},onchange:e=>{const v=e.target.value;e.target.value='';if(v)go({...a,run:(ids)=>a.run(ids,v)})}},h('option',{value:''},a.label+'…'),a.options.map(o=>h('option',{value:o[0]},o[1]))):btn(a.label,()=>go(a),a.cls||'sm'))))};
+/* App.askPeriod: okres z pytania (bez polskich znaków, małe litery) → {f,to,label}; def = okres domyślny */
+App.askPeriod=(q,def)=>{const t=todayStr(),y=t.slice(0,4),mk=mkOf(t).slice(0,7);
+ const lastDay=ym=>{const d=new Date(+ym.slice(0,4),+ym.slice(5),0);return ym+'-'+String(d.getDate()).padStart(2,'0')};
+ if(/zeszly miesiac|poprzedni miesiac|zeszlym miesiacu|ubieglym miesiacu/.test(q)){const pm=mkOf(addMonths(t,-1)).slice(0,7);return{f:pm+'-01',to:lastDay(pm),label:'w zeszłym miesiącu'}}
+ if(/ten miesiac|tym miesiacu|biezacym miesiacu/.test(q))return{f:mk+'-01',to:t,label:'w tym miesiącu'};
+ if(/zeszly rok|poprzedni rok|zeszlym roku|ubieglym roku/.test(q)){const py=String(+y-1);return{f:py+'-01-01',to:py+'-12-31',label:'w '+py}}
+ if(/ten rok|tym roku|biezacym roku|od poczatku roku/.test(q))return{f:y+'-01-01',to:t,label:'w '+y};
+ if(/ostatnie 30 dni|ostatni miesiac|30 dni/.test(q))return{f:addDays(t,-29),to:t,label:'w ostatnich 30 dniach'};
+ if(/ostatni rok|12 miesiecy|ostatnie 12/.test(q))return{f:addDays(t,-364),to:t,label:'w ostatnich 12 miesiącach'};
+ if(/calkowicie|lacznie|od poczatku|w sumie|wszystkie/.test(q))return{f:'0000-01-01',to:t,label:'łącznie'};
+ const w=def||'year';return w==='all'?{f:'0000-01-01',to:t,label:'łącznie'}:w==='month'?{f:mk+'-01',to:t,label:'w tym miesiącu'}:{f:y+'-01-01',to:t,label:'w '+y}};
 /* ============ BUDŻET: dane i obliczenia ============ */
 const Budget=(()=>{
 const FIXED=['Wynajem mieszkania','Czynsz','Prąd','Woda','Ścieki','Gaz','Ogrzewanie','Internet','Telefon','Czesne za studia','Subskrypcje'];
@@ -4377,7 +4388,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.13';App.ver=VER;let reg=null,upd=false;
+const VER='8.14';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -6670,6 +6681,13 @@ function render(el){
   sm.map(g=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t',style:{textTransform:'capitalize'}},g.k),h('div',{class:'d'},g.n+' razy · średnio '+money(g.v/g.n)+' · ≈ '+money(g.v/r.months*12)+' rocznie')),h('b',{class:'num'},money(g.v))))));
  el.append(card('Co najłatwiej ciąć',cand.length?'':'Na razie nic nie rzuca się w oczy. Dodaj subskrypcje w Rachunkach i oceniaj wydatki, a pojawią się tu podpowiedzi.',...cand));
  el.append(h('div',{class:'row wrap',style:{margin:'14px 0',gap:'8px'}},btn('Zobacz zbędne w Transakcjach',()=>Budget.openTx({need:'want'}),'ghost'),btn('Wykres zbędnych wydatków',()=>Charts.open({metric:'fin-want',type:'bars',period:st.per==='30d'?'30d':st.per==='3m'?'90d':'12m'}),'ghost','chart')))}
+/* pytania do asystenta */
+(App.askers=App.askers||[]).push(q=>{if(!/(zbedn|niepotrzebn|oszczedz|zaoszczed|obciac|ciac koszty|ciecie)/.test(q))return null;
+ const P=App.askPeriod(q,'month'),l=B().entries.filter(e=>e.type==='cost'&&e.date>=P.f&&e.date<=P.to),w=l.filter(e=>e.need==='want'),go=h('div',{class:'row',style:{marginTop:'8px'}},btn('Cięcie kosztów',()=>Budget.openTab('save'),'sm'));
+ if(/oszczedz|zaoszczed|obciac|ciac|ciecie/.test(q)){const r=range(),ww=r.list.filter(e=>e.need==='want'),a=sum(ww,val)/r.months;return a?{text:'Zbędne wydatki to średnio '+money(a)+' miesięcznie. Ograniczając je o połowę odłożysz około '+money(a*6)+' rocznie.',node:go}:{text:'Oceń kilka wydatków jako zbędne, a policzę, ile da się odłożyć.',node:go}}
+ if(!w.length)return{text:'Nie masz ocenionych zbędnych wydatków '+P.label+'. Oceń je w Transakcjach lub w „Cięcie kosztów”.',node:go};
+ const top=group(w,e=>Budget.catName(e.catId,'cost')).slice(0,3).map(g=>g.k+' '+money(g.v)).join(', ');
+ return{text:'Zbędne wydatki '+P.label+': '+money(sum(w,val))+' ('+w.length+' wpisów). Najwięcej: '+top+'.',node:go}});
 /* przypomnienie: w niedzielę, gdy w tygodniu przybyło nieocenionych wydatków */
 App.notifiers.push(()=>{if(S().saveRemind===false||dow(t0())!==6)return[];const f=addDays(t0(),-6),n=B().entries.filter(e=>e.type==='cost'&&!e.need&&e.date>=f&&e.date<=t0()).length;
  return n>=4?[{lvl:'info',text:'Oceń wydatki z tego tygodnia ('+n+'): które były zbędne?',go:()=>{App.go('budget');setTimeout(()=>review(),300)}}]:[]});
@@ -6823,6 +6841,20 @@ App.notifiers.push(()=>{const out=[];cars().forEach(c=>{const l=fuelOf(c)[0];if(
 App.searchers.push(q=>{q=norm(q);const out=[];cars().forEach(c=>{if(norm(c.name+' '+c.plate).includes(q))out.push({title:c.name,sub:'Samochód'+(c.plate?' · '+c.plate:''),mod:'Samochód',go:()=>{ui.car=c.id;ui.tab='over';App.go('car')}});
  duesOf(c).forEach(d=>{if(norm(dueTitle(d)+' '+d.provider+' '+d.note).includes(q))out.push({title:dueTitle(d),sub:c.name+(d.date?' · do '+dShort(d.date):''),mod:'Samochód',go:()=>{ui.car=c.id;ui.tab='dues';App.go('car')}})});
  costsOf(c).forEach(x=>{if(norm(x.title+' '+x.place).includes(q))out.push({title:x.title,sub:c.name+' · '+dShort(x.date)+' · '+money(x.amount),mod:'Samochód',go:()=>{ui.car=c.id;ui.tab='costs';App.go('car')}})})});return out});
+/* pytania do asystenta */
+(App.askers=App.askers||[]).push(q=>{if(!cars().length||!/(paliw|tankow|spalan|benzyn|diesel|samochod|\bauto\b|auta|autem|autoko|\boc\b|\bac\b|ubezpiecz|przeglad|przebieg|opon|olej|serwis)/.test(q))return null;
+ const go=h('div',{class:'row',style:{marginTop:'8px'}},btn('Otwórz Samochód',()=>App.go('car'),'sm'));const P=App.askPeriod(q,'year'),inP=x=>x.date>=P.f&&x.date<=P.to;
+ const fu=C().fuel.filter(inP),co=C().costs.filter(inP);
+ if(/kiedy|termin|konczy|wygasa|do kiedy|jak dlugo|ile dni/.test(q)||/(\boc\b|\bac\b|przeglad|ubezpiecz|olej|opon)/.test(q)&&/kiedy|termin|konczy|wygasa|waznosc|wazn/.test(q)){
+  const want=/\boc\b/.test(q)?['oc']:/\bac\b/.test(q)?['ac']:/przeglad/.test(q)?['inspection']:/ubezpiecz/.test(q)?['oc','ac','nnw']:/olej/.test(q)?['oil']:/opon/.test(q)?['tires']:/serwis/.test(q)?['service','oil']:null;
+  const l=cars().flatMap(c=>duesOf(c).filter(d=>!want||want.includes(d.kind)).map(d=>({c,d,s:dueState(d,c)}))).sort((a,b)=>(a.s.days===null?9e9:a.s.days)-(b.s.days===null?9e9:b.s.days));
+  if(!l.length)return{text:'Nie mam jeszcze takiego terminu. Dodaj go w module Samochód → Terminy.',node:go};
+  return{text:l.slice(0,5).map(x=>(cars().length>1?x.c.name+': ':'')+dueTitle(x.d)+' – '+(x.d.date?dShort(x.d.date)+' ('+x.s.txt+')':x.s.txt)).join('\n'),node:go}}
+ if(/spalan/.test(q)){const c=cur(),s=stats(c);return s.avg?{text:'Średnie spalanie '+c.name+': '+N(s.avg)+' l/100 km, ostatnio '+N(s.last)+' l/100 km.',node:go}:{text:'Do policzenia spalania potrzebuję co najmniej dwóch pełnych tankowań z podanym przebiegiem.',node:go}}
+ if(/przebieg|ile km|kilometr/.test(q)){const c=cur();return{text:c.name+': '+km(odoOf(c))+' (ostatni znany przebieg).',node:go}}
+ if(/(paliw|tankow|benzyn|diesel)/.test(q)){const L=sum(fu,x=>+x.liters||0),T=sum(fu,x=>+x.total||0);return fu.length?{text:'Paliwo '+P.label+': '+N(L,0)+' l za '+money(T)+' ('+fu.length+' tankowań), średnio '+N(T/L,2)+' zł/l.',node:go}:{text:'Brak tankowań '+P.label+'.',node:go}}
+ if(/(koszt|wydal|wydatk|kosztuje|utrzyman)/.test(q)){const F=sum(fu,x=>+x.total||0),K=sum(co,x=>+x.amount||0);return{text:'Samochód '+P.label+': '+money(F+K)+' (paliwo '+money(F)+', serwis i opłaty '+money(K)+').',node:go}}
+ return null});
 App.seeds.car=db=>{const t=todayStr(),A=n=>addDays(t,n),id=uid(),o=db.car;
  o.cars.push({id,name:'Skoda Octavia',plate:'WA 12345',year:2018,fuelType:'Pb95',odo:112400,note:'Ciśnienie w oponach: 2,4 bar'});
  [[-84,108300,41.2,6.21,'Orlen'],[-62,108930,38.5,6.35,'Orlen'],[-41,109580,44.0,6.12,'Shell'],[-20,110210,40.3,6.29,'Orlen'],[-5,110830,36.8,6.18,'BP']].forEach(([d,odo,l,p,s])=>o.fuel.push({id:uid(),carId:id,date:A(d),liters:l,price:p,total:Math.round(l*p*100)/100,odo,full:true,station:s}));
@@ -6871,7 +6903,7 @@ const action=(text,preview,run)=>({text,preview,run});
 function locPath(id){const L=App.db.inv.locs;const a=[];let l=L.find(x=>x.id===id),g=0;while(l&&g++<20){a.unshift(l.name);l=l.parent?L.find(x=>x.id===l.parent):null}return a.join(' › ')||'—'}
 const stem=w=>w.replace(/(ami|ach|owi|iem|ego|ych|ymi|ow|ie|ia|ya|a|e|u|y|i|o)$/,'');
 const matchName=(name,q)=>{const n=strip(name);return q.split(/\s+/).filter(w=>w.length>2).every(w=>n.includes(stem(w)))};
-function answer(raw){const q=strip(raw).replace(/[?!.]+$/,'').trim();const D=App.db;if(typeof Charts!=='undefined'&&Charts.ask){try{const cr=Charts.ask(q);if(cr)return reply(cr.text,cr.node)}catch(e){}}if(!q)return reply('Zadaj pytanie lub wpisz polecenie, np. „ile wydałem w tym miesiącu”.');
+function answer(raw){const q=strip(raw).replace(/[?!.]+$/,'').trim();const D=App.db;if(typeof Charts!=='undefined'&&Charts.ask){try{const cr=Charts.ask(q);if(cr)return reply(cr.text,cr.node)}catch(e){}}for(const f of (App.askers||[])){try{const cr=f(q);if(cr)return reply(cr.text,cr.node)}catch(e){}}if(!q)return reply('Zadaj pytanie lub wpisz polecenie, np. „ile wydałem w tym miesiącu”.');
  /* --- akcje (zawsze z potwierdzeniem) --- */
  let m;
  if(m=q.match(/^(dodaj|zapisz|utworz)\s+zadanie\s+(.+)$/)){const o=Tasks.parseQuick(raw.replace(/^\S+\s+\S+\s+/,'').trim());if(!o.title)return reply('Podaj treść zadania.');
