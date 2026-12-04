@@ -363,3 +363,5 @@ CZĘŚĆ 61 – Asystent odpowiada na pytania o samochód (paliwo, spalanie, prz
 CZĘŚĆ 62 – Powiadomienia: poprawna jednokolorowa ikona (koniec białego kwadratu na pasku i ekranie blokady) oraz licznik zaległych zadań na ikonie aplikacji.
 
 CZĘŚĆ 63 – Dolny pasek: przycisk „Więcej" otwiera menu na telefonie, „Mój dzień" ma własną ikonę (inną niż Zadania).
+
+CZĘŚĆ 64 – Układ na telefonie (mały, duży, Android), tablecie (pion/poziom), laptopie i PC: menu boczne nie chowa się pod paskiem dolnym, karty nie wychodzą poza ekran 320 px. Nowy test tests/devices.js.
