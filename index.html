@@ -468,6 +468,11 @@ const App={
   const v=$('#view');v.innerHTML='';if(this._lastMod!==mod.id){v._edit=false;this._lastMod=mod.id}
   try{mod.render(v)}catch(e){console.error(e);v.append(h('div',{class:'card'},h('h3',null,'Wystąpił błąd w module'),h('p',{class:'muted'},String(e.message))))}
   const AM={fitness:'src_fit',study:'src_study',hobby:'src_hobby',food:'src_food',fashion:'src_fashion',home:'src_home',tasks:'src_tasks'};if(AM[mod.id]&&typeof Auto!=='undefined')v.prepend(h('div',{class:'row',style:{justifyContent:'flex-end',marginBottom:'8px'}},btn('Auto-zapełnij kalendarz',()=>Auto.openFor(AM[mod.id]),'sm','target')));
+  try{const K=({inventory:'inv'})[mod.id]||mod.id,off=this.db.settings.hintOff||{};
+   if(this.mode!=='demo'&&this.seeds[K]&&this.defaults[K]&&!off[K]&&JSON.stringify(this.db[K])===JSON.stringify(this.defaults[K]())){
+    const load=()=>{const snap=JSON.stringify(this.db);try{const tmp=JSON.parse(snap);this.seeds[K](tmp);this.db[K]=tmp[K];this.log('Przykładowe dane: '+mod.title);this.commit();this.render();setTimeout(()=>this.toastAct('Wczytano przykładowe dane.','Cofnij',()=>{try{this.db=JSON.parse(snap);this.rev++;this.save(true);this.render();toast('Cofnięto')}catch(e){toast('Nie udało się cofnąć')}}),150)}catch(e){toast('Nie udało się wczytać przykładu')}};
+    v.prepend(h('div',{class:'card',role:'region','aria-label':'Od czego zacząć',style:{marginBottom:'14px'}},h('h3',{style:{margin:'0 0 4px'}},'Od czego zacząć'),h('div',{class:'small muted'},'Ten moduł jest jeszcze pusty. Dodaj pierwszy wpis przyciskiem na tej stronie albo wczytaj przykładowe dane, żeby zobaczyć, jak to działa. Przykład możesz cofnąć lub usunąć.'),
+     h('div',{class:'row wrap',style:{gap:'8px',marginTop:'10px'}},btn('Wczytaj przykładowe dane',load,'sm primary'),btn('Nie pokazuj',()=>{(this.db.settings.hintOff=this.db.settings.hintOff||{})[K]=1;this.save();this.render()},'sm ghost'))))}}catch(e){}
   this.buildNav();
  },
  buildNav(){
@@ -4394,7 +4399,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.23';App.ver=VER;let reg=null,upd=false;
+const VER='8.24';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};

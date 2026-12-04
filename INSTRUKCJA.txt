@@ -377,3 +377,5 @@ CZĘŚĆ 68 – Samochód: eksport historii do CSV i raport PDF, kierowcy (wybó
 CZĘŚĆ 69 – Zbiorcze zaznaczanie w Zdrowiu (pomiary, dokumenty) i Studiach (zadania, egzaminy) oraz szablony tankowań w Samochodzie (gwiazdka przy wpisie, „Szablony” → Użyj).
 
 CZĘŚĆ 70 – Akcje zbiorcze (zmiana oceny, kategorii, terminu, statusu itd.) pokazują „Cofnij”, tak jak usuwanie i edycja.
+
+CZĘŚĆ 71 – Puste moduły (na koncie, nie w demo) pokazują kartę „Od czego zacząć” z przyciskiem wczytania przykładowych danych tego modułu (z Cofnij) i opcją „Nie pokazuj”.
