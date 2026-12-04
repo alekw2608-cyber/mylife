@@ -803,6 +803,7 @@ const B=Budget.B,M=Budget;
 const ui={sel:null,mk:curMk(),tab:'overview',day:null,rep:{from:addMonths(curMk(),-5)+'-01',to:todayStr()},tx:{q:'',type:'',cat:'',method:'',need:''}};
 const TABS=[['overview','Przegląd'],['plan','Plan miesiąca'],['calendar','Kalendarz'],['tx','Transakcje'],['save','Cięcie kosztów'],['funds','Fundusze'],['accounts','Konta'],['bills','Rachunki i subskrypcje'],['goals','Cele'],['reports','Raporty']];
 const svB=App.keep('budget',ui,['tab'],{tab:TABS.map(t=>t[0])}),svT=App.keep('budget.tx',ui.tx,['type','cat','method','need']);
+Budget.openTab=t=>{ui.tab=t;ui.sel=null;svB();App.go('budget');App.render()};
 Budget.openTx=f=>{Object.assign(ui.tx,{q:'',type:'',cat:'',method:'',need:''},f||{});ui.tab='tx';ui.sel=null;svB();svT();App.render()};
 const catColor=id=>{const i=[...B().costCats,...B().incomeCats].findIndex(c=>c.id===id);return PAL[(i<0?0:i)%PAL.length]};
 const kpi=(l,v,s,cls='')=>h('div',{class:'card kpi'},h('div',{class:'l'},l),h('div',{class:'v num '+cls},v),h('div',{class:'s'},s||''));
@@ -1651,6 +1652,7 @@ App.defaults.health=()=>({profile:{blood:'',height:'',birth:'',conditions:[],pro
  meas:[],meds:[],medLog:[],visits:[],labs:[],mood:[],symptoms:[],sleep:[],activity:[],water:{},waterGoal:2000,docs:[]});
 const H=()=>App.db.health;
 const ui={tab:'overview',per:'week',mt:'bp',lab:'',docQ:'',docKind:'',range:90,hist:false};
+const svM=App.keep('health',ui,['tab','per']);
 const changed=t=>{App.log('Zdrowie: '+t);App.commit()};
 const MT={bp:{name:'Ciśnienie tętnicze',unit:'mmHg',two:true,lo:50,hi:300,lo2:30,hi2:200,loinc:'85354-9'},pulse:{name:'Tętno',unit:'/min',lo:20,hi:250,loinc:'8867-4'},temp:{name:'Temperatura ciała',unit:'°C',lo:30,hi:45,loinc:'8310-5'},glucose:{name:'Glukoza',unit:'mg/dl',lo:20,hi:700,loinc:'2339-0'},spo2:{name:'Saturacja',unit:'%',lo:50,hi:100,loinc:'59408-5'},weight:{name:'Masa ciała',unit:'kg',lo:20,hi:400,loinc:'29463-7'}};
 const SRC={home:'Domowy',lab:'Laboratorium',device:'Urządzenie',import:'Import'};
@@ -1924,7 +1926,7 @@ function vOverview(el){
 const diffD=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
 App.register({id:'health',title:'Zdrowie i samopoczucie',icon:'heart',group:'Życie',order:30,
  render(el){
-  el.append(h('div',{class:'row wrap',style:{margin:'0 0 14px'}},seg([['overview','Przegląd'],['meds','Leki'],['meas','Pomiary'],['visits','Wizyty i badania'],['well','Samopoczucie'],['profile','Profil i dokumenty']],ui.tab,v=>{ui.tab=v;App.render()})));
+  el.append(h('div',{class:'row wrap',style:{margin:'0 0 14px'}},seg([['overview','Przegląd'],['meds','Leki'],['meas','Pomiary'],['visits','Wizyty i badania'],['well','Samopoczucie'],['profile','Profil i dokumenty']],ui.tab,v=>{ui.tab=v;svM();App.render()})));
   ({overview:vOverview,meds:vMeds,meas:vMeas,visits:vVisits,well:vWell,profile:vProfile})[ui.tab](el)},
  widgets:[
   {id:'health-today',title:'Zdrowie dziś',size:1,render(n){const d=t0(),w=H().water[d]||0,goal=H().waterGoal,m=day(H().mood,d);
@@ -2217,6 +2219,7 @@ const DEFCATS=()=>[['c_elek','Elektronika','#0a84ff','💻',''],['c_komp','Kompu
 App.defaults.inv=()=>({items:[],cats:DEFCATS(),locs:[{id:'l_dom',name:'Dom',parent:''},{id:'l_salon',name:'Salon',parent:'l_dom'},{id:'l_kuch',name:'Kuchnia',parent:'l_dom'},{id:'l_gar',name:'Garaż',parent:'l_dom'},{id:'l_regA',name:'Regał A',parent:'l_gar'}],log:[],loans:[],audits:[],seq:1,filters:[],cols:['code','name','cat','loc','qty','value','cond']});
 const I=()=>App.db.inv;
 const ui={tab:'overview',view:'table',f:{q:'',cat:'',loc:'',cond:'',vmin:'',vmax:'',d1:'',d2:'',sort:'name',arch:false},rep:'value',repM:12,audit:null,scan:null,sel:{}};
+const svM0=App.keep('inventory',ui,['tab','view'],{tab:['overview','items','struct'],view:['table','tiles']}),svM1=App.keep('inventory.f',ui.f,['cat','loc','cond','sort']);const svM=()=>{svM0();svM1()};
 const changed=t=>{App.log('Inwentarz: '+t);App.commit()};
 const COND={new:'Nowy',good:'Dobry',fair:'Używany',poor:'Zużyty',broken:'Uszkodzony'};
 const OPT={in:'Przyjęcie',out:'Wydanie',use:'Zużycie',return:'Zwrot',correct:'Korekta'};
@@ -2306,16 +2309,16 @@ function vItems(el){
  const inp=(k,ph,type='text',w)=>h('input',{type,placeholder:ph,'aria-label':ph,value:f[k],style:{width:w||'auto',maxWidth:'150px'},onchange:e=>{f[k]=type==='number'?(e.target.value===''?'':num(e.target.value)):e.target.value;App.render()}});
  el.append(h('div',{class:'card'},h('div',{class:'row wrap',style:{gap:'8px'}},
   h('input',{type:'text',placeholder:'Szukaj: nazwa, kod, nr seryjny, lokalizacja…',value:f.q,'aria-label':'Szukaj przedmiotów',style:{flex:'1 1 220px'},oninput:e=>{f.q=e.target.value;clearTimeout(ui._t);ui._t=setTimeout(()=>{App.render();const n=$('#view input[type=text]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},250)}}),
-  h('select',{'aria-label':'Kategoria',style:{width:'auto'},value:f.cat,onchange:e=>{f.cat=e.target.value;App.render()}},h('option',{value:''},'Wszystkie kategorie'),catOpts().map(o=>h('option',{value:o.v},o.l))),
-  h('select',{'aria-label':'Lokalizacja',style:{width:'auto'},value:f.loc,onchange:e=>{f.loc=e.target.value;App.render()}},h('option',{value:''},'Wszystkie lokalizacje'),locOpts().slice(1).map(o=>h('option',{value:o.v},o.l))),
-  h('select',{'aria-label':'Stan',style:{width:'auto'},value:f.cond,onchange:e=>{f.cond=e.target.value;App.render()}},h('option',{value:''},'Każdy stan'),Object.keys(COND).map(k=>h('option',{value:k},COND[k]))),
-  h('select',{'aria-label':'Sortowanie',style:{width:'auto'},value:f.sort,onchange:e=>{f.sort=e.target.value;App.render()}},Object.keys(SORTS).map(k=>h('option',{value:k},SORTS[k][0])))),
+  h('select',{'aria-label':'Kategoria',style:{width:'auto'},value:f.cat,onchange:e=>{f.cat=e.target.value;svM();App.render()}},h('option',{value:''},'Wszystkie kategorie'),catOpts().map(o=>h('option',{value:o.v},o.l))),
+  h('select',{'aria-label':'Lokalizacja',style:{width:'auto'},value:f.loc,onchange:e=>{f.loc=e.target.value;svM();App.render()}},h('option',{value:''},'Wszystkie lokalizacje'),locOpts().slice(1).map(o=>h('option',{value:o.v},o.l))),
+  h('select',{'aria-label':'Stan',style:{width:'auto'},value:f.cond,onchange:e=>{f.cond=e.target.value;svM();App.render()}},h('option',{value:''},'Każdy stan'),Object.keys(COND).map(k=>h('option',{value:k},COND[k]))),
+  h('select',{'aria-label':'Sortowanie',style:{width:'auto'},value:f.sort,onchange:e=>{f.sort=e.target.value;svM();App.render()}},Object.keys(SORTS).map(k=>h('option',{value:k},SORTS[k][0])))),
   h('div',{class:'row wrap',style:{gap:'8px',marginTop:'8px'}},h('span',{class:'small muted'},'Wartość od'),inp('vmin','min','number','80px'),h('span',{class:'small muted'},'do'),inp('vmax','max','number','80px'),h('span',{class:'small muted'},'Kupione od'),inp('d1','od','date'),inp('d2','do','date'),
    h('label',{class:'chk small'},h('input',{type:'checkbox',checked:f.arch,onchange:e=>{f.arch=e.target.checked;App.render()}}),'Archiwum'),btn('Wyczyść',()=>{Object.assign(f,{q:'',cat:'',loc:'',cond:'',vmin:'',vmax:'',d1:'',d2:'',arch:false});App.render()},'sm ghost'),h('span',{class:'sp'}),
    sf.length?h('select',{'aria-label':'Zapisane filtry',style:{width:'auto'},onchange:e=>{const s=sf.find(x=>x.id===e.target.value);if(s){Object.assign(f,s.f);App.render()}}},h('option',{value:''},'Zapisane filtry…'),sf.map(s=>h('option',{value:s.id},s.name))):null,
    btn('Zapisz filtr',()=>formModal({title:'Zapisz filtr',fields:[{k:'name',label:'Nazwa filtru',req:true}],onSubmit:o=>{I().filters.push({id:uid(),name:o.name.trim(),f:{...f,q:f.q}});changed('zapisano filtr')}}),'sm ghost'),
    sf.length?btn('Usuń filtr',()=>formModal({title:'Usuń zapisany filtr',fields:[{k:'id',label:'Filtr',type:'select',options:sf.map(s=>({v:s.id,l:s.name}))}],submit:'Usuń',onSubmit:o=>{I().filters=I().filters.filter(s=>s.id!==o.id);changed('usunięto filtr')}}),'sm ghost'):null)));
- el.append(h('div',{class:'row wrap',style:{margin:'12px 0'}},h('b',null,l.length+' pozycji'),h('span',{class:'muted small'},'· wartość '+money(sum(l,total))),h('div',{class:'sp'}),seg([['table','Tabela'],['tiles','Kafelki']],ui.view,v=>{ui.view=v;App.render()}),ui.view==='table'?btn('Kolumny',colsForm,'sm ghost','settings'):null,btn('Import CSV',importCSV,'sm','upload'),exportBar('Inwentarz',()=>rowsOf(l)),btn('Dodaj przedmiot',()=>itemForm(),'primary','plus')));
+ el.append(h('div',{class:'row wrap',style:{margin:'12px 0'}},h('b',null,l.length+' pozycji'),h('span',{class:'muted small'},'· wartość '+money(sum(l,total))),h('div',{class:'sp'}),seg([['table','Tabela'],['tiles','Kafelki']],ui.view,v=>{ui.view=v;svM();App.render()}),ui.view==='table'?btn('Kolumny',colsForm,'sm ghost','settings'):null,btn('Import CSV',importCSV,'sm','upload'),exportBar('Inwentarz',()=>rowsOf(l)),btn('Dodaj przedmiot',()=>itemForm(),'primary','plus')));
  if(!l.length){el.append(h('div',{class:'card'},empty(I().items.length?'Brak wyników':'Inwentarz jest pusty','Zmień filtry lub dodaj pierwszy przedmiot.',I().items.length?null:btn('Dodaj przedmiot',()=>itemForm(),'primary','plus'))));return}
  if(ui.view==='tiles'){el.append(h('div',{class:'grid'},l.slice(0,120).map(i=>{const c=catById(i.cat);return h('div',{class:'card',style:{cursor:'pointer',padding:'14px'},role:'button',tabindex:0,onclick:()=>detail(i),onkeydown:e=>{if(e.key==='Enter')detail(i)}},
    i.photo?h('img',{src:i.photo,alt:'',style:{width:'100%',height:'110px',objectFit:'cover',borderRadius:'10px'}}):h('div',{style:{height:'110px',borderRadius:'10px',background:'color-mix(in srgb,'+(c?c.color:'#888')+' 18%,var(--card2))',display:'grid',placeItems:'center',fontSize:'38px'}},c?c.icon:'📦'),
@@ -2453,7 +2456,7 @@ function vOverview(el){
   h('div',{class:'card'},h('h3',null,'Ostatnio dodane'),L.slice().sort(SORTS.added[1]).slice(0,6).map(i=>h('div',{class:'li',style:{cursor:'pointer'},onclick:()=>detail(i)},h('div',{class:'sp'},h('div',{class:'t small'},i.name),h('div',{class:'d'},i.code+' · '+locPath(i.loc))),h('span',{class:'small muted'},dShort(i.created)))),!L.length?empty('Inwentarz jest pusty'):null),
   h('div',{class:'card span2'},h('h3',null,'Ostatnie zmiany'),I().log.length?I().log.slice(0,8).map(l=>h('div',{class:'li small'},h('span',{class:'muted',style:{width:'110px'}},new Date(l.t).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'})),h('span',{class:'sp'},h('b',null,l.name),' · '+({create:'utworzenie',move:'przeniesienie'}[l.type]||OPT[l.type].toLowerCase())+(l.note?' · '+l.note:'')),l.type!=='move'?h('b',{class:'num '+(l.delta<0?'warn':'good')},(l.delta>0?'+':'')+l.delta):null,l.flag?h('span',{class:'chip warn'},'nietypowa'):null)):empty('Brak zmian'))))}
 App.register({id:'inventory',title:'Inwentarz',icon:'box',group:'Dom',order:50,
- render(el){el.append(h('div',{style:{marginBottom:'14px'}},seg([['overview','Przegląd'],['items','Przedmioty'],['struct','Lokalizacje i kategorie'],['loans','Wypożyczenia'],['warr','Gwarancje i serwis'],['audit','Inwentaryzacja'],['reports','Raporty'],['scan','Skaner i etykiety']],ui.tab,v=>{ui.tab=v;App.render()})));
+ render(el){el.append(h('div',{style:{marginBottom:'14px'}},seg([['overview','Przegląd'],['items','Przedmioty'],['struct','Lokalizacje i kategorie'],['loans','Wypożyczenia'],['warr','Gwarancje i serwis'],['audit','Inwentaryzacja'],['reports','Raporty'],['scan','Skaner i etykiety']],ui.tab,v=>{ui.tab=v;svM();App.render()})));
   ({overview:vOverview,items:vItems,struct:vStruct,loans:vLoans,warr:vWarr,audit:vAudit,reports:vReports,scan:vScan})[ui.tab](el)},
  widgets:[{id:'inv-summary',title:'Inwentarz',size:1,render(n){const L=live();if(!L.length){n.append(empty('Inwentarz jest pusty','Dodaj pierwszy przedmiot.'));return}
   n.append(h('div',{class:'row'},h('div',{class:'sp'},h('div',{class:'small muted'},'Wartość'),h('b',{class:'num',style:{fontSize:'22px'}},money(sum(L,total)))),h('div',null,h('div',{class:'small muted'},'Pozycje'),h('b',{style:{fontSize:'22px'}},L.length))));
@@ -3264,6 +3267,7 @@ ICONS.book='<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2
 App.defaults.study=()=>({terms:[],courses:[],exams:[],tasks:[],sessions:[],plan:[],grades:[],prefs:{weekHours:10}});
 const Sd=()=>App.db.study,t0=()=>todayStr(),norm=s=>String(s||'').toLowerCase().trim();
 const ui={tab:'over',tid:'',cid:'',timer:null};
+const svM=App.keep('study',ui,['tab']);
 const changed=m=>{App.log('Studia: '+m);App.commit()};
 const course=id=>Sd().courses.find(c=>c.id===id)||{id,name:'(usunięty przedmiot)',ects:0,color:'#8e8e93',schedule:[]};
 const daysTo=d=>Math.round((parseD(d)-parseD(t0()))/864e5);
@@ -3343,7 +3347,7 @@ function vGrades(el){const C=termCourses();{const gc=gradeCalc();if(gc)el.append
  if(!C.length){el.append(h('div',{class:'card'},empty('Brak przedmiotów','Dodaj przedmioty, aby wpisywać oceny.')));return}
  el.append(h('div',{class:'card kpi',style:{marginBottom:'12px'}},h('div',{class:'l'},'Średnia ważona semestru'),h('div',{class:'v'},f2(gpa(C))),h('div',{class:'s'},'wszystkie semestry: '+f2(gpa(Sd().courses)))));
  C.forEach(c=>{const g=Sd().grades.filter(x=>x.courseId===c.id).sort((a,b)=>(a.date||'').localeCompare(b.date||''));const av=courseAvg(c);el.append(h('div',{class:'card',style:{marginBottom:'10px'}},h('div',{class:'row'},h('span',{style:{width:'10px',height:'10px',borderRadius:'50%',background:c.color}}),h('b',{class:'sp'},c.name),h('span',{class:'muted small'},(c.ects||0)+' ECTS'),h('span',{class:'chip '+(av!=null&&av>=3?'good':av!=null?'bad':'')},av!=null?(c.final!==''&&c.final!=null?'końcowa ':'średnia ')+f2(av):'brak ocen')),g.map(x=>h('div',{class:'li small'},h('span',{class:'muted',style:{width:'84px'}},x.date?dShort(x.date):''),h('span',{class:'sp'},x.title),h('span',{class:'muted'},'waga '+x.weight),h('b',null,gl(x.grade)),ibtn('edit','Edytuj',()=>gradeForm(x)),ibtn('trash','Usuń',()=>{Sd().grades=Sd().grades.filter(z=>z!==x);changed('usunięto ocenę')}))),btn('Dodaj ocenę',()=>gradeForm(null,{courseId:c.id}),'sm ghost','plus')))})}
-App.register({id:'study',title:'Studia',icon:'book',group:'Życie',order:37,render(el){el.append(h('div',{style:{marginBottom:'14px'}},seg([['over','Przegląd'],['exams','Egzaminy'],['sched','Zajęcia'],['tasks','Zadania'],['learn','Nauka'],['grades','Oceny']],ui.tab,v=>{ui.tab=v;App.render()})));({over:vOver,exams:vExams,sched:vSched,tasks:vTasks,learn:vLearn,grades:vGrades})[ui.tab](el);if(pom)pomTick()},
+App.register({id:'study',title:'Studia',icon:'book',group:'Życie',order:37,render(el){el.append(h('div',{style:{marginBottom:'14px'}},seg([['over','Przegląd'],['exams','Egzaminy'],['sched','Zajęcia'],['tasks','Zadania'],['learn','Nauka'],['grades','Oceny']],ui.tab,v=>{ui.tab=v;svM();App.render()})));({over:vOver,exams:vExams,sched:vSched,tasks:vTasks,learn:vLearn,grades:vGrades})[ui.tab](el);if(pom)pomTick()},
  widgets:[{id:'study-exams',title:'Egzaminy i terminy',size:1,render(n){const t=t0(),ex=Sd().exams.filter(e=>e.date>=t&&e.grade==='').sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3),tk=Sd().tasks.filter(x=>!x.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3);if(!ex.length&&!tk.length){n.append(empty('Brak terminów','Dodaj egzaminy w module Studia.'));return}
    ex.forEach(e=>n.append(h('div',{class:'li small'},h('span',{class:'chip '+(daysTo(e.date)<=3?'bad':daysTo(e.date)<=14?'warn':'')},daysTo(e.date)===0?'dziś':'za '+daysTo(e.date)+' d'),h('span',{class:'sp'},course(e.courseId).name+' – '+e.type))));tk.forEach(x=>n.append(h('div',{class:'li small'},h('span',{class:'chip '+(daysTo(x.due)<0?'bad':'')},dShort(x.due)),h('span',{class:'sp'},x.title))))}}]});
 App.notifiers.push(()=>{const out=[],t=t0(),go=tab=>()=>{ui.tab=tab;App.go('study')};Sd().exams.filter(e=>e.grade===''&&e.date>=t&&daysTo(e.date)<=14).forEach(e=>{const d=daysTo(e.date);out.push({lvl:d<=3?'warn':'info',text:`${course(e.courseId).name} – ${e.type}: ${d===0?'dziś':d===1?'jutro':'za '+d+' dni'}${e.time?' o '+e.time:''}.`,go:go('exams')})});
@@ -4373,7 +4377,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
  if('serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}}
 
 /* --- status połączenia + aktualizacje --- */
-const VER='8.12';App.ver=VER;let reg=null,upd=false;
+const VER='8.13';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -4898,6 +4902,16 @@ confirmBox=function(text,onYes,o){
   if(snap)setTimeout(()=>{try{if(JSON.stringify(App.db)===snap)return}catch(e){return}
    App.toastAct('Usunięto.','Cofnij',()=>{try{App.db=JSON.parse(snap);App.rev++;App.save(true);App.render();toast('Przywrócono')}catch(e){toast('Nie udało się cofnąć')}})},120);
   return r},o)};
+/* --- cofanie po edycji (formularze z przyciskiem „Zapisz”) --- */
+const _fm=formModal;
+formModal=function(o){
+ if(!o||typeof o.onSubmit!=='function'||(o.submit||'Zapisz')!=='Zapisz'||/konto|demo|hasł|kopi|import|wczyt|wylog|szyfr/i.test(o.title||''))return _fm.apply(this,arguments);
+ const on=o.onSubmit;
+ return _fm.call(this,{...o,onSubmit:function(){let snap=null;try{if(App.db){snap=JSON.stringify(App.db);if(snap.length>6e6)snap=null}}catch(e){}
+  const r=on.apply(this,arguments);
+  if(snap&&r!==false)setTimeout(()=>{try{if(JSON.stringify(App.db)===snap)return}catch(e){return}
+   App.toastAct('Zapisano zmiany.','Cofnij',()=>{try{App.db=JSON.parse(snap);App.rev++;App.save(true);App.render();toast('Cofnięto zmiany')}catch(e){toast('Nie udało się cofnąć')}})},150);
+  return r}})};
 /* --- dolny pasek na telefonie --- */
 const TABS0=[['today','Dziś','sun'],['calendar','Kalendarz','calendar'],['prep','Mój dzień','check'],['tasks','Zadania','check']];let TABS=TABS0;
 const bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label','Główna nawigacja');document.body.append(bar);
@@ -6584,7 +6598,7 @@ const Savings=(()=>{
 const B=()=>Budget.B(),val=e=>Budget.toBase(e.amount,e.cur);
 const st={per:'3m',cut:30},svS=App.keep('savings',st,['per','cut'],{per:['30d','3m','12m']});
 const PER=[['30d','30 dni'],['3m','3 miesiące'],['12m','12 miesięcy']];
-const S=()=>App.db.settings;
+const S=()=>App.db.settings,t0=()=>todayStr();
 const days=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
 function range(){const t=todayStr(),n=st.per==='30d'?30:st.per==='3m'?90:365,f=addDays(t,-(n-1));
  const l=B().entries.filter(e=>e.type==='cost'&&e.date>=f&&e.date<=t);
@@ -6636,6 +6650,12 @@ function render(el){
  if(want.length){el.append(card('Na co idą zbędne wydatki','Według kategorii',bars(group(want,e=>Budget.catName(e.catId,'cost')).slice(0,8),'var(--warn)')));
   el.append(card('Gdzie najczęściej','Według sprzedawcy lub tytułu',bars(group(want,e=>(e.party||e.title||'(brak)').toString().slice(0,32)).slice(0,6),'var(--warn)')))}
 
+ /* historia: miesiąc po miesiącu */
+ const mon=[];for(let i=5;i>=0;i--){const ym=mkOf(addMonths(t0(),-i)),l=B().entries.filter(e=>e.type==='cost'&&e.date.slice(0,7)===ym.slice(0,7)),w=sum(l.filter(e=>e.need==='want'),val),n=l.filter(e=>e.need).length;mon.push({ym:ym.slice(0,7),tot:sum(l,val),w,cov:l.length?Math.round(n/l.length*100):0,has:l.length>0})}
+ if(mon.some(m=>m.w>0)){const mx=Math.max(1,...mon.map(m=>m.w));
+  el.append(card('Miesiąc po miesiącu','Zbędne wydatki i jaka część wydatków miesiąca jest oceniona (im więcej, tym dokładniejszy obraz).',
+   mon.map((m,i)=>{const pv=i?mon[i-1].w:0,dl=i&&pv>0&&m.has?Math.round((m.w-pv)/pv*100):null;return h('div',{style:{margin:'9px 0'}},h('div',{class:'row small',style:{gap:'8px'}},h('span',{class:'sp'},MONTHS[+m.ym.slice(5)-1]+' '+m.ym.slice(0,4)),h('span',{class:'muted'},m.cov+'% ocenione'),dl!==null?h('span',{class:dl<=0?'good':'warn'},(dl>0?'+':'')+dl+'%'):null,h('b',{class:'num'},money(m.w))),h('div',{style:{height:'6px',borderRadius:'3px',background:'var(--card2)',marginTop:'4px'}},h('div',{style:{height:'100%',width:m.w?Math.max(3,m.w/mx*100)+'%':'0',borderRadius:'3px',background:'var(--warn)'}})))})))}
+ el.append(h('label',{class:'row small',style:{gap:'8px',marginTop:'14px',alignItems:'center'}},h('input',{type:'checkbox',checked:S().saveRemind!==false,onchange:e=>{S().saveRemind=e.target.checked;App.save()}}),'Przypominaj w niedzielę o ocenie wydatków z tygodnia'));
  /* kandydaci */
  const cand=[];
  const subs=B().recurring.filter(x=>x.kind==='sub'&&x.active!==false&&x.cycle!=='once').map(x=>({x,m:Budget.toBase(x.amount,x.cur)/(x.cycle==='yearly'?12:1)})).sort((a,b)=>b.m-a.m);
@@ -6650,13 +6670,22 @@ function render(el){
   sm.map(g=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t',style:{textTransform:'capitalize'}},g.k),h('div',{class:'d'},g.n+' razy · średnio '+money(g.v/g.n)+' · ≈ '+money(g.v/r.months*12)+' rocznie')),h('b',{class:'num'},money(g.v))))));
  el.append(card('Co najłatwiej ciąć',cand.length?'':'Na razie nic nie rzuca się w oczy. Dodaj subskrypcje w Rachunkach i oceniaj wydatki, a pojawią się tu podpowiedzi.',...cand));
  el.append(h('div',{class:'row wrap',style:{margin:'14px 0',gap:'8px'}},btn('Zobacz zbędne w Transakcjach',()=>Budget.openTx({need:'want'}),'ghost'),btn('Wykres zbędnych wydatków',()=>Charts.open({metric:'fin-want',type:'bars',period:st.per==='30d'?'30d':st.per==='3m'?'90d':'12m'}),'ghost','chart')))}
+/* przypomnienie: w niedzielę, gdy w tygodniu przybyło nieocenionych wydatków */
+App.notifiers.push(()=>{if(S().saveRemind===false||dow(t0())!==6)return[];const f=addDays(t0(),-6),n=B().entries.filter(e=>e.type==='cost'&&!e.need&&e.date>=f&&e.date<=t0()).length;
+ return n>=4?[{lvl:'info',text:'Oceń wydatki z tego tygodnia ('+n+'): które były zbędne?',go:()=>{App.go('budget');setTimeout(()=>review(),300)}}]:[]});
+/* kafelek na pulpicie */
+const bm=App.mods.find(m=>m.id==='budget');
+if(bm)(bm.widgets=bm.widgets||[]).push({id:'budget-want',title:'Zbędne wydatki',size:1,render(n){const ym=mkOf(t0()).slice(0,7),pm=mkOf(addMonths(t0(),-1)).slice(0,7),f=m=>B().entries.filter(e=>e.type==='cost'&&e.date.slice(0,7)===m);
+  const l=f(ym),w=sum(l.filter(e=>e.need==='want'),val),pw=sum(f(pm).filter(e=>e.need==='want'),val),un=l.filter(e=>!e.need).length;
+  n.append(h('div',{class:'kpi'},h('div',{class:'l'},'Zbędne w tym miesiącu'),h('div',{class:'v '+(w?'warn':'')},money(w)),h('div',{class:'s'},pw?'w poprzednim: '+money(pw):'oceniaj wydatki, by to śledzić')),
+   h('div',{class:'row wrap',style:{gap:'8px',marginTop:'10px'}},un?btn('Oceń ('+un+')',review,'sm primary'):null,btn('Cięcie kosztów',()=>{Budget.openTab('save')},'sm ghost')))}});
 return{render,review}})();
 /* ===== 8.12: SAMOCHÓD: auta, tankowania i spalanie, serwis i koszty, terminy (OC, AC, przegląd, olej, opony) ===== */
 const Car=(()=>{
 ICONS.car='<path d="M5 16V11l1.7-4.2A2 2 0 018.6 5.500h6.800a2 2 0 011.900 1.300L19 11v5"/><path d="M3.500 16h17v2.500a.8.8 0 01-.8.800h-1.400a.8.8 0 01-.8-.8V17.500H6.500v1.300a.8.8 0 01-.8.800H4.300a.8.8 0 01-.8-.8z"/><circle cx="7.800" cy="13.200" r=".9"/><circle cx="16.200" cy="13.200" r=".9"/>';
-App.defaults.car=()=>({cars:[],fuel:[],costs:[],dues:[]});
+App.defaults.car=()=>({cars:[],fuel:[],costs:[],dues:[],docs:[]});
 const C=()=>App.db.car,t0=()=>todayStr(),norm=s=>String(s||'').toLowerCase();
-const ui={tab:'over',car:null},svC=App.keep('car',ui,['tab','car'],{tab:['over','fuel','costs','dues']});
+const ui={tab:'over',car:null,selF:null,selC:null},svC=App.keep('car',ui,['tab','car'],{tab:['over','fuel','costs','dues']});
 const changed=m=>{App.log('Samochód: '+m);App.commit()};
 const N=(x,d=1)=>(+x||0).toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d});
 const km=x=>Math.round(+x||0).toLocaleString('pl-PL')+' km';
@@ -6720,6 +6749,12 @@ function renew(d,c){const nd=d.date?addDays(d.date,YEARLY[d.kind]?365:(d.kind===
  fields:[{k:'date',label:'Nowy termin (data)',type:'date'},...(d.odo?[{k:'odo',label:'Kolejny serwis przy (km)',type:'number'}]:[]),{k:'cost',label:'Ile kosztowało (opcjonalnie)',type:'number',min:0,step:'any',hint:'Zapiszę to w kosztach samochodu.'},budBox],
  onSubmit:o=>{const cost=+o.cost||0;d.hist=d.hist||[];d.hist.push({date:t0(),was:d.date||'',cost});d.date=o.date||'';if(d.odo)d.odo=+o.odo||0;if(cost){const kind=['oc','ac','nnw'].includes(d.kind)?'insurance':d.kind==='inspection'?'inspection':d.kind==='tires'?'tires':'service';d.cost=cost;C().costs.push({id:uid(),carId:c.id,date:t0(),kind,title:dueTitle(d),amount:cost,odo:0,place:d.provider||''});if(o.budget)toBudget({date:t0(),amount:cost,title:dueTitle(d)+' – '+c.name,sub:CKN[kind],party:d.provider||'Samochód'});App.db.settings.carToBudget=!!o.budget}changed('odnowiono: '+dueTitle(d))}})}
 
+function readDoc(file,cb){const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1400/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);cb(cv.toDataURL('image/jpeg',.8))};img.onerror=()=>toast('Nie udało się wczytać zdjęcia');img.src=r.result};r.readAsDataURL(file)}
+function docForm(c){let photo='';const pv=h('div',{id:'dcv',class:'small muted'},'brak zdjęcia');
+ const pick=h('input',{type:'file',accept:'image/*','aria-label':'Zdjęcie dokumentu',onchange:e=>{const f=e.target.files[0];if(f)readDoc(f,d=>{photo=d;pv.innerHTML='';pv.append(h('img',{src:d,alt:'Podgląd dokumentu',style:{height:'90px',borderRadius:'10px',objectFit:'cover'}}))})}});
+ formModal({title:'Dokument samochodu',values:{title:'Dowód rejestracyjny'},extra:h('div',{class:'col',style:{gap:'8px'}},pick,pv),submit:'Dodaj',
+ fields:[{k:'title',label:'Nazwa dokumentu',req:true,suggest:()=>['Dowód rejestracyjny','Polisa OC','Polisa AC','Karta pojazdu','Potwierdzenie przeglądu','Paragon / faktura']}],
+ onSubmit:o=>{if(!photo){toast('Dodaj zdjęcie dokumentu');return false}(C().docs=C().docs||[]).push({id:uid(),carId:c.id,title:o.title,photo,date:t0()});changed('dokument auta: '+o.title)}})}
 /* ---------- widoki ---------- */
 const kpi=(l,v,s,cls)=>h('div',{class:'card kpi'},h('div',{class:'l'},l),h('div',{class:'v '+(cls||'')},v),h('div',{class:'s'},s||''));
 const card=(title,...k)=>h('div',{class:'card',style:{marginTop:'14px'}},title?h('h3',{style:{margin:'0 0 6px'}},title):null,...k);
@@ -6749,21 +6784,25 @@ function vOver(el,c){const s=stats(c),od=odoOf(c),nx=duesOf(c).map(d=>({d,s:dueS
  el.append(card('Terminy',duesList(c,false),h('div',{class:'row wrap',style:{marginTop:'10px',gap:'8px'}},btn('Dodaj termin',()=>dueForm(null,c),'sm','plus'),btn('Wszystkie terminy',()=>{ui.tab='dues';svC();App.render()},'sm ghost'))));
  const sp=spark(s.S.slice(-10).map(x=>x.l100));
  el.append(card('Spalanie w ostatnich tankowaniach',sp||h('div',{class:'small muted'},'Wykres pojawi się po dwóch pełnych tankowaniach z podanym przebiegiem.'),h('div',{class:'row wrap',style:{marginTop:'10px',gap:'8px'}},btn('Zatankuj',()=>fuelForm(null,c),'primary','plus'),btn('Wykres kosztów paliwa',()=>Charts.open({metric:'car-fuel',type:'bars',period:'12m'}),'ghost','chart'))));
- el.append(card(null,h('div',{class:'row wrap',style:{gap:'8px'}},h('div',{class:'sp'},h('b',null,c.name+(c.plate?' · '+c.plate:'')),h('div',{class:'small muted'},[c.year,c.fuelType,od?'przebieg '+km(od):''].filter(Boolean).join(' · '))),btn('Edytuj',()=>carForm(c),'sm'),btn('Usuń auto',()=>confirmBox('Usunąć samochód „'+c.name+'” razem z jego tankowaniami, kosztami i terminami?',()=>{const id=c.id;C().cars=cars().filter(x=>x.id!==id);C().fuel=C().fuel.filter(x=>x.carId!==id);C().costs=C().costs.filter(x=>x.carId!==id);C().dues=C().dues.filter(x=>x.carId!==id);ui.car=null;changed('usunięto auto')}),'sm danger')),c.note?h('div',{class:'small muted',style:{marginTop:'6px',whiteSpace:'pre-wrap'}},c.note):null))}
+ const docs=byCar(C().docs||[],c);
+ el.append(card('Dokumenty i zdjęcia',docs.length?h('div',{class:'row wrap',style:{gap:'10px'}},docs.map(d=>h('div',{style:{width:'96px'}},h('img',{src:d.photo,alt:d.title,style:{width:'96px',height:'124px',objectFit:'cover',borderRadius:'12px',display:'block',background:'var(--card2)'}}),h('div',{class:'tiny',style:{marginTop:'4px',overflowWrap:'anywhere'}},d.title),h('button',{class:'btn sm ghost',type:'button','aria-label':'Usuń dokument '+d.title,onclick:()=>confirmBox('Usunąć dokument „'+d.title+'”?',()=>{C().docs=C().docs.filter(x=>x.id!==d.id);changed('usunięto dokument auta')}),style:{padding:'2px 6px'}},'Usuń')))):h('div',{class:'small muted'},'Zrób zdjęcie dowodu rejestracyjnego, polisy lub paragonu. Zawsze będą pod ręką, także offline.'),h('div',{style:{marginTop:'10px'}},btn('Dodaj zdjęcie dokumentu',()=>docForm(c),'sm','plus'))));
+ el.append(card(null,h('div',{class:'row wrap',style:{gap:'8px'}},h('div',{class:'sp'},h('b',null,c.name+(c.plate?' · '+c.plate:'')),h('div',{class:'small muted'},[c.year,c.fuelType,od?'przebieg '+km(od):''].filter(Boolean).join(' · '))),btn('Edytuj',()=>carForm(c),'sm'),btn('Usuń auto',()=>confirmBox('Usunąć samochód „'+c.name+'” razem z jego tankowaniami, kosztami i terminami?',()=>{const id=c.id;C().cars=cars().filter(x=>x.id!==id);C().fuel=C().fuel.filter(x=>x.carId!==id);C().costs=C().costs.filter(x=>x.carId!==id);C().dues=C().dues.filter(x=>x.carId!==id);C().docs=(C().docs||[]).filter(x=>x.carId!==id);ui.car=null;changed('usunięto auto')}),'sm danger')),c.note?h('div',{class:'small muted',style:{marginTop:'6px',whiteSpace:'pre-wrap'}},c.note):null))}
 function vFuel(el,c){const l=fuelOf(c),s=stats(c);
- el.append(h('div',{class:'row wrap',style:{gap:'8px',margin:'0 0 10px'}},h('div',{class:'sp'},h('b',null,'Tankowania'),h('div',{class:'small muted'},l.length+' wpisów'+(s.avg?' · średnio '+N(s.avg)+' l/100 km':''))),btn('Zatankuj',()=>fuelForm(null,c),'primary','plus')));
+ el.append(h('div',{class:'row wrap',style:{gap:'8px',margin:'0 0 10px'}},h('div',{class:'sp'},h('b',null,'Tankowania'),h('div',{class:'small muted'},l.length+' wpisów'+(s.avg?' · średnio '+N(s.avg)+' l/100 km':''))),btn(ui.selF?'Gotowe':'Zaznacz',()=>{ui.selF=ui.selF?null:new Set();App.render()},'sm'),btn('Zatankuj',()=>fuelForm(null,c),'primary','plus')));
+ if(ui.selF)el.append(App.bulkBar({sel:ui.selF,visible:()=>l.map(x=>x.id),redraw:()=>App.render(),actions:[{label:'Usuń',cls:'sm danger',confirm:n=>'Usunąć zaznaczone tankowania ('+n+')?',run:ids=>{const S=new Set(ids);C().fuel=C().fuel.filter(x=>!S.has(x.id));changed('usunięto tankowania zbiorczo')}}]}));
  if(!l.length){el.append(h('div',{class:'card'},empty('Brak tankowań','Dodaj pierwsze tankowanie: litry, cenę i przebieg, a policzę spalanie i koszt kilometra.')));return}
  const mo={};l.forEach(x=>{const m=x.date.slice(0,7);mo[m]=(mo[m]||{t:0,l:0});mo[m].t+=+x.total||0;mo[m].l+=+x.liters||0});
  const ms=Object.keys(mo).sort().slice(-12),mx=Math.max(1,...ms.map(m=>mo[m].t));
  el.append(card('Wydatki na paliwo wg miesięcy',ms.map(m=>h('div',{style:{margin:'7px 0'}},h('div',{class:'row small',style:{gap:'8px'}},h('span',{class:'sp'},MONTHS[+m.slice(5)-1]+' '+m.slice(0,4)),h('span',{class:'muted'},N(mo[m].l,0)+' l'),h('b',{class:'num'},money(mo[m].t))),h('div',{style:{height:'6px',borderRadius:'3px',background:'var(--card2)',marginTop:'4px'}},h('div',{style:{height:'100%',width:Math.max(3,mo[m].t/mx*100)+'%',borderRadius:'3px',background:'var(--accent)'}}))))));
  const sg=new Map(s.S.map(x=>[x.date+'|'+x.odo,x]));
- el.append(card('Historia',l.map(x=>{const g=sg.get(x.date+'|'+x.odo);return h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},N(x.liters,2)+' l · '+money(x.total)+' · '+N(x.price,2)+' zł/l'),h('div',{class:'d'},dShort(x.date)+(x.station?' · '+x.station:'')+(x.odo?' · '+km(x.odo):'')+(x.full===false?' · częściowe':'')+(g?' · '+N(g.l100)+' l/100 km':''))),ibtn('edit','Edytuj',()=>fuelForm(x,c)),ibtn('trash','Usuń',()=>confirmBox('Usunąć to tankowanie?',()=>{C().fuel=C().fuel.filter(y=>y.id!==x.id);changed('usunięto tankowanie')})))})))}
+ el.append(card('Historia',l.map(x=>{const g=sg.get(x.date+'|'+x.odo);return h('div',{class:'li'},ui.selF?App.bulkBox(ui.selF,x.id,N(x.liters,2)+' l '+dShort(x.date)):null,h('div',{class:'sp'},h('div',{class:'t'},N(x.liters,2)+' l · '+money(x.total)+' · '+N(x.price,2)+' zł/l'),h('div',{class:'d'},dShort(x.date)+(x.station?' · '+x.station:'')+(x.odo?' · '+km(x.odo):'')+(x.full===false?' · częściowe':'')+(g?' · '+N(g.l100)+' l/100 km':''))),ibtn('edit','Edytuj',()=>fuelForm(x,c)),ibtn('trash','Usuń',()=>confirmBox('Usunąć to tankowanie?',()=>{C().fuel=C().fuel.filter(y=>y.id!==x.id);changed('usunięto tankowanie')})))})))}
 function vCosts(el,c){const l=costsOf(c),y=yearOf();
- el.append(h('div',{class:'row wrap',style:{gap:'8px',margin:'0 0 10px'}},h('div',{class:'sp'},h('b',null,'Serwis i koszty'),h('div',{class:'small muted'},'Razem '+money(sum(l,x=>+x.amount||0))+' · w '+y+': '+money(sum(l.filter(x=>x.date.startsWith(y)),x=>+x.amount||0)))),btn('Dodaj koszt',()=>costForm(null,c),'primary','plus')));
+ el.append(h('div',{class:'row wrap',style:{gap:'8px',margin:'0 0 10px'}},h('div',{class:'sp'},h('b',null,'Serwis i koszty'),h('div',{class:'small muted'},'Razem '+money(sum(l,x=>+x.amount||0))+' · w '+y+': '+money(sum(l.filter(x=>x.date.startsWith(y)),x=>+x.amount||0)))),btn(ui.selC?'Gotowe':'Zaznacz',()=>{ui.selC=ui.selC?null:new Set();App.render()},'sm'),btn('Dodaj koszt',()=>costForm(null,c),'primary','plus')));
+ if(ui.selC)el.append(App.bulkBar({sel:ui.selC,visible:()=>l.map(x=>x.id),redraw:()=>App.render(),actions:[{label:'Rodzaj',options:CK.filter(k=>k[0]!=='fuel').map(k=>[k[0],k[1]]),run:(ids,v)=>{const S=new Set(ids);C().costs.forEach(x=>{if(S.has(x.id))x.kind=v});changed('zbiorczo zmieniono rodzaj kosztu')}},{label:'Usuń',cls:'sm danger',confirm:n=>'Usunąć zaznaczone koszty ('+n+')?',run:ids=>{const S=new Set(ids);C().costs=C().costs.filter(x=>!S.has(x.id));changed('usunięto koszty zbiorczo')}}]}));
  if(!l.length){el.append(h('div',{class:'card'},empty('Brak kosztów','Zapisuj serwisy, naprawy, opony, ubezpieczenie i opłaty, a zobaczysz, ile naprawdę kosztuje auto.')));return}
  const by={};l.forEach(x=>by[x.kind]=(by[x.kind]||0)+(+x.amount||0));const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=rows[0][1];
  el.append(card('Na co idą pieniądze',rows.map(([k,v])=>h('div',{style:{margin:'7px 0'}},h('div',{class:'row small',style:{gap:'8px'}},h('span',{class:'sp'},CKN[k]||k),h('b',{class:'num'},money(v))),h('div',{style:{height:'6px',borderRadius:'3px',background:'var(--card2)',marginTop:'4px'}},h('div',{style:{height:'100%',width:Math.max(3,v/mx*100)+'%',borderRadius:'3px',background:'var(--accent)'}}))))));
- el.append(card('Historia',l.map(x=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},x.title),h('div',{class:'d'},dShort(x.date)+' · '+(CKN[x.kind]||x.kind)+(x.place?' · '+x.place:'')+(x.odo?' · '+km(x.odo):''))),h('b',{class:'num'},money(x.amount)),ibtn('edit','Edytuj',()=>costForm(x,c)),ibtn('trash','Usuń',()=>confirmBox('Usunąć ten koszt?',()=>{C().costs=C().costs.filter(y=>y.id!==x.id);changed('usunięto koszt')}))))))}
+ el.append(card('Historia',l.map(x=>h('div',{class:'li'},ui.selC?App.bulkBox(ui.selC,x.id,x.title):null,h('div',{class:'sp'},h('div',{class:'t'},x.title),h('div',{class:'d'},dShort(x.date)+' · '+(CKN[x.kind]||x.kind)+(x.place?' · '+x.place:'')+(x.odo?' · '+km(x.odo):''))),h('b',{class:'num'},money(x.amount)),ibtn('edit','Edytuj',()=>costForm(x,c)),ibtn('trash','Usuń',()=>confirmBox('Usunąć ten koszt?',()=>{C().costs=C().costs.filter(y=>y.id!==x.id);changed('usunięto koszt')}))))))}
 function vDues(el,c){el.append(h('div',{class:'row wrap',style:{gap:'8px',margin:'0 0 10px'}},h('div',{class:'sp'},h('b',null,'Terminy'),h('div',{class:'small muted'},'Ubezpieczenia, przegląd, serwis, olej, opony')),btn('Dodaj termin',()=>dueForm(null,c),'primary','plus')),card(null,duesList(c,true)));
  const hist=duesOf(c).flatMap(d=>(d.hist||[]).map(x=>({d,x}))).sort((a,b)=>b.x.date.localeCompare(a.x.date)).slice(0,8);
  if(hist.length)el.append(card('Ostatnie odnowienia',hist.map(({d,x})=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},dueTitle(d)),h('div',{class:'d'},dShort(x.date)+(x.was?' · poprzedni termin '+dShort(x.was):''))),x.cost?h('b',{class:'num'},money(x.cost)):null))))}
@@ -6771,14 +6810,16 @@ function vDues(el,c){el.append(h('div',{class:'row wrap',style:{gap:'8px',margin
 function render(el){
  if(!cars().length){el.append(h('div',{class:'card'},empty('Dodaj swój samochód','Zapisuj tankowania (litry, cena, spalanie), serwisy i koszty oraz pilnuj terminów: OC, AC, przeglądu, oleju i opon.'),h('div',{class:'row',style:{justifyContent:'center',marginTop:'12px'}},btn('Dodaj samochód',()=>carForm(),'primary','plus'))));return}
  const c=cur();ui.car=c.id;
- el.append(h('div',{class:'row wrap',style:{gap:'8px',marginBottom:'14px'}},seg([['over','Przegląd'],['fuel','Tankowania'],['costs','Serwis i koszty'],['dues','Terminy']],ui.tab,v=>{ui.tab=v;svC();App.render()}),
+ el.append(h('div',{class:'row wrap',style:{gap:'8px',marginBottom:'14px'}},seg([['over','Przegląd'],['fuel','Tankowania'],['costs','Serwis i koszty'],['dues','Terminy']],ui.tab,v=>{ui.tab=v;ui.selF=ui.selC=null;svC();App.render()}),
   cars().length>1?h('select',{'aria-label':'Wybierz samochód',style:{width:'auto'},onchange:e=>{ui.car=e.target.value;svC();App.render()}},cars().map(x=>h('option',{value:x.id,selected:x.id===c.id},x.name))):null,
   h('div',{class:'sp'}),btn('Dodaj auto',()=>carForm(),'sm ghost','plus')));
  ({over:vOver,fuel:vFuel,costs:vCosts,dues:vDues})[ui.tab||'over'](el,c)}
-App.register({id:'car',title:'Samochód',icon:'car',group:'Życie',order:47,render});
+App.register({id:'car',title:'Samochód',icon:'car',group:'Życie',order:47,render,widgets:[{id:'car-due',title:'Samochód: terminy',size:1,render(n){const c=cur();if(!c){n.append(empty('Brak samochodu','Dodaj go w module Samochód.'));return}n.append(h('div',{class:'small muted',style:{marginBottom:'4px'}},c.name),duesList(c,false))}}]});
 
 /* przypomnienia na Dziś i w powiadomieniach */
 App.notifiers.push(()=>{const out=[];cars().forEach(c=>duesOf(c).forEach(d=>{const s=dueState(d,c);if(s.lvl==='ok')return;out.push({lvl:s.lvl==='bad'?'warn':'info',text:c.name+': '+dueTitle(d)+' – '+s.txt+'.',go:()=>{ui.car=c.id;ui.tab='dues';App.go('car')}})}));return out});
+(App.calSources=App.calSources||[]).push({id:'src_car',name:'Samochód – terminy',color:'#5ac8fa',group:'Zintegrowane',get:(f,t)=>cars().flatMap(c=>duesOf(c).filter(d=>d.date&&d.date>=f&&d.date<=t).map(d=>({id:'car'+d.id,title:c.name+': '+dueTitle(d),date:d.date,open:()=>{ui.car=c.id;ui.tab='dues';App.go('car')}})))});
+App.notifiers.push(()=>{const out=[];cars().forEach(c=>{const l=fuelOf(c)[0];if(l&&!(+l.odo>0)&&daysTo(l.date)>=-45)out.push({lvl:'info',text:c.name+': ostatnie tankowanie bez przebiegu – wpisz go, a policzę spalanie.',go:()=>{ui.car=c.id;ui.tab='fuel';App.go('car')}})});return out});
 App.searchers.push(q=>{q=norm(q);const out=[];cars().forEach(c=>{if(norm(c.name+' '+c.plate).includes(q))out.push({title:c.name,sub:'Samochód'+(c.plate?' · '+c.plate:''),mod:'Samochód',go:()=>{ui.car=c.id;ui.tab='over';App.go('car')}});
  duesOf(c).forEach(d=>{if(norm(dueTitle(d)+' '+d.provider+' '+d.note).includes(q))out.push({title:dueTitle(d),sub:c.name+(d.date?' · do '+dShort(d.date):''),mod:'Samochód',go:()=>{ui.car=c.id;ui.tab='dues';App.go('car')}})});
  costsOf(c).forEach(x=>{if(norm(x.title+' '+x.place).includes(q))out.push({title:x.title,sub:c.name+' · '+dShort(x.date)+' · '+money(x.amount),mod:'Samochód',go:()=>{ui.car=c.id;ui.tab='costs';App.go('car')}})})});return out});

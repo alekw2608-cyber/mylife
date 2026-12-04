@@ -350,3 +350,10 @@ CZĘŚĆ 59 (wersja 8.12)
 - Terminy: OC, AC, NNW/assistance, przegląd techniczny, serwis, olej, opony – po dacie lub przy danym przebiegu. Przypomnienia w powiadomieniach i na Dziś. Przycisk „Odnów” ustawia nowy termin, zapisuje koszt i historię odnowień.
 - Opcjonalnie koszt paliwa i serwisu można od razu zapisać w Budżecie (kategoria Transport); wybór jest zapamiętywany.
 - Wyszukiwarka Ctrl+K znajduje auta, terminy i koszty. W Wykresach nowe pozycje: wydatki na paliwo, litry, koszty auta, koszty wg rodzaju.
+
+CZĘŚĆ 60 (wersja 8.13)
+- Samochód: terminy (OC, AC, przegląd, serwis…) widoczne w Kalendarzu jako osobne źródło; zdjęcia dokumentów (dowód, polisa, paragon) z podglądem na pełnym ekranie; przypomnienie o ostatnim tankowaniu bez przebiegu; kafelek „Samochód: terminy” na pulpicie; zbiorcze zaznaczanie tankowań i kosztów.
+- Cięcie kosztów: historia „miesiąc po miesiącu” (zbędne wydatki, % ocenionych, zmiana), niedzielne przypomnienie o ocenie wydatków (można wyłączyć w zakładce) i kafelek „Zbędne wydatki” na pulpicie.
+- Cofnij po edycji: po zapisaniu zmian w formularzu (przycisk „Zapisz”) pojawia się „Cofnij” na 7 s.
+- Pamięć widoku (na tym urządzeniu): także Magazyn (zakładka, widok, filtry), Zdrowie i Studia.
+- Narzędzia testowe: tests/perf.js (duże dane), tests/idle.js (procesor w spoczynku), tests/roundtrip.js (obieg kopii; uruchamiany w ./test.sh full).
