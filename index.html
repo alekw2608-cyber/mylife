@@ -444,7 +444,7 @@ const App={
  baseDb(){return{v:1,created:new Date().toISOString(),settings:{theme:'auto',accent:'#0a84ff',baseCur:'PLN',rates:{EUR:4.3,USD:4.0,GBP:5.1},widgetOrder:[],widgetHidden:[],lastBackup:null,userName:''},log:[]}},
  load(mode,pre){
   const raw=pre?null:localStorage.getItem('zycie.v1.'+mode);let db=pre||null,fresh=!raw&&!pre;
-  if(raw){try{db=JSON.parse(raw)}catch(e){db=null;fresh=true;toast('Dane były uszkodzone – utworzono nowy zestaw')}}
+  if(raw){try{db=JSON.parse(raw)}catch(e){db=null;fresh=true;try{localStorage.setItem('zycie.corrupt.'+mode,raw)}catch(x){}const g=this.lastGood&&this.lastGood(mode);if(g){db=g.db;fresh=false;toast('Dane były uszkodzone – przywrócono ostatnią kopię z '+g.when)}else toast('Dane były uszkodzone – utworzono nowy zestaw (uszkodzony zapis zachowano)')}}
   if(!db)db=this.baseDb();
   Object.assign(db.settings,Object.assign(this.baseDb().settings,db.settings));
   for(const k in this.defaults)if(!(k in db))db[k]=this.defaults[k]();
@@ -541,7 +541,7 @@ const App={
   if(!location.hash||location.hash==='#/')location.hash='#/today';this.render();if(this.db.settings.tour==='pending'){this.db.settings.tour='done';this.save();typeof Tour!=='undefined'&&Tour.startWhenFree()}},
  resetDemo(fromStart){confirmBox('Wszystko, co zmieniłeś w wersji demo (dodane, edytowane i usunięte wpisy), zostanie wycofane. Wrócą dane przykładowe z pierwszego uruchomienia. Twoja wersja „własna” nie jest ruszana.',()=>{localStorage.removeItem('zycie.v1.demo');this.key=null;if(fromStart){toast('Demo przywrócone');this.start()}else{this.enter('demo');toast('Dane demo przywrócone do stanu początkowego')}},{yes:'Przywróć demo',danger:false})},
  pickImport(){const i=h('input',{type:'file',accept:'.json,application/json',onchange:()=>{const f=i.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d||!((d.enc&&d.s&&d.c)||(d.settings&&d.v!=null)))throw 0;
-   let m=this.mode;if(!m){m='acc_'+uid();const A=this.accounts();A.push({id:m,name:'Import '+todayStr()});this.saveAccounts(A)}localStorage.setItem('zycie.v1.'+m,JSON.stringify(d));this.key=null;this.enter(m);if(!(d.enc))toast('Kopia wczytana')}catch(e){toast('To nie jest poprawny plik kopii zapasowej')}})}});i.click()},
+   const ap=()=>{let m=this.mode;if(!m){m='acc_'+uid();const A=this.accounts();A.push({id:m,name:'Import '+todayStr()});this.saveAccounts(A)}localStorage.setItem('zycie.v1.'+m,JSON.stringify(d));this.key=null;this.enter(m);if(!(d.enc))toast('Kopia wczytana')};Promise.resolve(this.mode&&this.snapshot?this.snapshot('Przed wczytaniem kopii z pliku',true):0).catch(()=>{}).then(ap)}catch(e){toast('To nie jest poprawny plik kopii zapasowej')}})}});i.click()},
  async fullEnv(){const b=await Crypt.seal(this.key,JSON.stringify(this.db));return JSON.stringify({enc:1,v:1,iter:this.iter,s:this.salt,...b,rec:this.rec||undefined})},
  async exportJSON(){this.db.settings.lastBackup=new Date().toISOString();this.save(true);if(this.key){await this._p;download(`zycie-kopia-zaszyfrowana-${todayStr()}.json`,await this.fullEnv(),'application/json')}else if(this.db.settings.encBackup&&Crypt.ok())this.exportEncrypted();else download(`zycie-kopia-${todayStr()}.json`,JSON.stringify(this.db,null,1),'application/json')},
  exportEncrypted(){formModal({title:'Zaszyfruj kopię hasłem',hint:'Hasła nie da się odzyskać. Bez niego tej kopii nie otworzysz. Przy wczytywaniu aplikacja poprosi o to hasło.',fields:this.pwFields(),submit:'Pobierz zaszyfrowaną kopię',onSubmit:o=>{(async()=>{try{const salt=Crypt.b64(Crypt.rand(16)),iter=250000,key=await Crypt.derive(o.p1,Crypt.unb(salt),iter),b=await Crypt.seal(key,JSON.stringify(this.db));download(`zycie-kopia-zaszyfrowana-${todayStr()}.json`,JSON.stringify({enc:1,v:1,iter,s:salt,...b}),'application/json');toast('Zaszyfrowana kopia pobrana')}catch(e){toast('Nie udało się zaszyfrować kopii')}})()}})},
@@ -709,7 +709,7 @@ App.bulkCount=n=>{const c=document.getElementById('bulkcount');if(c)c.textConten
 App.bulkBox=(sel,id,name)=>h('input',{type:'checkbox',checked:sel.has(id),style:{marginTop:'3px'},'aria-label':'Zaznacz: '+name,onchange:e=>{e.target.checked?sel.add(id):sel.delete(id);App.bulkCount(sel.size)}});
 App.bulkBar=({sel,visible,actions,redraw})=>{
  const go=a=>{const ids=[...sel];if(!ids.length){toast('Zaznacz pozycje');return}
-  const run=v=>{let snap=null;if(!a.confirm){try{snap=JSON.stringify(App.db)}catch(e){}}a.run(ids,v);sel.clear();redraw&&redraw();if(snap)setTimeout(()=>App.toastAct('Zmieniono pozycji: '+ids.length+'.','Cofnij',()=>{try{App.db=JSON.parse(snap);App.rev++;App.save(true);App.render();toast('Cofnięto zmiany')}catch(e){toast('Nie udało się cofnąć')}}),150)};
+  const run=v=>{let snap=null;if(!a.confirm){try{snap=JSON.stringify(App.db)}catch(e){}}else if(App.snapshot){try{App.snapshot('Przed zbiorczym usuwaniem ('+ids.length+')',true)}catch(e){}}a.run(ids,v);sel.clear();redraw&&redraw();if(snap)setTimeout(()=>App.toastAct('Zmieniono pozycji: '+ids.length+'.','Cofnij',()=>{try{App.db=JSON.parse(snap);App.rev++;App.save(true);App.render();toast('Cofnięto zmiany')}catch(e){toast('Nie udało się cofnąć')}}),150)};
   if(a.confirm)confirmBox(a.confirm(ids.length),()=>run(),a.confirmOpts);else run()};
  return h('div',{class:'card',role:'region','aria-label':'Zbiorcze działania',style:{marginTop:'14px',marginBottom:'12px',position:'sticky',top:'8px',zIndex:4}},
   h('div',{class:'row wrap',style:{gap:'8px'}},h('b',null,'Zaznaczone: ',h('span',{id:'bulkcount'},String(sel.size))),h('div',{class:'sp'}),
@@ -1003,7 +1003,7 @@ function clearData(){
  const mk=ui.mk;modal({title:'Wyczyść dane budżetu',body:h('div',{class:'col'},h('p',{class:'muted small',style:{margin:0}},'Operacja jest nieodwracalna. Rozważ najpierw kopię zapasową (Ustawienia).'),
   btn('Wpisy z miesiąca: '+mkLabel(mk),()=>confirmBox('Usunąć wszystkie wpisy z '+mkLabel(mk)+'?',()=>{B().entries=B().entries.filter(e=>mkOf(e.date)!==mk);changed('wyczyszczono wpisy miesiąca')}),'danger'),
   btn('Plan miesiąca: '+mkLabel(mk),()=>confirmBox('Usunąć plan z '+mkLabel(mk)+'?',()=>{delete B().months[mk];changed('wyczyszczono plan miesiąca')}),'danger'),
-  btn('Wszystkie wpisy i plany',()=>confirmBox('Usunąć WSZYSTKIE wpisy kalendarza i plany miesięcy? Konta, fundusze i kategorie zostają.',()=>{B().entries=[];B().months={};changed('wyczyszczono wszystkie wpisy')}),'danger'))})}
+  btn('Wszystkie wpisy i plany',()=>confirmBox('Usunąć WSZYSTKIE wpisy kalendarza i plany miesięcy? Konta, fundusze i kategorie zostają.',()=>{if(App.snapshot)try{App.snapshot('Przed usunięciem wszystkich wpisów',true)}catch(e){}B().entries=[];B().months={};changed('wyczyszczono wszystkie wpisy')}),'danger'))})}
 function txRow(e){
  const inc=e.type==='income';
  return h('div',{class:'li'},ui.sel?App.bulkBox(ui.sel,e.id,e.title):h('span',{class:'dot',style:{background:inc?'var(--good)':catColor(e.catId)}}),
@@ -4401,7 +4401,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.26';App.ver=VER;let reg=null,upd=false;
+const VER='8.27';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -5464,6 +5464,8 @@ async function snapshot(label,force){const m=App.mode;if(!App.db||!m||m==='demo'
  if(last&&last.h===hs&&!label)return;
  a.unshift({t:Date.now(),h:hs,s,l:label||''});wr(m,prune(a))}
 App.snapshot=snapshot;
+/* ostatnia poprawna migawka (tylko konta bez szyfrowania – zaszyfrowane otwiera się hasłem) */
+App.lastGood=m=>{try{for(const x of rd(m)){let o=null;try{o=JSON.parse(x.s)}catch(e){}if(o&&o.settings&&!o.enc)return{db:o,when:new Date(x.t).toLocaleString('pl-PL')}}}catch(e){}return null};
 async function restore(x){await snapshot('Przed przywróceniem',true);let db;
  try{db=App.key?await Crypt.open(App.key,JSON.parse(x.s)):JSON.parse(x.s)}catch(e){toast('Tej wersji nie da się odczytać (np. po zmianie hasła).');return false}
  try{await Blobs.hydrate(db)}catch(e){}
@@ -5617,6 +5619,16 @@ setInterval(paintBadge,60000);setTimeout(paintBadge,5000);document.addEventListe
 setInterval(()=>{check(false)},60000);setTimeout(()=>check(false),4000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check(false)});
 return{check,gather,cfg,show,enable}})();
+/* kafelek „Dziś w pigułce”: zadania, wydarzenia, płatności, wydatki dnia i najpilniejsze uwagi w jednym miejscu */
+(()=>{const tm=App.mods.find(m=>m.id==='today');if(!tm)return;
+ (tm.widgets=tm.widgets||[]).push({id:'today-sum',title:'Dziś w pigułce',size:2,render(n){const g=Notify.gather(),t=todayStr();
+  let spent=0,cnt=0;try{const B=Budget.B();B.entries.filter(e=>e.type==='cost'&&e.date===t).forEach(e=>{spent+=Budget.toBase(e.amount,e.cur);cnt++})}catch(e){}
+  const row=(l,v,go,cls)=>h('div',{class:'li',style:{cursor:'pointer'},role:'button',tabindex:0,onclick:()=>App.go(go),onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();App.go(go)}}},h('div',{class:'sp'},l),h('b',{class:'num '+(cls||'')},v));
+  const notes=(()=>{try{return App.notes().filter(x=>x.lvl==='bad'||x.lvl==='warn').slice(0,2)}catch(e){return[]}})();
+  n.append(h('div',null,
+   row('Zaległe zadania',String(g.late.length),'tasks',g.late.length?'bad':''),row('Zadania na dziś',String(g.today.length),'tasks'),row('Wydarzenia dziś',String(g.ev.length),'calendar'),
+   g.pay.length?row('Płatności do zrobienia',String(g.pay.length),'budget','warn'):null,row('Wydatki dziś',cnt?money(spent)+' ('+cnt+')':'—','budget'),
+   notes.length?h('div',{class:'small',style:{marginTop:'8px'}},h('b',null,'Uwaga: '),notes.map(x=>x.text.replace(/\.$/,'')).join(' · ')):null))}})})();
 /* 4.6: ikony liniowe zamiast emoji w interfejsie + ilustracje pustych paneli (styl Apple) */
 Object.assign(ICONS,{
 day:'<path d="M3 17h18"/><path d="M6.5 17a5.5 5.5 0 0111 0"/><path d="M12 6V4M5.6 9.6L4.2 8.2M18.4 9.6l1.4-1.4M3 13H2M22 13h-1"/><path d="M8 21h8"/>',
@@ -6667,7 +6679,11 @@ function limitCard(){const s=limitState(),col=s.pct>=100?'var(--bad,#ff453a)':s.
   h('div',{class:'row wrap',style:{gap:'8px',alignItems:'center'}},h('label',{class:'small'},'Limit miesięczny ',ti,' '+Budget.base()),s.L?btn('Wyłącz',()=>{S().wantLimit=0;App.save();App.render()},'ghost sm'):null),
   s.L?h('div',{style:{marginTop:'10px'}},h('div',{class:'row small',style:{gap:'8px'}},h('span',{class:'sp'},'W tym miesiącu zbędne'),h('b',{class:'num'},money(s.spent)+' z '+money(s.L)+' ('+Math.round(s.pct)+'%)')),
    h('div',{role:'progressbar','aria-valuenow':Math.round(s.pct),'aria-valuemin':0,'aria-valuemax':100,'aria-label':'Wykorzystanie limitu zbędnych wydatków',style:{height:'8px',borderRadius:'4px',background:'var(--card2)',marginTop:'4px'}},h('div',{style:{height:'100%',width:Math.min(100,s.pct)+'%',borderRadius:'4px',background:col}})),
-   h('div',{class:'small muted',style:{marginTop:'4px'}},s.pct>=100?'Limit przekroczony o '+money(s.spent-s.L)+'.':'Zostało '+money(s.L-s.spent)+'.')):null)}
+   h('div',{class:'small muted',style:{marginTop:'4px'}},s.pct>=100?'Limit przekroczony o '+money(s.spent-s.L)+'.':'Zostało '+money(s.L-s.spent)+'.'),limitHist()):null)}
+function limitHist(){const L=limit(),rows=[];for(let i=5;i>=1;i--){const ym=mkOf(addMonths(t0(),-i)).slice(0,7),l=B().entries.filter(e=>e.type==='cost'&&e.date.slice(0,7)===ym),w=sum(l.filter(e=>e.need==='want'),val);if(l.length)rows.push({ym,w})}
+ if(rows.length<2)return null;const over=rows.filter(r=>r.w>L).length,mx=Math.max(L,...rows.map(r=>r.w));
+ return h('div',{style:{marginTop:'12px'}},h('div',{class:'small',style:{fontWeight:600}},'Poprzednie miesiące: limit przekroczony '+over+' z '+rows.length+' razy'),rows.map(r=>h('div',{style:{margin:'6px 0'}},h('div',{class:'row small',style:{gap:'8px'}},h('span',{class:'sp'},MONTHS[+r.ym.slice(5)-1]+' '+r.ym.slice(0,4)),h('b',{class:'num '+(r.w>L?'warn':'')},money(r.w)+(r.w>L?' (+'+money(r.w-L)+')':''))),
+  h('div',{style:{position:'relative',height:'6px',borderRadius:'3px',background:'var(--card2)'}},h('div',{style:{height:'100%',width:Math.max(2,r.w/mx*100)+'%',borderRadius:'3px',background:r.w>L?'var(--warn,#ff9f0a)':'var(--accent)'}}),h('div',{style:{position:'absolute',top:'-2px',bottom:'-2px',left:(L/mx*100)+'%',width:'2px',background:'var(--text,#000)',opacity:.5}})))))}
 function rulesCard(){const R=rules(),k=h('input',{type:'text',placeholder:'np. Allegro, Netflix, Żabka','aria-label':'Fragment nazwy sprzedawcy lub tytułu',style:{flex:'1',minWidth:'140px'}}),v=h('select',{'aria-label':'Ocena z reguły'},h('option',{value:'want'},'Zbędny'),h('option',{value:'need'},'Potrzebny'));
  const pending=()=>B().entries.filter(e=>e.type==='cost'&&!e.need&&hit(e));
  const add=()=>{const t=k.value.trim();if(!t)return;if(R.some(r=>r.k.toLowerCase()===t.toLowerCase())){toast('Taka reguła już jest');return}S().needRules=[...R,{k:t,v:v.value}];App.save();App.render()};
@@ -6740,7 +6756,7 @@ App.notifiers.push(()=>{if(S().saveRemind===false||dow(t0())!==6)return[];const 
 const bm=App.mods.find(m=>m.id==='budget');
 if(bm)(bm.widgets=bm.widgets||[]).push({id:'budget-want',title:'Zbędne wydatki',size:1,render(n){const ym=mkOf(t0()).slice(0,7),pm=mkOf(addMonths(t0(),-1)).slice(0,7),f=m=>B().entries.filter(e=>e.type==='cost'&&e.date.slice(0,7)===m);
   const l=f(ym),w=sum(l.filter(e=>e.need==='want'),val),pw=sum(f(pm).filter(e=>e.need==='want'),val),un=l.filter(e=>!e.need).length;
-  n.append(h('div',{class:'kpi'},h('div',{class:'l'},'Zbędne w tym miesiącu'),h('div',{class:'v '+(w?'warn':'')},money(w)),h('div',{class:'s'},pw?'w poprzednim: '+money(pw):'oceniaj wydatki, by to śledzić')),
+  n.append(h('div',{class:'kpi'},h('div',{class:'l'},'Zbędne w tym miesiącu'),h('div',{class:'v '+(w?'warn':'')},money(w)),h('div',{class:'s'},limit()?'limit '+money(limit())+' · '+Math.round(limitState().pct)+'%'+(pw?' · poprzedni '+money(pw):''):pw?'w poprzednim: '+money(pw):'oceniaj wydatki, by to śledzić'),limit()?h('div',{role:'progressbar','aria-valuenow':Math.round(limitState().pct),'aria-valuemin':0,'aria-valuemax':100,'aria-label':'Wykorzystanie limitu zbędnych wydatków',style:{height:'6px',borderRadius:'3px',background:'var(--card2)',marginTop:'6px'}},h('div',{style:{height:'100%',width:Math.min(100,limitState().pct)+'%',borderRadius:'3px',background:limitState().pct>=100?'var(--bad,#ff453a)':limitState().pct>=80?'var(--warn,#ff9f0a)':'var(--accent)'}})):null),
    h('div',{class:'row wrap',style:{gap:'8px',marginTop:'10px'}},un?btn('Oceń ('+un+')',review,'sm primary'):null,btn('Cięcie kosztów',()=>{Budget.openTab('save')},'sm ghost')))}});
 App.notifiers.push(()=>{const s=limitState();if(!s.L||s.pct<80)return[];return[{lvl:s.pct>=100?'bad':'warn',text:s.pct>=100?'Limit zbędnych wydatków przekroczony: '+money(s.spent)+' z '+money(s.L)+'.':'Zbędne wydatki: '+Math.round(s.pct)+'% miesięcznego limitu.',go:()=>{Budget.openTab('save')}}]});
 return{render,review,autoRate,limitToast,limitState}})();
@@ -6918,7 +6934,7 @@ function vDues(el,c){el.append(h('div',{class:'row wrap',style:{gap:'8px',margin
 
 function vTrips(el,c){const ym=ui.tm||(ui.tm=t0().slice(0,7)),all=tripsOf(c),l=all.filter(x=>x.date.startsWith(ym)),w=sum(l.filter(x=>x.purpose==='work'),x=>x.km),p=sum(l.filter(x=>x.purpose!=='work'),x=>x.km);
  const nav=d=>{ui.tm=addMonths(ym+'-01',d).slice(0,7);App.render()};
- el.append(h('div',{class:'row wrap',style:{gap:'8px',margin:'0 0 10px',alignItems:'center'}},ibtn('chevL','Poprzedni miesiąc',()=>nav(-1)),h('b',null,MONTHS[+ym.slice(5)-1]+' '+ym.slice(0,4)),ibtn('chevR','Następny miesiąc',()=>nav(1)),h('div',{class:'sp'}),btn('Nowa trasa',()=>tripForm(null,c),'primary sm','plus')));
+ el.append(h('div',{class:'row wrap',style:{gap:'8px',margin:'0 0 10px',alignItems:'center'}},ibtn('chevL','Poprzedni miesiąc',()=>nav(-1)),h('b',null,MONTHS[+ym.slice(5)-1]+' '+ym.slice(0,4)),ibtn('chevR','Następny miesiąc',()=>nav(1)),h('div',{class:'sp'}),all.length?btn('Powtórz ostatnią',()=>{const x=all[0];(C().trips=C().trips||[]).push({...x,id:uid(),date:t0()});ui.tm=t0().slice(0,7);changed('powtórzona trasa');toast('Dodano trasę na dziś: '+(x.from?x.from+' → ':'')+x.to)},'sm ghost','repeat'):null,all.length?btn('Trasa powrotna',()=>{const x=all[0];(C().trips=C().trips||[]).push({...x,id:uid(),date:t0(),from:x.to,to:x.from||'',odoEnd:0});ui.tm=t0().slice(0,7);changed('trasa powrotna');toast('Dodano trasę powrotną: '+x.to+' → '+(x.from||'?'))},'sm ghost','repeat'):null,btn('Nowa trasa',()=>tripForm(null,c),'primary sm','plus')));
  el.append(h('div',{class:'grid'},kpi('Służbowe',N(w)+' km','ryczałt '+money(w*rate())),kpi('Prywatne',N(p)+' km',l.length+' tras w miesiącu'),kpi('Razem',N(w+p)+' km',w+p?Math.round(w/(w+p)*100)+'% służbowo':'—')));
  const rt=h('input',{type:'text',inputmode:'decimal',value:String(rate()).replace('.',','),'aria-label':'Stawka za kilometr (zł)',style:{width:'90px'},onchange:e=>{const v=num(e.target.value);App.db.settings.carKmRate=v>0?v:0;App.save();App.render()}});
  el.append(card(null,h('div',{class:'row wrap',style:{gap:'8px',alignItems:'center'}},h('label',{class:'small'},'Stawka za 1 km (służbowe) ',rt,' zł'),h('div',{class:'sp'}),btn('PDF miesiąca',()=>tripsPDF(c,ym),'sm ghost','download'),btn('Eksport CSV',()=>{const R=[['Data','Auto','Nr rej.','Skąd','Dokąd','Cel','Km','Kierowca','Uwagi'],...l.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,c.name,c.plate||'',x.from||'',x.to,PN[x.purpose]||'',x.km,x.driver||'',x.note||''])];download('kilometrowka-'+ym+'.csv',toCSV(R),'text/csv;charset=utf-8')},'sm ghost','download'))));
@@ -7004,7 +7020,10 @@ const action=(text,preview,run)=>({text,preview,run});
 function locPath(id){const L=App.db.inv.locs;const a=[];let l=L.find(x=>x.id===id),g=0;while(l&&g++<20){a.unshift(l.name);l=l.parent?L.find(x=>x.id===l.parent):null}return a.join(' › ')||'—'}
 const stem=w=>w.replace(/(ami|ach|owi|iem|ego|ych|ymi|ow|ie|ia|ya|a|e|u|y|i|o)$/,'');
 const matchName=(name,q)=>{const n=strip(name);return q.split(/\s+/).filter(w=>w.length>2).every(w=>n.includes(stem(w)))};
-function answer(raw){const q=strip(raw).replace(/[?!.]+$/,'').trim();const D=App.db;if(typeof Charts!=='undefined'&&Charts.ask){try{const cr=Charts.ask(q);if(cr)return reply(cr.text,cr.node)}catch(e){}}for(const f of (App.askers||[])){try{const cr=f(q);if(cr)return reply(cr.text,cr.node)}catch(e){}}if(!q)return reply('Zadaj pytanie lub wpisz polecenie, np. „ile wydałem w tym miesiącu”.');
+function answer(raw){const q=strip(raw).replace(/[?!.]+$/,'').trim();const D=App.db,isAct=/^(dodaj|zapisz|utworz)\s/.test(q);/* naturalnie: „wydałem 45 zł na paliwo” → akcja dodania wydatku (z potwierdzeniem) */
+ {const nm=q.match(/^(wydal[ae]m|kupil[ae]m|zaplacil[ae]m)\s+(.+)$/);if(nm){const rest=raw.replace(/^\S+\s+/,'').trim(),a=rest.match(/(\d+(?:[.,]\d+)?)\s*(?:zł|zl|pln)/i)||[...rest.matchAll(/(\d+(?:[.,]\d+)?)/g)].pop();
+   if(a){const amt=a[1],title=rest.replace(a[0],' ').replace(/^\s*(na|za)\s+/i,'').replace(/\s+(na|za)\s*$/i,'').replace(/\s+(na|za)\s+/i,' ').replace(/\s+/g,' ').trim();return answer('dodaj wydatek '+amt+' '+title)}}}
+ if(!isAct&&typeof Charts!=='undefined'&&Charts.ask){try{const cr=Charts.ask(q);if(cr)return reply(cr.text,cr.node)}catch(e){}}for(const f of (isAct?[]:(App.askers||[]))){try{const cr=f(q);if(cr)return reply(cr.text,cr.node)}catch(e){}}if(!q)return reply('Zadaj pytanie lub wpisz polecenie, np. „ile wydałem w tym miesiącu”.');
  /* --- akcje (zawsze z potwierdzeniem) --- */
  let m;
  if(m=q.match(/^(dodaj|zapisz|utworz)\s+zadanie\s+(.+)$/)){const o=Tasks.parseQuick(raw.replace(/^\S+\s+\S+\s+/,'').trim());if(!o.title)return reply('Podaj treść zadania.');

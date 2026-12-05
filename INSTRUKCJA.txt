@@ -383,3 +383,5 @@ CZĘŚĆ 71 – Puste moduły (na koncie, nie w demo) pokazują kartę „Od cze
 CZĘŚĆ 72 – Hasło konta: wskaźnik siły przy zakładaniu i zmianie hasła oraz podpowiedź o ochronie pliku kopii; karta „Od czego zacząć” także w Budżecie i Nawykach.
 
 CZĘŚĆ 73 – Bezpieczeństwo: polityka CSP ogranicza połączenia sieciowe do znanych usług (OneDrive/Microsoft, mapy, pogoda); zablokowane połączenie zgłasza komunikat z nazwą hosta.
+
+CZĘŚĆ 74 – Limit zbędnych wydatków: historia miesięcy i pasek na pulpicie; kilometrówka: „Powtórz ostatnią” i „Trasa powrotna”; kafelek „Dziś w pigułce”; asystent rozumie „wydałem 45 zł na paliwo”; automatyczna migawka przed zbiorczym usuwaniem, wczytaniem kopii z pliku i usunięciem wszystkich wpisów; uszkodzone dane przywracają ostatnią poprawną migawkę.
