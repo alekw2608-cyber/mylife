@@ -392,3 +392,7 @@ CZĘŚĆ 75 – UI/UX: przycisk „+” podpowiada czynności pasujące do bież
 CZĘŚĆ 76 (8.29)
 - Czytniki ekranu: paski postępu mają nazwę i wartość (np. „Budżet: 63%”).
 - Dodatkowe testy dostępności i synchronizacji OneDrive (dwa urządzenia, szyfrowanie, scalanie, konflikt).
+
+
+CZĘŚĆ 77 (8.30)
+- Samochód: terminy mogą mieć kilka przypomnień naraz (np. 30, 14, 7 dni przed). Powiadomienie podaje, które przypomnienie właśnie nastąpiło; ostatnie jest ostrzeżeniem.

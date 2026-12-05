@@ -4415,7 +4415,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.29';App.ver=VER;let reg=null,upd=false;
+const VER='8.30';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -6816,11 +6816,12 @@ function odoOf(c){let m=+c.odo||0;[...byCar(C().fuel,c),...byCar(C().costs,c)].f
 /* spalanie: metoda „od pełnego do pełnego baku” */
 function segs(c){const f=byCar(C().fuel,c).filter(x=>+x.odo>0).sort((a,b)=>a.odo-b.odo||a.date.localeCompare(b.date));const out=[];let base=null,l=0,cost=0;
  f.forEach(x=>{if(base===null){if(x.full!==false)base=x.odo;return}l+=+x.liters||0;cost+=+x.total||0;if(x.full!==false){const d=x.odo-base;if(d>0&&l>0)out.push({date:x.date,odo:x.odo,km:d,l,cost,l100:l/d*100});base=x.odo;l=0;cost=0}});return out}
+const leads=d=>{const a=String(d.remind==null?'':d.remind).split(/[^0-9]+/).map(Number).filter(n=>n>0).sort((a,b)=>b-a);return a.length?[...new Set(a)]:[30]};
 function dueState(d,c){const od=odoOf(c),days=d.date?daysTo(d.date):null,left=+d.odo>0?+d.odo-od:null;
  let lvl='ok',txt=[];
- if(days!==null){txt.push(days<0?'po terminie o '+pd(-days):days===0?'dziś':'za '+pd(days));if(days<0)lvl='bad';else if(days<=(+d.remind||30))lvl='warn'}
+ if(days!==null){txt.push(days<0?'po terminie o '+pd(-days):days===0?'dziś':'za '+pd(days));if(days<0)lvl='bad';else if(days<=leads(d)[0])lvl='warn'}
  if(left!==null){txt.push(left<=0?'przekroczone o '+km(-left):'za '+km(left));if(left<=0)lvl='bad';else if(left<=1000&&lvl==='ok')lvl='warn'}
- return{lvl,days,left,txt:txt.join(' · ')||'bez terminu'}}
+ const L=leads(d),crossed=days!==null&&days>=0?L.filter(x=>days<=x):[];return{lvl,days,left,stage:crossed.length,stages:L.length,lead:crossed.length?crossed[crossed.length-1]:null,txt:txt.join(' · ')||'bez terminu'}}
 const dueTitle=d=>d.title||KN[d.kind]||'Termin';
 const toBudget=(o)=>{try{if(typeof Budget==='undefined')return;Budget.addEntry({date:o.date,type:'cost',catId:'k_transport',sub:o.sub||'',party:o.party||'Samochód',title:o.title,desc:'z modułu Samochód',amount:+o.amount,method:'card'})}catch(e){}};
 const keepBud=()=>App.db.settings.carToBudget===true;
@@ -6852,8 +6853,8 @@ function dueForm(d,c){const nw=!d;
  formModal({title:nw?'Nowy termin':'Edytuj termin',values:d||{kind:'oc',remind:30,date:addDays(t0(),365)},submit:nw?'Dodaj':'Zapisz',
  fields:[{k:'kind',label:'Rodzaj',type:'select',options:KIND.map(k=>({v:k[0],l:k[1]}))},{k:'title',label:'Nazwa (opcjonalnie)',showIf:v=>v.kind==='custom',placeholder:'np. Wymiana rozrządu'},
   {k:'date',label:'Termin (data)',type:'date',hint:'Dla OC, AC i przeglądu: data końca ważności.'},{k:'odo',label:'Albo przy przebiegu (km)',type:'number',min:0,showIf:v=>['service','oil','custom','tires'].includes(v.kind),hint:'Np. wymiana oleju przy 180 000 km. Przypomnę, gdy zostanie mniej niż 1000 km.'},
-  {k:'remind',label:'Przypomnij ile dni wcześniej',type:'number',min:0,max:120},{k:'provider',label:'Ubezpieczyciel / stacja / warsztat'},{k:'cost',label:'Koszt ostatniego odnowienia (opcjonalnie)',type:'number',min:0,step:'any'},{k:'note',label:'Notatka (numer polisy…)',type:'textarea'}],
- onSubmit:o=>{o.remind=+o.remind||0;o.cost=+o.cost||0;o.odo=+o.odo||0;if(!o.date&&!o.odo){toast('Podaj datę lub przebieg');return false}if(nw)C().dues.push({id:uid(),carId:c.id,...o});else Object.assign(d,o);changed('termin: '+(o.title||KN[o.kind]))}})}
+  {k:'remind',label:'Przypomnij ile dni wcześniej (można kilka, np. 30, 14, 7)',type:'text',placeholder:'30, 14, 7'},{k:'provider',label:'Ubezpieczyciel / stacja / warsztat'},{k:'cost',label:'Koszt ostatniego odnowienia (opcjonalnie)',type:'number',min:0,step:'any'},{k:'note',label:'Notatka (numer polisy…)',type:'textarea'}],
+ onSubmit:o=>{o.remind=leads(o).join(', ');o.cost=+o.cost||0;o.odo=+o.odo||0;if(!o.date&&!o.odo){toast('Podaj datę lub przebieg');return false}if(nw)C().dues.push({id:uid(),carId:c.id,...o});else Object.assign(d,o);changed('termin: '+(o.title||KN[o.kind]))}})}
 function renew(d,c){const nd=d.date?addDays(d.date,YEARLY[d.kind]?365:(d.kind==='tires'?180:365)):'';
  const ok=d.kind==='oc'||d.kind==='ac'||d.kind==='nnw'||d.kind==='inspection';
  formModal({title:'Odnów: '+dueTitle(d),values:{date:nd,odo:d.odo?odoOf(c)+(d.every||15000):'',cost:'',budget:keepBud()},submit:'Zapisz odnowienie',
@@ -6984,7 +6985,7 @@ function render(el){
 App.register({id:'car',title:'Samochód',icon:'car',group:'Życie',order:47,render,widgets:[{id:'car-due',title:'Samochód: terminy',size:1,render(n){const c=cur();if(!c){n.append(empty('Brak samochodu','Dodaj go w module Samochód.'));return}n.append(h('div',{class:'small muted',style:{marginBottom:'4px'}},c.name),duesList(c,false))}}]});
 
 /* przypomnienia na Dziś i w powiadomieniach */
-App.notifiers.push(()=>{const out=[];cars().forEach(c=>duesOf(c).forEach(d=>{const s=dueState(d,c);if(s.lvl==='ok')return;out.push({lvl:s.lvl==='bad'?'warn':'info',text:c.name+': '+dueTitle(d)+' – '+s.txt+'.',go:()=>{ui.car=c.id;ui.tab='dues';App.go('car')}})}));return out});
+App.notifiers.push(()=>{const out=[];cars().forEach(c=>duesOf(c).forEach(d=>{const s=dueState(d,c);if(s.lvl==='ok')return;out.push({lvl:s.lvl==='bad'||(s.stages>1&&s.stage===s.stages)?'warn':'info',text:c.name+': '+dueTitle(d)+' – '+s.txt+(s.stages>1&&s.lead?' (przypomnienie: '+s.lead+' dni)':'')+'.',go:()=>{ui.car=c.id;ui.tab='dues';App.go('car')}})}));return out});
 (App.calSources=App.calSources||[]).push({id:'src_car',name:'Samochód – terminy',color:'#5ac8fa',group:'Zintegrowane',get:(f,t)=>cars().flatMap(c=>duesOf(c).filter(d=>d.date&&d.date>=f&&d.date<=t).map(d=>({id:'car'+d.id,title:c.name+': '+dueTitle(d),date:d.date,open:()=>{ui.car=c.id;ui.tab='dues';App.go('car')}})))});
 App.notifiers.push(()=>{const out=[];cars().forEach(c=>{const l=fuelOf(c)[0];if(l&&!(+l.odo>0)&&daysTo(l.date)>=-45)out.push({lvl:'info',text:c.name+': ostatnie tankowanie bez przebiegu – wpisz go, a policzę spalanie.',go:()=>{ui.car=c.id;ui.tab='fuel';App.go('car')}})});return out});
 App.searchers.push(q=>{q=norm(q);const out=[];cars().forEach(c=>{if(norm(c.name+' '+c.plate).includes(q))out.push({title:c.name,sub:'Samochód'+(c.plate?' · '+c.plate:''),mod:'Samochód',go:()=>{ui.car=c.id;ui.tab='over';App.go('car')}});
