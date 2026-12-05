@@ -4415,7 +4415,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.30';App.ver=VER;let reg=null,upd=false;
+const VER='8.31';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -6916,6 +6916,20 @@ const yearOf=()=>t0().slice(0,4);
 function spark(vals){if(vals.length<2)return null;const W=260,H=54,mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1;
  const pts=vals.map((v,i)=>[6+i*(W-12)/(vals.length-1),H-8-(v-mn)/r*(H-16)]);
  return h('div',{html:`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Spalanie w ostatnich tankowaniach" style="max-width:420px"><polyline fill="none" stroke="var(--accent)" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.600" fill="var(--accent)"/>`).join('')}</svg>`})}
+/* koszty auta po miesiącach: paliwo / serwis / opłaty (12 miesięcy) */
+const GRP={service:['service','repair','parts','tires','inspection','wash'],fees:['insurance','parking','fine','other']};
+function monthly(c,n){const t=todayStr().slice(0,7),ms=[];for(let i=n-1;i>=0;i--)ms.push(addMonths(t,-i));const m=Object.fromEntries(ms.map(k=>[k,{k,fuel:0,service:0,fees:0}]));
+ fuelOf(c).forEach(x=>{const r=m[(x.date||'').slice(0,7)];if(r)r.fuel+=+x.total||0});
+ costsOf(c).forEach(x=>{const r=m[(x.date||'').slice(0,7)];if(!r)return;const v=+x.amount||0;if(x.kind==='fuel')r.fuel+=v;else if(GRP.service.includes(x.kind))r.service+=v;else r.fees+=v});return ms.map(k=>m[k])}
+function costChart(c){const D=monthly(c,12),mx=Math.max(1,...D.map(r=>r.fuel+r.service+r.fees)),tot=sum(D,r=>r.fuel+r.service+r.fees);
+ if(!tot)return h('div',{class:'small muted'},'Wykres pojawi się po pierwszych tankowaniach i kosztach.');
+ const W=320,H=140,bw=(W-20)/12,col={fuel:'var(--accent)',service:'#ff9f0a',fees:'#8e8e93'};
+ const bars=D.map((r,i)=>{let y=H-22;const x=10+i*bw+3,w=bw-6;const seg=['fuel','service','fees'].map(g=>{const hh=r[g]/mx*(H-40);y-=hh;return hh>0?`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" fill="${col[g]}" rx="2"/>`:''}).join('');
+  const lab=(i%2===0||bw>26)?`<text x="${(x+w/2).toFixed(1)}" y="${H-8}" font-size="8" text-anchor="middle" fill="currentColor" opacity=".6">${r.k.slice(5)}</text>`:'';
+  return `<g><title>${r.k}: paliwo ${Math.round(r.fuel)} zł, serwis ${Math.round(r.service)} zł, opłaty ${Math.round(r.fees)} zł</title>${seg}${lab}</g>`}).join('');
+ const sums={fuel:sum(D,r=>r.fuel),service:sum(D,r=>r.service),fees:sum(D,r=>r.fees)};
+ const leg=[['fuel','Paliwo'],['service','Serwis'],['fees','Opłaty']].map(([g,l])=>`<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px"><i style="width:10px;height:10px;border-radius:3px;background:${col[g]};display:inline-block"></i>${l} ${money(sums[g])}</span>`).join('');
+ return h('div',null,h('div',{html:`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Koszty samochodu w ostatnich 12 miesiącach: razem ${Math.round(tot)} zł" style="max-width:520px">${bars}</svg>`}),h('div',{class:'small',style:{marginTop:'6px'},html:leg}),h('div',{class:'small muted',style:{marginTop:'4px'}},'Razem '+money(tot)+' w 12 miesiącach, średnio '+money(tot/12)+' miesięcznie.'))}
 function stats(c){const y=yearOf(),S=segs(c),fa=C().fuel.filter(x=>x.carId===c.id),ca=C().costs.filter(x=>x.carId===c.id);
  const kmS=sum(S,s=>s.km),lS=sum(S,s=>s.l),avg=kmS?lS/kmS*100:0,last=S.length?S[S.length-1].l100:0;
  const fy=fa.filter(x=>x.date.startsWith(y)),cy=ca.filter(x=>x.date.startsWith(y));
@@ -6937,6 +6951,7 @@ function vOver(el,c){const s=stats(c),od=odoOf(c),nx=duesOf(c).map(d=>({d,s:dueS
   kpi('Koszt na kilometr',s.perKm?N(s.perKm,2)+' zł/km':'—',s.kmY?'przejechano '+km(s.kmY)+' w tym roku':'brak przebiegów'))) ;
  el.append(h('details',{class:'small muted',style:{margin:'-4px 0 12px'}},h('summary',{style:{cursor:'pointer'}},'Jak to liczę?'),h('div',{style:{marginTop:'4px'}},'Spalanie liczę między kolejnymi pełnymi bakami (zaznacz „Do pełna” i wpisz przebieg). Koszt na kilometr to paliwo, serwis i opłaty z tego roku podzielone przez przejechane kilometry. Terminy OC, AC i przeglądu bierzesz z zakładki Terminy.')));
  el.append(card('Terminy',duesList(c,false),h('div',{class:'row wrap',style:{marginTop:'10px',gap:'8px'}},btn('Dodaj termin',()=>dueForm(null,c),'sm','plus'),btn('Wszystkie terminy',()=>{ui.tab='dues';svC();App.render()},'sm ghost'))));
+ el.append(card('Koszty w ostatnich 12 miesiącach',costChart(c)));
  const sp=spark(s.S.slice(-10).map(x=>x.l100));
  el.append(card('Spalanie w ostatnich tankowaniach',sp||h('div',{class:'small muted'},'Wykres pojawi się po dwóch pełnych tankowaniach z podanym przebiegiem.'),h('div',{class:'row wrap',style:{marginTop:'10px',gap:'8px'}},btn('Zatankuj',()=>fuelForm(null,c),'primary','plus'),btn('Wykres kosztów paliwa',()=>Charts.open({metric:'car-fuel',type:'bars',period:'12m'}),'ghost','chart'))));
  const dv=drivers().map(d=>{const f=sum(fuelOf(c).filter(x=>x.driver===d.name&&x.date.startsWith(yearOf())),x=>+x.total||0),k=sum(costsOf(c).filter(x=>x.driver===d.name&&x.date.startsWith(yearOf())),x=>+x.amount||0),t=sum(tripsOf(c).filter(x=>x.driver===d.name&&x.date.startsWith(yearOf())),x=>x.km);return{d,f,k,t}});

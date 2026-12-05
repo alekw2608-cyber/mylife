@@ -396,3 +396,7 @@ CZĘŚĆ 76 (8.29)
 
 CZĘŚĆ 77 (8.30)
 - Samochód: terminy mogą mieć kilka przypomnień naraz (np. 30, 14, 7 dni przed). Powiadomienie podaje, które przypomnienie właśnie nastąpiło; ostatnie jest ostrzeżeniem.
+
+
+CZĘŚĆ 78 (8.31)
+- Samochód → Przegląd: wykres kosztów z ostatnich 12 miesięcy (paliwo, serwis, opłaty) z sumami i średnią miesięczną.
