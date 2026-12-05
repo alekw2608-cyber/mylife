@@ -371,7 +371,7 @@ function h(tag,attrs,...kids){
   const e=document.createElement(tag);let after=null;
   if(attrs)for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;
     if(k==='class')e.className=v;
-    else if(k==='style'&&typeof v==='object')Object.assign(e.style,v);
+    else if(k==='style'&&typeof v==='object'){for(const sk in v){if(sk.startsWith('--'))e.style.setProperty(sk,v[sk]);else e.style[sk]=v[sk]}}
     else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
     else if(k==='html')e.innerHTML=v;
     else if(k==='value'){after=v}
@@ -1668,6 +1668,7 @@ document.head.append(h('style',null,`.calwrap{display:grid;grid-template-columns
 .cal .dc .ev{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .cal .dc .dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px}.cal .dc .dots .evd{width:7px;height:7px;margin:0}.cal .dropto{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}.dc.sel{border-color:var(--accent);background:var(--accent-soft)}
 @media(min-width:861px){.cal .dc{min-height:104px}}
+.ev,.tgb{background:color-mix(in srgb,var(--c) 32%,var(--card));border:1px solid color-mix(in srgb,var(--c) 55%,transparent);border-left:4px solid var(--c);box-shadow:0 1px 2px rgba(0,0,0,.12)}.ev{padding:2px 6px}.ev.done,.tgb.done{background:color-mix(in srgb,var(--c) 14%,var(--card))}.tgb.conf{outline:1.5px solid var(--bad)}
 .tgb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.tg-c.dropto{background:var(--accent-soft)}
 .calrow .chk{overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.25}.ev{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 .calwrap.noside{grid-template-columns:minmax(0,1fr)}.calwrap.noside>details{display:none}
@@ -4434,7 +4435,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.32';App.ver=VER;let reg=null,upd=false;
+const VER='8.33';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
