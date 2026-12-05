@@ -387,3 +387,8 @@ CZĘŚĆ 73 – Bezpieczeństwo: polityka CSP ogranicza połączenia sieciowe do
 CZĘŚĆ 74 – Limit zbędnych wydatków: historia miesięcy i pasek na pulpicie; kilometrówka: „Powtórz ostatnią” i „Trasa powrotna”; kafelek „Dziś w pigułce”; asystent rozumie „wydałem 45 zł na paliwo”; automatyczna migawka przed zbiorczym usuwaniem, wczytaniem kopii z pliku i usunięciem wszystkich wpisów; uszkodzone dane przywracają ostatnią poprawną migawkę.
 
 CZĘŚĆ 75 – UI/UX: przycisk „+” podpowiada czynności pasujące do bieżącego ekranu (np. Zatankuj w Samochodzie); listy wyboru w nowych formularzach pamiętają ostatni wybór; opcja „Kompaktowe listy”; rozwijane wyjaśnienia „Jak to liczę?”; poprawki układu przy największym tekście (siatki, menu, pasek dolny); podświetlenie nowo zapisanego wpisu; jednorazowe karty „Nowość” w Budżecie, Samochodzie i na pulpicie.
+
+
+CZĘŚĆ 76 (8.29)
+- Czytniki ekranu: paski postępu mają nazwę i wartość (np. „Budżet: 63%”).
+- Dodatkowe testy dostępności i synchronizacji OneDrive (dwa urządzenia, szyfrowanie, scalanie, konflikt).

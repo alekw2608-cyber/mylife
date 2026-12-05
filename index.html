@@ -437,7 +437,7 @@ const Chart={
   labels.forEach((l,i)=>g+=`<text x="${X(i)}" y="${H-7}" text-anchor="middle" style="font-size:11px;fill:var(--muted)">${esc(l)}</text>`);
   const leg=series.length>1?`<div class="row small" style="gap:14px;margin-top:6px">${series.map(s=>`<span class="row" style="gap:6px"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</span>`).join('')}</div>`:'';
   return `<div class="tw"><svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:${Math.min(W,320)}px;max-height:${H}px" role="img">${g}</svg></div>${leg}`},
- bar(p,cls=''){p=Math.max(0,p);const c=cls||(p>100?'bad':p>=80?'warn':'');return `<div class="bar ${c}" role="progressbar" aria-valuenow="${Math.round(p)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.min(p,100)}%"></i></div>`}
+ bar(p,cls='',label='Postęp'){p=Math.max(0,p);const c=cls||(p>100?'bad':p>=80?'warn':'');return `<div class="bar ${c}" role="progressbar" aria-label="${label}: ${Math.round(p)}%" aria-valuenow="${Math.round(p)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.min(p,100)}%"></i></div>`}
 };
 
 /* ============ APLIKACJA ============ */
@@ -4415,7 +4415,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.28';App.ver=VER;let reg=null,upd=false;
+const VER='8.29';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
