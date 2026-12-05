@@ -415,3 +415,8 @@ CZĘŚĆ 81 (8.34)
 - Zbyt słabe i popularne hasła są odrzucane przy zakładaniu konta, zmianie hasła i szyfrowaniu kopii.
 - Wskazówka, aby nie zapisywać hasła do aplikacji w przeglądarce.
 - Ustawienia → Szyfrowanie: „Blokada po wyjściu z aplikacji” (po 1, 5 lub 15 minutach w tle).
+
+
+CZĘŚĆ 82 (8.35)
+- Tryb prywatny: ikona oka w nagłówku ukrywa wszystkie kwoty (ustawienie dotyczy tego urządzenia). Raporty PDF wymagają wyłączenia trybu.
+- Ustawienia → Szyfrowanie → „Dziennik bezpieczeństwa”: poprzednie i obecne logowanie, ostatnie błędne próby hasła, wiek ostatniej kopii. Po zalogowaniu pojawia się ostrzeżenie, jeśli były błędne próby.

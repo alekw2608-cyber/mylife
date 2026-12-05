@@ -514,6 +514,8 @@ const App={
  newAccount(){if(!Crypt.ok()){toast('Ta przeglądarka nie obsługuje szyfrowania, więc nie można założyć konta z hasłem');return}formModal({title:'Nowe konto',values:{},hint:'Konto jest chronione hasłem, a dane są szyfrowane (AES-256). Hasła nie da się odzyskać, więc je zapamiętaj. Nie zapisuj go w przeglądarce, jeśli ktoś inny korzysta z tego urządzenia.',fields:[{k:'name',label:'Nazwa konta',req:true,placeholder:'np. Ja, Rodzina, Firma'},...this.pwFields()],submit:'Załóż konto',onSubmit:o=>{const A=this.accounts();const nm=o.name.trim();if(A.some(a=>a.name.toLowerCase()===nm.toLowerCase())){toast('Konto o takiej nazwie już istnieje');return false}const id='acc_'+uid();(async()=>{await this.mkKey(o.p1);A.push({id,name:nm});this.saveAccounts(A);const code=await this.newRecovery(o.p1);const nd=this.baseDb();nd.settings.tour='pending';nd.settings.mode='simple';nd.settings.started=todayStr();this.enter(id,nd);this.showRecovery(code)})()}})},
  /* podniesienie kosztu wyprowadzania klucza (starsze konta): po udanym logowaniu, w tle; pomijane przy włączonej synchronizacji (wszystkie urządzenia muszą mieć ten sam klucz) */
  async upgradeKdf(pw){try{const mode=this.mode;if(localStorage.getItem('zycie.sync.m.'+mode))return;const old=this.key,salt=Crypt.b64(Crypt.rand(16)),it=Crypt.ITER,key=await Crypt.derive(pw,Crypt.unb(salt),it);await this._p;this.salt=salt;this.iter=it;this.key=key;await Blobs.rekey(mode,old,key);this.save(true);await this._p}catch(e){console.error(e)}},
+ /* dziennik bezpieczeństwa tego urządzenia: ostatnie logowanie i błędne próby (tylko znaczniki czasu, bez haseł) */
+ noteLogin(mode){try{const k='mylife.login.'+mode,o=JSON.parse(localStorage.getItem(k)||'{}'),fa=JSON.parse(localStorage.getItem('mylife.failLog.'+mode)||'[]'),since=o.last?Date.parse(o.last):0,fresh=fa.filter(t=>t>since).length;localStorage.setItem(k,JSON.stringify({prev:o.last||null,last:new Date().toISOString(),fresh}));if(fresh)setTimeout(()=>toast('Uwaga: od ostatniego logowania hasło wpisano błędnie '+fresh+' '+(fresh===1?'raz':'razy')+'. Szczegóły w Ustawieniach → Szyfrowanie.'),1500)}catch(e){}},
  async newRecovery(pw){const code=Crypt.genRecovery();this.rec=await Crypt.wrapRec(code,pw);return code},
  async autoRecovery(pw){try{const code=await this.newRecovery(pw);this.save(true);await this._p;this.showRecovery(code,true)}catch(e){console.error(e)}},
  showRecovery(code,upgrade){const ok=h('input',{type:'checkbox',id:'rec_ok'}),done=h('button',{class:'btn primary',type:'button',disabled:true,onclick:()=>close()},'Gotowe');ok.onchange=()=>{done.disabled=!ok.checked};
@@ -538,7 +540,7 @@ const App={
   const LK='mylife.fail.'+mode,rd=()=>{try{return JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){return{}}},wr=o=>{try{o.n||o.until?localStorage.setItem(LK,JSON.stringify(o)):localStorage.removeItem(LK)}catch(e){}};
   let tk=null;const wait=()=>{const L=rd(),left=Math.ceil(((L.until||0)-Date.now())/1000);if(left>0){err.textContent='Za dużo błędnych prób. Spróbuj ponownie za '+left+' s.';if(!tk)tk=setInterval(wait,500);return left}if(tk){clearInterval(tk);tk=null;err.textContent='';if(L.until)wr({n:0})}return 0};
   setTimeout(wait,0);
-  const go=async()=>{if(!pw.value)return;if(wait())return;err.textContent='';try{const key=await Crypt.derive(pw.value,Crypt.unb(env.s),env.iter);const db=await Crypt.open(key,env);await Blobs.hydrate(db,{mode,key});this.key=key;this.salt=env.s;this.iter=env.iter;this.rec=env.rec||null;wr({n:0});if(tk){clearInterval(tk);tk=null}this.enter(mode,db);if(!env.rec)this.autoRecovery(pw.value);else if((env.iter||0)<Crypt.ITER)this.upgradeKdf(pw.value)}catch(e){const L=rd();L.n=(L.n||0)+1;if(L.n>=4){wr({n:0,until:Date.now()+60000});wait()}else{wr(L);err.textContent='Nieprawidłowe hasło. Pozostało prób: '+(4-L.n)+'.';pw.select()}}};
+  const go=async()=>{if(!pw.value)return;if(wait())return;err.textContent='';try{const key=await Crypt.derive(pw.value,Crypt.unb(env.s),env.iter);const db=await Crypt.open(key,env);await Blobs.hydrate(db,{mode,key});this.key=key;this.salt=env.s;this.iter=env.iter;this.rec=env.rec||null;wr({n:0});if(tk){clearInterval(tk);tk=null}this.enter(mode,db);this.noteLogin(mode);if(!env.rec)this.autoRecovery(pw.value);else if((env.iter||0)<Crypt.ITER)this.upgradeKdf(pw.value)}catch(e){try{const fk='mylife.failLog.'+mode,fa=JSON.parse(localStorage.getItem(fk)||'[]');fa.push(Date.now());localStorage.setItem(fk,JSON.stringify(fa.slice(-20)))}catch(e2){}const L=rd();L.n=(L.n||0)+1;if(L.n>=4){wr({n:0,until:Date.now()+60000});wait()}else{wr(L);err.textContent='Nieprawidłowe hasło. Pozostało prób: '+(4-L.n)+'.';pw.select()}}};
   s.append(h('div',{class:'start-box'},h('div',{class:'brand',style:{justifyContent:'center',fontSize:'20px'}},h('i',null,h('img',{src:window.MYLIFE_LOGO||'icon-192.png',alt:''})),'MyLife App'),h('h1',null,'Dane są zablokowane'),h('p',null,'Podaj hasło, aby odszyfrować dane ('+(mode==='demo'?'wersja demo':'konto „'+this.accName(mode)+'”')+').'),
    h('form',{onsubmit:e=>{e.preventDefault();go()},style:{maxWidth:'320px',margin:'0 auto'}},pw,err,h('button',{class:'btn primary',type:'submit',style:{width:'100%'}},'Odblokuj')),
    h('p',{class:'small muted',style:{marginTop:'22px'}},'Nie pamiętasz hasła? ',h('a',{href:'#',onclick:e=>{e.preventDefault();this.recoverUI(mode,env)}},'Użyj kodu odzyskiwania'),'. Bez hasła i bez kodu danych nie da się odzyskać, a konto można usunąć tylko po podaniu hasła. ',h('a',{href:'#',onclick:e=>{e.preventDefault();this.key=null;this.start()}},'Wróć do wyboru konta'))));setTimeout(()=>pw.focus(),30)},
@@ -2921,6 +2923,14 @@ App.securityCard=()=>{
  if(!Crypt.ok())return h('div',{class:'card'},h('h3',null,'Szyfrowanie danych'),h('p',{class:'small muted'},'Ta przeglądarka nie udostępnia szyfrowania (wymaga bezpiecznego kontekstu: https lub plik lokalny). Funkcja jest niedostępna.'));
  const c=h('div',{class:'card'},h('h3',null,'Szyfrowanie danych'));
  const tip=h('p',{class:'small muted',style:{marginTop:0}},'Wskazówka: nie zapisuj hasła do tej aplikacji w przeglądarce („Zapisać hasło?”). Zapisane hasło otwiera dane każdemu, kto usiądzie przy odblokowanym urządzeniu. Lepiej użyć menedżera haseł albo zapamiętać hasło, a kod odzyskiwania trzymać poza telefonem.');
+ const logCard=()=>{let o={},fa=[];try{o=JSON.parse(localStorage.getItem('mylife.login.'+App.mode)||'{}');fa=JSON.parse(localStorage.getItem('mylife.failLog.'+App.mode)||'[]')}catch(e){}
+  const fmt=t=>t?new Date(t).toLocaleString('pl-PL',{dateStyle:'medium',timeStyle:'short'}):'brak danych';const lb=App.db.settings.lastBackup,days=lb?Math.floor((Date.now()-Date.parse(lb))/864e5):null;
+  return h('details',{style:{margin:'10px 0'}},h('summary',{style:{cursor:'pointer',fontWeight:600}},'Dziennik bezpieczeństwa'),h('div',{class:'small',style:{marginTop:'8px'}},
+   h('div',null,'Poprzednie logowanie na tym urządzeniu: ',h('b',null,fmt(o.prev))),h('div',null,'Obecne logowanie: ',h('b',null,fmt(o.last))),
+   h('div',{style:{marginTop:'6px'}},'Błędne próby hasła (ostatnie 5): ',fa.length?h('b',null,fa.slice(-5).reverse().map(fmt).join(' · ')):h('b',null,'brak')),
+   h('div',{style:{marginTop:'6px'}},'Ostatnia kopia zapasowa: ',h('b',{style:{color:days===null||days>30?'var(--warn-ink,#b60)':''}},lb?fmt(lb)+' ('+(days===0?'dziś':days+' dni temu')+')':'jeszcze nie robiono')),
+   fa.length?h('div',{style:{marginTop:'8px'}},btn('Wyczyść listę prób',()=>{try{localStorage.removeItem('mylife.failLog.'+App.mode)}catch(e){}App.render()},'sm ghost')):null,
+   h('div',{class:'tiny muted',style:{marginTop:'6px'}},'Dziennik jest tylko na tym urządzeniu i zawiera same znaczniki czasu, bez haseł.')))};
  c.append(tip);
  if(!App.key){
   c.append(h('p',{class:'small muted',style:{marginTop:0}},'Zaszyfruj całą bazę (w tym dane zdrowotne, finanse i relacje) hasłem. Dane zapisane w przeglądarce będą nieczytelne bez hasła (AES-256-GCM, klucz z PBKDF2). Hasło nie jest nigdzie zapisywane. ',h('b',null,'Jeśli je zapomnisz, danych nie da się odzyskać.')),
@@ -2929,6 +2939,7 @@ App.securityCard=()=>{
   c.append(h('p',{class:'small',style:{marginTop:0}},h('span',{class:'chip good'},'Włączone'),' ',h('span',{class:'chip '+(App.rec?'good':'warn')},App.rec?'kod odzyskiwania jest':'brak kodu odzyskiwania'),' Dane zapisane w tej przeglądarce są zaszyfrowane. Kopia JSON pobrana z tego trybu również jest zaszyfrowana (do odczytu potrzebne jest hasło).'),
    h('div',{class:'field'},h('label',{for:'lh'},'Blokada po wyjściu z aplikacji'),(()=>{const s=h('select',{id:'lh',onchange:e=>{App.db.settings.lockHide=+e.target.value;App.save();toast('Zapisano')}},[[0,'Wyłączona'],[1,'Po 1 minucie w tle'],[5,'Po 5 minutach w tle'],[15,'Po 15 minutach w tle']].map(m=>h('option',{value:m[0]},m[1])));s.value=App.db.settings.lockHide||0;return s})(),h('div',{class:'tiny muted'},'Gdy przełączysz się na inną aplikację lub kartę na dłużej niż wybrany czas, po powrocie trzeba będzie podać hasło.')),
    h('div',{class:'field'},h('label',{for:'al'},'Automatyczna blokada po bezczynności'),(()=>{const s=h('select',{id:'al',onchange:e=>{App.db.settings.autoLock=+e.target.value;App.save();toast('Zapisano')}},MINS.map(m=>h('option',{value:m[0]},m[1])));s.value=App.db.settings.autoLock||0;return s})()),
+   logCard(),
    h('div',{class:'row wrap'},btn('Zablokuj teraz',()=>App.lock(),'primary','key'),
     btn(App.rec?'Nowy kod odzyskiwania':'Wygeneruj kod odzyskiwania',()=>formModal({title:'Nowy kod odzyskiwania',hint:'Poprzedni kod przestanie działać. Podaj hasło, aby potwierdzić.',fields:[{k:'old',label:'Hasło do konta',type:'password',req:true}],submit:'Wygeneruj',onSubmit:o=>{verify(o.old).then(async k=>{if(!k){toast('Nieprawidłowe hasło');return}const code=await App.newRecovery(o.old);App.save(true);await App._p;App.render();App.showRecovery(code)})}}),'sm'),
     btn('Zmień hasło',()=>formModal({title:'Zmiana hasła',fields:pwFields(true),submit:'Zmień',onSubmit:o=>{verify(o.old).then(async k=>{if(!k){toast('Obecne hasło jest nieprawidłowe');return}await setPass(o.p1);App.log('zmieniono hasło szyfrowania');toast('Hasło zmienione')})}}),'sm')))}
@@ -4444,7 +4455,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.34';App.ver=VER;let reg=null,upd=false;
+const VER='8.35';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -7056,6 +7067,23 @@ App.seeds.car=db=>{const t=todayStr(),A=n=>addDays(t,n),id=uid(),o=db.car;
  o.drivers.push({id:uid(),name:'Ja'},{id:uid(),name:'Ola'});[[-9,'Dom','Klient – Mokotów',14.2,'work','Ja'],[-9,'Klient – Mokotów','Dom',13.8,'work','Ja'],[-6,'Dom','Sklep',6.1,'private','Ola'],[-3,'Dom','Biuro partnera',22.5,'work','Ja']].forEach(([d,f,t,k,p,dr])=>o.trips.push({id:uid(),carId:id,date:A(d),from:f,to:t,km:k,purpose:p,driver:dr}));
  o.dues.push({id:uid(),carId:id,kind:'oc',date:A(24),remind:30,provider:'PZU',cost:1180,note:''},{id:uid(),carId:id,kind:'inspection',date:A(190),remind:30,provider:'',cost:0,note:''},{id:uid(),carId:id,kind:'oil',date:'',odo:120000,remind:30,provider:'',cost:0,note:''},{id:uid(),carId:id,kind:'tires',date:A(-3),remind:14,provider:'',cost:0,note:'Zmiana na letnie'})};
 return{ui,segs,quick:{fuel:()=>{if(cars().length)fuelForm(null,cur())},cost:()=>{if(cars().length)costForm(null,cur())},trip:()=>{if(cars().length)tripForm(null,cur())}}}})();
+/* ===== Tryb prywatny: ukrywa kwoty (np. w komunikacji miejskiej). Ustawienie dotyczy tego urządzenia, nie jest synchronizowane. ===== */
+(()=>{
+const KEY='mylife.priv';let on=false;try{on=localStorage.getItem(KEY)==='1'}catch(e){}
+App.priv=on;
+const _money=money;
+money=function(n,cur){const s=_money(n,cur);return App.priv?s.replace(/\d[\d\s  .,]*/g,'••••'):s};
+const _pr=printReport;
+printReport=function(title,node){if(App.priv){App.toastAct('Tryb prywatny ukrywa kwoty, więc raport byłby pusty.','Wyłącz',()=>set(false));return}return _pr.apply(this,arguments)};
+const EYE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',OFF='<path d="M3 3l18 18"/>';
+const btnEl=h('button',{class:'btn icon ghost',id:'priv-btn',type:'button'});
+function paint(){btnEl.innerHTML=EYE+(App.priv?OFF:'')+'</svg>';btnEl.setAttribute('aria-pressed',App.priv?'true':'false');const t=App.priv?'Kwoty ukryte (kliknij, aby pokazać)':'Ukryj kwoty';btnEl.title=t;btnEl.setAttribute('aria-label',t);btnEl.style.color=App.priv?'var(--accent)':''}
+function set(v){App.priv=v;try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}paint();App.render();toast(v?'Kwoty ukryte':'Kwoty widoczne')}
+btnEl.onclick=()=>set(!App.priv);paint();
+const mount=()=>{if(document.getElementById('priv-btn'))return;const hb=document.getElementById('help-btn')||document.querySelector('#search-btn');hb&&hb.before(btnEl)};
+mount();const _r=App.render;App.render=function(){const r=_r.apply(this,arguments);try{mount()}catch(e){}return r};
+})();
+document.head.append(h('style',null,`@media(max-width:480px){.topbar{gap:2px;padding-left:10px;padding-right:10px}.topbar .btn.icon{min-width:38px;width:38px;padding:0}.topbar h1,.topbar .title,.topbar #title{min-width:72px}}`));
 /* ===== Tylko jako zainstalowana aplikacja: w zwykłej karcie przeglądarki pokazujemy instrukcję instalacji ===== */
 (()=>{
 const web=/^https?:/.test(location.protocol);if(!web)return;
