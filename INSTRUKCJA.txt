@@ -400,3 +400,7 @@ CZĘŚĆ 77 (8.30)
 
 CZĘŚĆ 78 (8.31)
 - Samochód → Przegląd: wykres kosztów z ostatnich 12 miesięcy (paliwo, serwis, opłaty) z sumami i średnią miesięczną.
+
+
+CZĘŚĆ 79 (8.32)
+- Budżet → Raporty: przycisk „Zestawienie roczne” tworzy PDF dla księgowego: przychody i koszty wg kategorii (z podziałem potrzebne / zbędne / bez oceny), suma roczna i tabela miesiąc po miesiącu.

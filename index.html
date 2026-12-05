@@ -1113,9 +1113,28 @@ function vGoals(el){
    !x.fundId?h('div',{style:{marginTop:'10px'}},btn('Wpłać / wypłać',()=>formModal({title:'Wpłata na cel',fields:[{k:'amount',label:'Kwota (ujemna = wypłata)',type:'number',req:true},{k:'date',label:'Data',type:'date',def:todayStr()}],onSubmit:o=>{x.contribs.push({id:uid(),date:o.date||todayStr(),amount:o.amount});changed('wpłata na cel')}}),'sm','plus')):null))});
  el.append(g)}
 
+/* roczny raport dla księgowego: przychody, koszty wg kategorii z oceną potrzeba/chcę, podział na miesiące */
+function annualReport(y){const es=B().entries.filter(e=>(e.date||'').startsWith(y)),bs=e=>M.toBase(e.amount,e.cur);
+ if(!es.length){toast('Brak wpisów w roku '+y);return}
+ const T=(head,rows,right)=>h('table',null,h('tr',null,head.map(x=>h('th',null,x))),rows.map(r=>h('tr',null,r.map((x,i)=>h('td',{style:right&&i>0?{textAlign:'right'}:null},String(x??''))))));
+ const co=es.filter(e=>e.type==='cost'),inc=es.filter(e=>e.type==='income'),tc=sum(co,bs),ti=sum(inc,bs);
+ const cats={};co.forEach(e=>{const c=cats[e.catId]=cats[e.catId]||{n:M.catName(e.catId,'cost'),all:0,need:0,want:0,none:0,cnt:0};const v=bs(e);c.all+=v;c.cnt++;c[e.need==='want'?'want':e.need==='need'?'need':'none']+=v});
+ const cl=Object.values(cats).sort((a,b)=>b.all-a.all);
+ const ic={};inc.forEach(e=>{const n=M.catName(e.catId,'income');ic[n]=(ic[n]||0)+bs(e)});
+ const ms=[];for(let m=1;m<=12;m++){const k=y+'-'+pad(m),i=sum(inc.filter(e=>e.date.startsWith(k)),bs),c=sum(co.filter(e=>e.date.startsWith(k)),bs);ms.push([MONTHS[m-1],money(i),money(c),money(i-c)])}
+ const nd=sum(cl,c=>c.need),wt=sum(cl,c=>c.want),nn=sum(cl,c=>c.none);
+ const n=h('div',null,h('h1',null,'Zestawienie roczne '+y),h('p',null,'Waluta rozliczenia: '+M.base()+' · wygenerowano '+dLabel(todayStr())+' · wpisów: '+es.length),
+  h('h2',null,'Podsumowanie'),T(['Pozycja','Kwota'],[['Przychody',money(ti)],['Koszty',money(tc)],['Wynik (przychody − koszty)',money(ti-tc)]],true),
+  h('h2',null,'Przychody wg kategorii'),T(['Kategoria','Kwota'],Object.entries(ic).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,money(v)]),true),
+  h('h2',null,'Koszty wg kategorii'),T(['Kategoria','Wpisów','Potrzebne','Zbędne','Bez oceny','Razem'],[...cl.map(c=>[c.n,c.cnt,money(c.need),money(c.want),money(c.none),money(c.all)]),['RAZEM',co.length,money(nd),money(wt),money(nn),money(tc)]],true),
+  h('p',{class:'small'},'Ocena „potrzebne / zbędne” to osobista ocena wydatku z aplikacji, nie klasyfikacja podatkowa. Kwoty w obcych walutach przeliczono po kursach zapisanych w aplikacji.'),
+  h('h2',null,'Miesiąc po miesiącu'),T(['Miesiąc','Przychody','Koszty','Wynik'],ms,true));
+ printReport('Zestawienie roczne '+y,n);toast('W oknie drukowania wybierz „Zapisz jako PDF”')}
+function annualAsk(){const ys=[...new Set(B().entries.map(e=>(e.date||'').slice(0,4)).filter(Boolean))].sort().reverse();if(!ys.length){toast('Brak wpisów');return}
+ formModal({title:'Zestawienie roczne dla księgowego',fields:[{k:'y',label:'Rok',type:'select',options:ys.map(v=>({v,l:v}))}],values:{y:ys.includes(todayStr().slice(0,4))?todayStr().slice(0,4):ys[0]},submit:'Utwórz PDF',onSubmit:o=>{annualReport(o.y)}})}
 function vReports(el){
  const R=ui.rep;
- el.append(h('div',{class:'card'},h('div',{class:'row wrap'},h('div',{class:'field',style:{margin:0}},h('label',{for:'rf'},'Od'),h('input',{id:'rf',type:'date',value:R.from,onchange:e=>{R.from=e.target.value||R.from;App.render()}})),h('div',{class:'field',style:{margin:0}},h('label',{for:'rt'},'Do'),h('input',{id:'rt',type:'date',value:R.to,onchange:e=>{R.to=e.target.value||R.to;App.render()}})),h('div',{class:'sp'}),btn('Drukuj / PDF',()=>printReport('Raport finansowy '+dLabel(R.from)+' – '+dLabel(R.to),$('#rep-print')),'','print'))));
+ el.append(h('div',{class:'card'},h('div',{class:'row wrap'},h('div',{class:'field',style:{margin:0}},h('label',{for:'rf'},'Od'),h('input',{id:'rf',type:'date',value:R.from,onchange:e=>{R.from=e.target.value||R.from;App.render()}})),h('div',{class:'field',style:{margin:0}},h('label',{for:'rt'},'Do'),h('input',{id:'rt',type:'date',value:R.to,onchange:e=>{R.to=e.target.value||R.to;App.render()}})),h('div',{class:'sp'}),btn('Zestawienie roczne',annualAsk,'ghost'),btn('Drukuj / PDF',()=>printReport('Raport finansowy '+dLabel(R.from)+' – '+dLabel(R.to),$('#rep-print')),'','print'))));
  if(R.from>R.to){el.append(h('div',{class:'card',style:{marginTop:'16px'}},empty('Nieprawidłowy zakres','Data początkowa jest późniejsza niż końcowa.')));return}
  const es=B().entries.filter(e=>e.date>=R.from&&e.date<=R.to);
  if(!es.length){el.append(h('div',{class:'card',style:{marginTop:'16px'}},empty('Brak danych w wybranym zakresie','Dodaj wpisy w kalendarzu albo zmień daty.')));return}
@@ -4415,7 +4434,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.31';App.ver=VER;let reg=null,upd=false;
+const VER='8.32';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
