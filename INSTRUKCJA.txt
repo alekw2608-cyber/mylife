@@ -420,3 +420,11 @@ CZĘŚĆ 81 (8.34)
 CZĘŚĆ 82 (8.35)
 - Tryb prywatny: ikona oka w nagłówku ukrywa wszystkie kwoty (ustawienie dotyczy tego urządzenia). Raporty PDF wymagają wyłączenia trybu.
 - Ustawienia → Szyfrowanie → „Dziennik bezpieczeństwa”: poprzednie i obecne logowanie, ostatnie błędne próby hasła, wiek ostatniej kopii. Po zalogowaniu pojawia się ostrzeżenie, jeśli były błędne próby.
+
+
+CZĘŚĆ 83 (8.36)
+- Cięcie kosztów: karta „Wykryte powtarzające się wydatki” (np. Spotify, siłownia) z kosztem miesięcznym i rocznym oraz przyciskiem „Dodaj do cyklicznych”.
+- Budżet → Przegląd: „Kategorie zagrożone przekroczeniem planu” (prognoza z dotychczasowego tempa).
+- Skróty na ikonie zainstalowanej aplikacji (przytrzymanie): wydatek, zadanie, tankowanie, notatka.
+- Udostępnianie tekstu i linków z innych aplikacji do notatek (po ponownej instalacji aplikacji na telefonie).
+- Logowanie pokazuje „Odblokowuję…” podczas sprawdzania hasła.

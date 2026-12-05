@@ -540,7 +540,7 @@ const App={
   const LK='mylife.fail.'+mode,rd=()=>{try{return JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){return{}}},wr=o=>{try{o.n||o.until?localStorage.setItem(LK,JSON.stringify(o)):localStorage.removeItem(LK)}catch(e){}};
   let tk=null;const wait=()=>{const L=rd(),left=Math.ceil(((L.until||0)-Date.now())/1000);if(left>0){err.textContent='Za dużo błędnych prób. Spróbuj ponownie za '+left+' s.';if(!tk)tk=setInterval(wait,500);return left}if(tk){clearInterval(tk);tk=null;err.textContent='';if(L.until)wr({n:0})}return 0};
   setTimeout(wait,0);
-  const go=async()=>{if(!pw.value)return;if(wait())return;err.textContent='';try{const key=await Crypt.derive(pw.value,Crypt.unb(env.s),env.iter);const db=await Crypt.open(key,env);await Blobs.hydrate(db,{mode,key});this.key=key;this.salt=env.s;this.iter=env.iter;this.rec=env.rec||null;wr({n:0});if(tk){clearInterval(tk);tk=null}this.enter(mode,db);this.noteLogin(mode);if(!env.rec)this.autoRecovery(pw.value);else if((env.iter||0)<Crypt.ITER)this.upgradeKdf(pw.value)}catch(e){try{const fk='mylife.failLog.'+mode,fa=JSON.parse(localStorage.getItem(fk)||'[]');fa.push(Date.now());localStorage.setItem(fk,JSON.stringify(fa.slice(-20)))}catch(e2){}const L=rd();L.n=(L.n||0)+1;if(L.n>=4){wr({n:0,until:Date.now()+60000});wait()}else{wr(L);err.textContent='Nieprawidłowe hasło. Pozostało prób: '+(4-L.n)+'.';pw.select()}}};
+  const go=async()=>{if(!pw.value)return;if(wait())return;err.textContent='';{const b0=s.querySelector('button[type=submit]');if(b0){if(b0.disabled)return;b0.disabled=true;b0.textContent='Odblokowuję…'}}try{const key=await Crypt.derive(pw.value,Crypt.unb(env.s),env.iter);const db=await Crypt.open(key,env);await Blobs.hydrate(db,{mode,key});this.key=key;this.salt=env.s;this.iter=env.iter;this.rec=env.rec||null;wr({n:0});if(tk){clearInterval(tk);tk=null}this.enter(mode,db);this.noteLogin(mode);if(!env.rec)this.autoRecovery(pw.value);else if((env.iter||0)<Crypt.ITER)this.upgradeKdf(pw.value)}catch(e){{const b1=s.querySelector('button[type=submit]');if(b1){b1.disabled=false;b1.textContent='Odblokuj'}}try{const fk='mylife.failLog.'+mode,fa=JSON.parse(localStorage.getItem(fk)||'[]');fa.push(Date.now());localStorage.setItem(fk,JSON.stringify(fa.slice(-20)))}catch(e2){}const L=rd();L.n=(L.n||0)+1;if(L.n>=4){wr({n:0,until:Date.now()+60000});wait()}else{wr(L);err.textContent='Nieprawidłowe hasło. Pozostało prób: '+(4-L.n)+'.';pw.select()}}};
   s.append(h('div',{class:'start-box'},h('div',{class:'brand',style:{justifyContent:'center',fontSize:'20px'}},h('i',null,h('img',{src:window.MYLIFE_LOGO||'icon-192.png',alt:''})),'MyLife App'),h('h1',null,'Dane są zablokowane'),h('p',null,'Podaj hasło, aby odszyfrować dane ('+(mode==='demo'?'wersja demo':'konto „'+this.accName(mode)+'”')+').'),
    h('form',{onsubmit:e=>{e.preventDefault();go()},style:{maxWidth:'320px',margin:'0 auto'}},pw,err,h('button',{class:'btn primary',type:'submit',style:{width:'100%'}},'Odblokuj')),
    h('p',{class:'small muted',style:{marginTop:'22px'}},'Nie pamiętasz hasła? ',h('a',{href:'#',onclick:e=>{e.preventDefault();this.recoverUI(mode,env)}},'Użyj kodu odzyskiwania'),'. Bez hasła i bez kodu danych nie da się odzyskać, a konto można usunąć tylko po podaniu hasła. ',h('a',{href:'#',onclick:e=>{e.preventDefault();this.key=null;this.start()}},'Wróć do wyboru konta'))));setTimeout(()=>pw.focus(),30)},
@@ -929,6 +929,11 @@ function extraCards(el,r){
     h('div',null,h('div',{class:'small muted'},'Prognoza na koniec miesiąca'),h('b',{class:'num '+(over||under?'bad':'good'),style:{fontSize:'20px'}},money(proj)))),
    h('div',{style:{margin:'10px 0 4px',height:'10px',borderRadius:'5px',background:'var(--line,#8883)',position:'relative',overflow:'hidden'}},h('div',{style:{width:Math.min(100,totC/Math.max(proj,1)*100)+'%',height:'100%',background:'var(--accent)'}})),
    h('div',{class:'small muted'},(usePrev?'Prognoza = wydane do dziś + to, co w poprzednim miesiącu przypadało na resztę miesiąca. ':'Prognoza liczona ze średniego tempa. ')+(planned>0?'Plan wydatków: '+money(planned)+(over?'. Przy obecnym tempie przekroczysz plan o '+money(proj-planned)+'.':'. Mieścisz się w planie.'):'Ustaw plan wydatków, aby porównać prognozę.'),under?' Prognoza przekracza przychody miesiąca.':'')))}
+ /* kategorie zagrożone przekroczeniem planu (tempo z dotychczasowych wydatków) */
+ if(isCur&&day>=5){const cnt={};B().entries.filter(e=>e.type==='cost'&&mkOf(e.date)===mk).forEach(e=>{const k=e.catId+'|'+(e.sub||'');cnt[k]=(cnt[k]||0)+1});
+  const risk=r.lines.cost.filter(l=>l.planned>0&&l.actual>0&&!['Wynajem mieszkania','Czynsz','Prąd','Woda','Ścieki','Gaz','Ogrzewanie','Internet','Telefon','Czesne za studia','Subskrypcje'].includes(M.catName(l.catId))).map(l=>{const n=cnt[l.catId+'|'+l.sub]||0,proj=n>=2?l.actual/day*dim:l.actual;return{l,proj,over:proj-l.planned,done:l.actual>l.planned}}).filter(x=>x.done||x.over>Math.max(10,x.l.planned*.1)).sort((a,b)=>b.over-a.over).slice(0,5);
+  if(risk.length)el.append(h('div',{class:'card',style:{marginTop:'16px'}},h('h3',null,'Kategorie zagrożone przekroczeniem planu'),h('div',{class:'small muted',style:{margin:'-6px 0 8px'}},'Prognoza = dotychczasowe tempo wydatków w tej kategorii do końca miesiąca.'),
+   ...risk.map(x=>h('div',{class:'li',style:{gap:'8px'}},h('div',{class:'sp'},h('div',{class:'t'},M.catName(x.l.catId)+(x.l.sub?' › '+x.l.sub:'')),h('div',{class:'small muted'},'plan '+money(x.l.planned)+' · wydano '+money(x.l.actual)+' · prognoza '+money(x.proj))),h('span',{class:'chip '+(x.done?'bad':'warn')},x.done?'przekroczono o '+money(x.l.actual-x.l.planned):'przekroczysz o ok. '+money(x.over))))))}
  /* porównanie */
  const ids=[...new Set([...Object.keys(cur),...Object.keys(prev)])].sort((a,b)=>(cur[b]||0)+(prev[b]||0)-(cur[a]||0)-(prev[a]||0)).slice(0,7);
  if(ids.length){const names=ids.map(id=>{const n=M.catName(id);return n.length>9?n.slice(0,8)+'…':n});
@@ -4455,7 +4460,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.35';App.ver=VER;let reg=null,upd=false;
+const VER='8.36';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -6763,6 +6768,25 @@ function rulesCard(){const R=rules(),k=h('input',{type:'text',placeholder:'np. A
   ...R.map((r,i)=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},'„'+r.k+'”'),h('div',{class:'d'},r.v==='want'?'zawsze zbędny':'zawsze potrzebny')),ibtn('trash','Usuń regułę '+r.k,()=>{S().needRules=R.filter((_,j)=>j!==i);App.save();App.render()}))),
   h('div',{class:'row wrap',style:{gap:'8px',marginTop:'8px'}},k,v,btn('Dodaj regułę',add,'primary sm')),
   np?h('div',{class:'row wrap',style:{gap:'8px',marginTop:'8px',alignItems:'center'}},h('span',{class:'small muted'},'Pasuje do '+np+' wydatków bez oceny.'),btn('Zastosuj do nich',()=>{const l=pending();l.forEach(e=>{e.need=hit(e).v});Budget.changed('Oceniono wg reguł: '+l.length);App.render();toast('Oceniono wydatków: '+l.length)},'ghost sm')):null)}
+/* ===== 8.36: wykrywanie powtarzających się wydatków (ukryte subskrypcje) ===== */
+const nrm=e=>String(e.party||e.title||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[0-9.,:/-]+/g,' ').replace(/\s+/g,' ').trim();
+function repeats(){const t=todayStr(),f=addDays(t,-200),list=B().entries.filter(e=>e.type==='cost'&&e.date>=f&&e.date<=t),g={};
+ list.forEach(e=>{const k=nrm(e);if(k.length>=3)(g[k]=g[k]||[]).push(e)});
+ const have=(B().recurring||[]).map(r=>nrm({title:r.name})),skip=S().repSkip||[],out=[];
+ Object.entries(g).forEach(([k,l])=>{if(skip.includes(k)||have.some(x=>x&&(x===k||x.includes(k)||k.includes(x))))return;
+  const ms=[...new Set(l.map(e=>e.date.slice(0,7)))].sort();if(ms.length<3)return;
+  const perM=ms.map(m=>l.filter(e=>e.date.startsWith(m)).length);if(Math.max(...perM)>2)return;
+  /* kolejne miesiące: co najmniej 3 z ostatnich 4 */
+  const cur=t.slice(0,7),last4=[0,1,2,3].map(i=>addMonths(cur,-i));if(last4.filter(m=>ms.includes(m)).length<3)return;
+  const v=l.map(val).sort((a,b)=>a-b),med=v[Math.floor(v.length/2)];if(!med||v.some(x=>Math.abs(x-med)>med*.06))return;const dd=l.map(e=>+e.date.slice(8)),spread=Math.max(...dd)-Math.min(...dd);if(spread>4&&spread<26)return;
+  const lastE=l.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+  out.push({k,name:(lastE.party||lastE.title||k).toString().replace(/\s*\(.*?\)\s*/g,'').trim(),med,n:l.length,months:ms.length,last:lastE})});
+ return out.sort((a,b)=>b.med-a.med)}
+function repeatCard(){const L=repeats();if(!L.length)return null;const tot=sum(L,x=>x.med);
+ return card('Wykryte powtarzające się wydatki','Te wydatki wracają co miesiąc w podobnej kwocie, a nie ma ich w Rachunkach i subskrypcjach. Łącznie około '+money(tot)+' miesięcznie ('+money(tot*12)+' rocznie).',
+  ...L.slice(0,8).map(x=>h('div',{class:'li',style:{gap:'8px'}},h('div',{class:'sp'},h('div',{class:'t'},x.name),h('div',{class:'small muted'},'ok. '+money(x.med)+' / mies. · '+money(x.med*12)+' rocznie · '+x.n+' razy w ciągu '+x.months+' miesięcy')),
+   btn('Dodaj do cyklicznych',()=>{const e=x.last,d=e.date;B().recurring.push({id:uid(),paid:{},kind:x.med>200?'bill':'sub',name:x.name,amount:Math.round(x.med*100)/100,cur:Budget.base(),cycle:'monthly',date:d,day:+d.slice(8),catId:e.catId||'',remind:3,auto:false,active:true});App.snapshot&&App.snapshot('Dodano subskrypcję „'+x.name+'”');App.save();toast('Dodano do Rachunków i subskrypcji');App.render()},'sm'),
+   btn('Pomiń',()=>{(S().repSkip=S().repSkip||[]).push(x.k);App.save();App.render()},'sm ghost'))))}
 function render(el){
  const r=range(),all=r.list,want=all.filter(e=>e.need==='want'),need=all.filter(e=>e.need==='need'),none=all.filter(e=>!e.need);
  const tot=sum(all,val),sw=sum(want,val),sn=sum(need,val),sx=sum(none,val),avgW=sw/r.months;
@@ -6811,6 +6835,7 @@ function render(el){
  const sm=group(all.filter(e=>e.need!=='need'),e=>(e.party||e.title||'').toString().toLowerCase().trim()).filter(g=>g.k&&g.n>=5&&g.v/g.n<=60).slice(0,5);
  if(sm.length)cand.push(h('div',null,h('div',{style:{fontWeight:600,margin:'14px 0 2px'}},'Drobne, ale częste'),h('div',{class:'small muted'},'Małe kwoty, które się sumują (pominięte wydatki ocenione jako potrzebne).'),
   sm.map(g=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t',style:{textTransform:'capitalize'}},g.k),h('div',{class:'d'},g.n+' razy · średnio '+money(g.v/g.n)+' · ≈ '+money(g.v/r.months*12)+' rocznie')),h('b',{class:'num'},money(g.v))))));
+ {const rc=repeatCard();if(rc)el.append(rc)}
  el.append(card('Co najłatwiej ciąć',cand.length?'':'Na razie nic nie rzuca się w oczy. Dodaj subskrypcje w Rachunkach i oceniaj wydatki, a pojawią się tu podpowiedzi.',...cand));
  el.append(h('div',{class:'row wrap',style:{margin:'14px 0',gap:'8px'}},btn('Zobacz zbędne w Transakcjach',()=>Budget.openTx({need:'want'}),'ghost'),btn('Wykres zbędnych wydatków',()=>Charts.open({metric:'fin-want',type:'bars',period:st.per==='30d'?'30d':st.per==='3m'?'90d':'12m'}),'ghost','chart')))}
 /* pytania do asystenta */
@@ -7084,6 +7109,21 @@ const mount=()=>{if(document.getElementById('priv-btn'))return;const hb=document
 mount();const _r=App.render;App.render=function(){const r=_r.apply(this,arguments);try{mount()}catch(e){}return r};
 })();
 document.head.append(h('style',null,`@media(max-width:480px){.topbar{gap:2px;padding-left:10px;padding-right:10px}.topbar .btn.icon{min-width:38px;width:38px;padding:0}.topbar h1,.topbar .title,.topbar #title{min-width:72px}}`));
+/* ===== Skróty na ikonie aplikacji (przytrzymanie) i przyjmowanie udostępnionego tekstu/linku z innych aplikacji ===== */
+(()=>{
+let q=null;try{q=new URLSearchParams(location.search)}catch(e){}
+if(!q||(!q.get('act')&&!q.get('share_text')&&!q.get('share_url')&&!q.get('share_title')))return;
+const act=q.get('act'),sh={title:q.get('share_title')||'',text:q.get('share_text')||'',url:q.get('share_url')||''};
+let done=false;
+const clean=()=>{try{const u=new URL(location.href);['act','share_title','share_text','share_url'].forEach(k=>u.searchParams.delete(k));history.replaceState(null,'',u.pathname+(u.search||'')+location.hash)}catch(e){}};
+function run(){
+ if(act==='expense')Quick.run('expense');else if(act==='event')Quick.run('event');else if(act==='note')Quick.run('note');
+ else if(act==='task')Quick.open();else if(act==='fuel'){App.go('car');setTimeout(()=>{try{Car.quick.fuel()}catch(e){}},400)}
+ else if(sh.title||sh.text||sh.url){const body=[sh.text,sh.url].filter(Boolean).join('\n');
+  formModal({title:'Zapisz udostępnioną treść',values:{title:sh.title||(sh.text||sh.url).slice(0,60),body},fields:[{k:'title',label:'Tytuł',req:true},{k:'body',label:'Treść',type:'textarea'}],submit:'Zapisz w notatkach',onSubmit:o=>{KB.add(o.title.trim(),{kind:'text',head:'Treść',body:(o.body||'').trim()});toast('Zapisano w notatkach');App.go('kb')}})}
+}
+const _r=App.render;App.render=function(){const r=_r.apply(this,arguments);if(!done&&this.db){done=true;clean();setTimeout(()=>{try{run()}catch(e){console.error(e)}},700)}return r};
+})();
 /* ===== Tylko jako zainstalowana aplikacja: w zwykłej karcie przeglądarki pokazujemy instrukcję instalacji ===== */
 (()=>{
 const web=/^https?:/.test(location.protocol);if(!web)return;
