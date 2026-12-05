@@ -428,3 +428,7 @@ CZĘŚĆ 83 (8.36)
 - Skróty na ikonie zainstalowanej aplikacji (przytrzymanie): wydatek, zadanie, tankowanie, notatka.
 - Udostępnianie tekstu i linków z innych aplikacji do notatek (po ponownej instalacji aplikacji na telefonie).
 - Logowanie pokazuje „Odblokowuję…” podczas sprawdzania hasła.
+
+
+CZĘŚĆ 84 (8.37)
+- Słabe hasło nie jest już blokowane: aplikacja tylko ostrzega (pod polem hasła), a konto można założyć i ze słabym hasłem. Minimum nadal 8 znaków.
