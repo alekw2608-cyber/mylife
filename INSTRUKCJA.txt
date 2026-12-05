@@ -408,3 +408,10 @@ CZĘŚĆ 79 (8.32)
 
 CZĘŚĆ 80 (8.33)
 - Kalendarz: wydarzenia znów mają kolor swojego kalendarza (pasek z lewej, ramka i tło). Przyczyną był błąd: zmienne kolorów nie były nakładane na elementy. Dodatkowo mocniejsza ramka i tło, widoczne w jasnym i ciemnym motywie.
+
+
+CZĘŚĆ 81 (8.34)
+- Bezpieczeństwo: nowe konta i kopie szyfrowane hasłem używają 600 000 iteracji (wcześniej 250 000). Starsze konta są podnoszone automatycznie po zalogowaniu (pomijane przy włączonej synchronizacji OneDrive, bo wszystkie urządzenia muszą mieć ten sam klucz).
+- Zbyt słabe i popularne hasła są odrzucane przy zakładaniu konta, zmianie hasła i szyfrowaniu kopii.
+- Wskazówka, aby nie zapisywać hasła do aplikacji w przeglądarce.
+- Ustawienia → Szyfrowanie: „Blokada po wyjściu z aplikacji” (po 1, 5 lub 15 minutach w tle).
