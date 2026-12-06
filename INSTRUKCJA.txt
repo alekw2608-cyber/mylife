@@ -441,3 +441,7 @@ CZĘŚĆ 85 (8.38)
 CZĘŚĆ 86 (8.39)
 - Import wyciągów bankowych CSV: osobne kolumny Obciążenia/Uznania, wykrywanie separatora także po wstępie w pliku, waluta z pliku (np. EUR), kolumna „Tytuł” jako opis.
 - Naprawa: nierozpoznani sprzedawcy trafiali do kategorii Transport (przez dopasowanie pojedynczej litery „k”). Teraz zostają bez kategorii.
+
+
+CZĘŚĆ 87 (8.40)
+- Budżet → Transakcje: przycisk „Podziel na kategorie” rozdziela jeden wydatek (np. zakupy z paragonu) na kilka kategorii, suma musi się zgadzać; możliwe cofnięcie z historii.
