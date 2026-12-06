@@ -509,3 +509,9 @@ CZĘŚĆ 100 (8.53)
 
 CZĘŚĆ 101 (8.54)
 - „Sprawdź plik kopii” (Ustawienia → Kopia zapasowa lub Ctrl+K): nic nie zmienia w koncie, a teraz pokazuje też liczbę zdjęć i załączników, datę kopii z ostrzeżeniem o starej kopii, informację o szyfrowaniu i ostrzega przed pustym plikiem
+
+
+CZĘŚĆ 102 (8.55)
+- Powiadomienia: aplikacja sama pyta o zgodę (okno w aplikacji → systemowe okienko telefonu), bez szukania ustawień. Pyta najwyżej 3 razy, co tydzień, można wybrać „Nie pytaj więcej”; w demo i po odmowie w systemie nie nagabuje
+- Po włączeniu przychodzi powiadomienie potwierdzające; po odmowie w Ustawieniach są kroki odblokowania dla Androida, iPhone’a i komputera
+- Okna wyskakujące (Co nowego, podsumowanie tygodnia) nie zakłócają automatycznych testów
