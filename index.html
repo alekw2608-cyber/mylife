@@ -4487,7 +4487,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.42';App.ver=VER;let reg=null,upd=false;
+const VER='8.43';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -7023,6 +7023,34 @@ function costChart(c){const D=monthly(c,12),mx=Math.max(1,...D.map(r=>r.fuel+r.s
  const sums={fuel:sum(D,r=>r.fuel),service:sum(D,r=>r.service),fees:sum(D,r=>r.fees)};
  const leg=[['fuel','Paliwo'],['service','Serwis'],['fees','Opłaty']].map(([g,l])=>`<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px"><i style="width:10px;height:10px;border-radius:3px;background:${col[g]};display:inline-block"></i>${l} ${money(sums[g])}</span>`).join('');
  return h('div',null,h('div',{html:`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Koszty samochodu w ostatnich 12 miesiącach: razem ${Math.round(tot)} zł" style="max-width:520px">${bars}</svg>`}),h('div',{class:'small',style:{marginTop:'6px'},html:leg}),h('div',{class:'small muted',style:{marginTop:'4px'}},'Razem '+money(tot)+' w 12 miesiącach, średnio '+money(tot/12)+' miesięcznie.'))}
+/* koszt kilometra w czasie: koszty miesiąca / przejechane km (z odczytów przebiegu, rozłożonych proporcjonalnie na dni) */
+function monthlyKm(c,n){const rd=[...fuelOf(c).filter(x=>+x.odo>0).map(x=>({d:x.date,o:+x.odo})),...costsOf(c).filter(x=>+x.odo>0).map(x=>({d:x.date,o:+x.odo}))].sort((a,b)=>a.d.localeCompare(b.d)||a.o-b.o);
+ const t=todayStr().slice(0,7),ms=[];for(let i=n-1;i>=0;i--)ms.push(addMonths(t,-i));const km=Object.fromEntries(ms.map(k=>[k,0])),cov=Object.fromEntries(ms.map(k=>[k,0]));
+ const day=s=>Math.floor(new Date(s+'T00:00:00Z')/864e5);
+ for(let i=1;i<rd.length;i++){const a=rd[i-1],b=rd[i],dd=day(b.d)-day(a.d),dk=b.o-a.o;if(dd<=0||dk<=0||dk/dd>2000)continue;const r=dk/dd;
+  for(let x=day(a.d);x<day(b.d);x++){const m=new Date(x*864e5).toISOString().slice(0,7);if(m in km){km[m]+=r;cov[m]++}}}
+ return ms.map(k=>({k,km:km[k],ok:cov[k]>=20}))}
+function kmCard(c){const D=monthly(c,12),K=monthlyKm(c,12);const rows=D.map((r,i)=>({k:r.k,cost:r.fuel+r.service+r.fees,km:K[i].km,ok:K[i].ok})).map(r=>({...r,pk:r.ok&&r.km>50?r.cost/r.km:null}));
+ const good=rows.filter(r=>r.pk!==null);if(good.length<2)return h('div',{class:'small muted'},'Wykres kosztu kilometra pojawi się, gdy będziesz wpisywać przebieg (np. przy tankowaniu) przez co najmniej dwa miesiące.');
+ const tc=sum(good,r=>r.cost),tk=sum(good,r=>r.km),mx=Math.max(...good.map(r=>r.pk))*1.15,W=320,H=130,x=i=>12+i*(W-24)/11,y=v=>H-22-v/mx*(H-40);
+ const pts=rows.map((r,i)=>r.pk===null?null:[x(i),y(r.pk),r]).filter(Boolean);
+ const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ const dots=pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="var(--accent)"><title>${p[2].k}: ${p[2].pk.toFixed(2)} zł/km (${Math.round(p[2].cost)} zł, ${Math.round(p[2].km)} km)</title></circle>`).join('');
+ const labs=rows.map((r,i)=>i%2===0?`<text x="${x(i).toFixed(1)}" y="${H-6}" font-size="8" text-anchor="middle" fill="currentColor" opacity=".6">${r.k.slice(5)}</text>`:'').join('');
+ const last=good[good.length-1];
+ return h('div',null,h('div',{html:`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Koszt kilometra w ostatnich miesiącach: średnio ${(tc/tk).toFixed(2)} zł za km" style="max-width:520px"><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>${dots}${labs}</svg>`}),
+  h('div',{class:'small',style:{marginTop:'6px'}},'Średnio ',h('b',null,(tc/tk).toFixed(2)+' zł/km'),' · ostatni miesiąc z danymi (',last.k.slice(5)+'): ',h('b',null,last.pk.toFixed(2)+' zł/km')),
+  h('div',{class:'tiny muted',style:{marginTop:'4px'}},'Koszt = paliwo + serwis + opłaty z danego miesiąca, podzielony przez przejechane kilometry z Twoich odczytów przebiegu. Miesiące bez odczytów są pomijane.'))}
+/* sezonowa wymiana opon: podpowiedź jesienią i wiosną */
+function tiresHint(c){const t=todayStr(),y=+t.slice(0,4),md=t.slice(5);let season=null,date=null;
+ if(md>='09-15'&&md<='11-30'){season=y+'-zima';date=md<'10-20'?y+'-10-25':addDays(t,7)}else if(md>='03-01'&&md<='04-30'){season=y+'-lato';date=md<'03-25'?y+'-04-05':addDays(t,7)}
+ if(!season)return null;if((App.db.settings.tiresSkip||[]).includes(season+c.id))return null;
+ if(duesOf(c).some(d=>d.kind==='tires'&&d.date&&d.date>=addDays(t,-45)&&d.date<=addDays(t,90)))return null;
+ return{season,date,winter:season.endsWith('zima')}}
+function tiresCard(c){const th=tiresHint(c);if(!th)return null;
+ return h('div',{class:'card',style:{marginBottom:'12px'}},h('h3',null,th.winter?'Zbliża się sezon zimowy':'Zbliża się sezon letni'),h('div',{class:'small muted',style:{margin:'-6px 0 10px'}},th.winter?'Zwykle opony zimowe zakłada się, gdy temperatura spada poniżej ok. 7°C.':'Zwykle opony letnie zakłada się, gdy temperatura stale przekracza ok. 7°C.'),
+  h('div',{class:'row wrap',style:{gap:'8px'}},btn('Dodaj termin wymiany opon',()=>{C().dues.push({id:uid(),carId:c.id,kind:'tires',title:'',date:th.date,odo:0,remind:'14, 7',provider:'',cost:0,note:th.winter?'Zmiana na opony zimowe':'Zmiana na opony letnie'});changed('termin: wymiana opon')},'primary','plus'),
+   btn('Nie teraz',()=>{(App.db.settings.tiresSkip=App.db.settings.tiresSkip||[]).push(th.season+c.id);App.save();App.render()},'ghost')))}
 function stats(c){const y=yearOf(),S=segs(c),fa=C().fuel.filter(x=>x.carId===c.id),ca=C().costs.filter(x=>x.carId===c.id);
  const kmS=sum(S,s=>s.km),lS=sum(S,s=>s.l),avg=kmS?lS/kmS*100:0,last=S.length?S[S.length-1].l100:0;
  const fy=fa.filter(x=>x.date.startsWith(y)),cy=ca.filter(x=>x.date.startsWith(y));
@@ -7045,6 +7073,7 @@ function vOver(el,c){const s=stats(c),od=odoOf(c),nx=duesOf(c).map(d=>({d,s:dueS
  el.append(h('details',{class:'small muted',style:{margin:'-4px 0 12px'}},h('summary',{style:{cursor:'pointer'}},'Jak to liczę?'),h('div',{style:{marginTop:'4px'}},'Spalanie liczę między kolejnymi pełnymi bakami (zaznacz „Do pełna” i wpisz przebieg). Koszt na kilometr to paliwo, serwis i opłaty z tego roku podzielone przez przejechane kilometry. Terminy OC, AC i przeglądu bierzesz z zakładki Terminy.')));
  el.append(card('Terminy',duesList(c,false),h('div',{class:'row wrap',style:{marginTop:'10px',gap:'8px'}},btn('Dodaj termin',()=>dueForm(null,c),'sm','plus'),btn('Wszystkie terminy',()=>{ui.tab='dues';svC();App.render()},'sm ghost'))));
  el.append(card('Koszty w ostatnich 12 miesiącach',costChart(c)));
+ el.append(card('Koszt kilometra',kmCard(c)));{const tc=tiresCard(c);if(tc)el.prepend(tc)}
  const sp=spark(s.S.slice(-10).map(x=>x.l100));
  el.append(card('Spalanie w ostatnich tankowaniach',sp||h('div',{class:'small muted'},'Wykres pojawi się po dwóch pełnych tankowaniach z podanym przebiegiem.'),h('div',{class:'row wrap',style:{marginTop:'10px',gap:'8px'}},btn('Zatankuj',()=>fuelForm(null,c),'primary','plus'),btn('Wykres kosztów paliwa',()=>Charts.open({metric:'car-fuel',type:'bars',period:'12m'}),'ghost','chart'))));
  const dv=drivers().map(d=>{const f=sum(fuelOf(c).filter(x=>x.driver===d.name&&x.date.startsWith(yearOf())),x=>+x.total||0),k=sum(costsOf(c).filter(x=>x.driver===d.name&&x.date.startsWith(yearOf())),x=>+x.amount||0),t=sum(tripsOf(c).filter(x=>x.driver===d.name&&x.date.startsWith(yearOf())),x=>x.km);return{d,f,k,t}});
@@ -7095,6 +7124,7 @@ App.register({id:'car',title:'Samochód',icon:'car',group:'Życie',order:47,rend
 /* przypomnienia na Dziś i w powiadomieniach */
 App.notifiers.push(()=>{const out=[];cars().forEach(c=>duesOf(c).forEach(d=>{const s=dueState(d,c);if(s.lvl==='ok')return;out.push({lvl:s.lvl==='bad'||(s.stages>1&&s.stage===s.stages)?'warn':'info',text:c.name+': '+dueTitle(d)+' – '+s.txt+(s.stages>1&&s.lead?' (przypomnienie: '+s.lead+' dni)':'')+'.',go:()=>{ui.car=c.id;ui.tab='dues';App.go('car')}})}));return out});
 (App.calSources=App.calSources||[]).push({id:'src_car',name:'Samochód – terminy',color:'#5ac8fa',group:'Zintegrowane',get:(f,t)=>cars().flatMap(c=>duesOf(c).filter(d=>d.date&&d.date>=f&&d.date<=t).map(d=>({id:'car'+d.id,title:c.name+': '+dueTitle(d),date:d.date,open:()=>{ui.car=c.id;ui.tab='dues';App.go('car')}})))});
+App.notifiers.push(()=>{const out=[];cars().forEach(c=>{const th=tiresHint(c);if(th)out.push({lvl:'info',text:c.name+': '+(th.winter?'zbliża się sezon zimowy, rozważ wymianę opon.':'zbliża się sezon letni, rozważ wymianę opon.'),go:()=>{ui.tab='over';App.go('car')}})});return out});
 App.notifiers.push(()=>{const out=[];cars().forEach(c=>{const l=fuelOf(c)[0];if(l&&!(+l.odo>0)&&daysTo(l.date)>=-45)out.push({lvl:'info',text:c.name+': ostatnie tankowanie bez przebiegu – wpisz go, a policzę spalanie.',go:()=>{ui.car=c.id;ui.tab='fuel';App.go('car')}})});return out});
 App.searchers.push(q=>{q=norm(q);const out=[];cars().forEach(c=>{if(norm(c.name+' '+c.plate).includes(q))out.push({title:c.name,sub:'Samochód'+(c.plate?' · '+c.plate:''),mod:'Samochód',go:()=>{ui.car=c.id;ui.tab='over';App.go('car')}});
  duesOf(c).forEach(d=>{if(norm(dueTitle(d)+' '+d.provider+' '+d.note).includes(q))out.push({title:dueTitle(d),sub:c.name+(d.date?' · do '+dShort(d.date):''),mod:'Samochód',go:()=>{ui.car=c.id;ui.tab='dues';App.go('car')}})});

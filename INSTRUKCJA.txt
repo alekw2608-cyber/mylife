@@ -453,3 +453,8 @@ CZĘŚĆ 88 (8.41)
 
 CZĘŚĆ 89 (8.42)
 - Budżet → Konta: „Nowy przelew” przenosi pieniądze między gotówką a kartami (np. wypłata z bankomatu, także między walutami). Przelew zmienia tylko salda kont, nie jest wydatkiem ani przychodem.
+
+
+CZĘŚĆ 90 (8.43)
+- Samochód → Przegląd: wykres „Koszt kilometra” w czasie (z odczytów przebiegu) ze średnią.
+- Samochód: jesienią i wiosną podpowiedź o wymianie opon z przyciskiem „Dodaj termin wymiany opon” oraz powiadomieniem.
