@@ -432,3 +432,7 @@ CZĘŚĆ 83 (8.36)
 
 CZĘŚĆ 84 (8.37)
 - Słabe hasło nie jest już blokowane: aplikacja tylko ostrzega (pod polem hasła), a konto można założyć i ze słabym hasłem. Minimum nadal 8 znaków.
+
+
+CZĘŚĆ 85 (8.38)
+- Ustawienia → Diagnostyka i pomoc techniczna: stan trybu offline, powiadomień, pamięci i OneDrive, ostatnie zablokowane połączenia i błędy, przycisk „Kopiuj raport”.

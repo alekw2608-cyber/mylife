@@ -679,7 +679,7 @@ App.register({id:'settings',title:'Ustawienia',icon:'settings',group:'System',or
     h('div',{class:'small',style:{marginBottom:'10px'}},'Ostatnia kopia: ',s.lastBackup?h('b',null,dLabel(s.lastBackup.slice(0,10))):h('b',{class:'warn'},'jeszcze nie wykonano')),
     h('div',{class:'row wrap'},btn('Pobierz kopię (JSON)',()=>{App.exportJSON();App.render();toast('Kopia pobrana')},'primary','download'),btn('Wczytaj kopię',()=>App.pickImport(),'','upload'))),
    App.securityCard?App.securityCard():null,
-   App.installCard?App.installCard():null,App.modeCard?App.modeCard():null,App.helpCard?App.helpCard():null,App.updateCard?App.updateCard():null,App.odCard?App.odCard():null,App.notifCard?App.notifCard():null,App.histCard?App.histCard():null,
+   App.installCard?App.installCard():null,App.modeCard?App.modeCard():null,App.helpCard?App.helpCard():null,App.updateCard?App.updateCard():null,App.odCard?App.odCard():null,App.notifCard?App.notifCard():null,App.histCard?App.histCard():null,App.diagCard?App.diagCard():null,
    App.tabsCard?App.tabsCard():null,App.backupCard?App.backupCard():null,App.spaceCard?App.spaceCard():null,App.tourCard?App.tourCard():null,
    h('div',{class:'card'},h('h3',null,'Tryb i usuwanie'),
     h('div',{class:'col'},
@@ -4460,7 +4460,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.37';App.ver=VER;let reg=null,upd=false;
+const VER='8.38';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -7123,6 +7123,38 @@ function run(){
   formModal({title:'Zapisz udostępnioną treść',values:{title:sh.title||(sh.text||sh.url).slice(0,60),body},fields:[{k:'title',label:'Tytuł',req:true},{k:'body',label:'Treść',type:'textarea'}],submit:'Zapisz w notatkach',onSubmit:o=>{KB.add(o.title.trim(),{kind:'text',head:'Treść',body:(o.body||'').trim()});toast('Zapisano w notatkach');App.go('kb')}})}
 }
 const _r=App.render;App.render=function(){const r=_r.apply(this,arguments);if(!done&&this.db){done=true;clean();setTimeout(()=>{try{run()}catch(e){console.error(e)}},700)}return r};
+})();
+/* ===== Diagnostyka: stan aplikacji i ostatnie problemy (CSP, błędy, synchronizacja). Dziennik tylko na tym urządzeniu, bez danych osobistych. ===== */
+(()=>{
+const KEY='mylife.diag';let L=[];try{L=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(L.slice(-40)))}catch(e){}};
+const log=(k,m)=>{m=String(m||'').slice(0,160);const p=L[L.length-1];if(p&&p.k===k&&p.m===m){p.n=(p.n||1)+1;p.t=Date.now()}else L.push({t:Date.now(),k,m,n:1});L=L.slice(-40);save()};
+App.diagLog=log;
+try{document.addEventListener('securitypolicyviolation',e=>{let host=e.blockedURI;try{host=new URL(e.blockedURI).host||e.blockedURI}catch(x){}log('CSP',e.violatedDirective+': '+host)})}catch(e){}
+window.addEventListener('error',e=>log('Błąd JS',(e.message||'')+' ('+String(e.filename||'').split('/').pop()+':'+e.lineno+')'));
+window.addEventListener('unhandledrejection',e=>log('Błąd JS',(e.reason&&e.reason.message)||e.reason));
+try{let last='';OD.onStatus(()=>{const s=OD.status();if(s.k==='error'&&s.t!==last)log('OneDrive',s.t);last=s.k==='error'?s.t:''})}catch(e){}
+const fmt=t=>new Date(t).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'medium'});
+async function info(){const o=[];const row=(a,b,ok)=>o.push([a,b,ok]);
+ row('Wersja aplikacji',App.ver||'?');
+ try{const k=(await caches.keys()).filter(x=>/^mylife/.test(x));row('Pamięć podręczna (offline)',k.join(', ')||'brak',k.length>0)}catch(e){row('Pamięć podręczna','niedostępna',false)}
+ try{const r=await navigator.serviceWorker.getRegistration();row('Działanie offline (Service Worker)',r?(r.waiting?'jest nowa wersja – uruchom aplikację ponownie':'aktywny'):'nie zainstalowany',!!r)}catch(e){row('Działanie offline','niedostępne',false)}
+ row('Tryb pracy',(matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'zainstalowana aplikacja':'karta przeglądarki');
+ row('Połączenie',navigator.onLine?'online':'offline');
+ const np='Notification' in window?Notification.permission:'brak obsługi';row('Powiadomienia',np==='granted'?'włączone':np==='denied'?'zablokowane w ustawieniach telefonu':np==='default'?'jeszcze nie włączone':np,np==='granted');
+ row('Znaczek na ikonie aplikacji','setAppBadge' in navigator?'obsługiwany':'nieobsługiwany na tym urządzeniu');
+ try{const e=await navigator.storage.estimate(),p=await (navigator.storage.persisted&&navigator.storage.persisted());row('Pamięć danych',Math.round((e.usage||0)/1048576*10)/10+' MB z ok. '+Math.round((e.quota||0)/1048576)+' MB; trwałe przechowywanie: '+(p?'tak':'nie'),!!p)}catch(e){}
+ try{const s=OD.status();row('OneDrive',({local:'nie połączono',ok:'działa',busy:'trwa synchronizacja',error:'błąd',offline:'offline',pending:'czeka na wysłanie',conflict:'konflikt'})[s.k]+(s.t&&s.k!=='local'?': '+s.t:''),s.k==='ok'||s.k==='local')}catch(e){}
+ return o}
+function report(o){return 'MyLife – diagnostyka '+fmt(Date.now())+'\n'+o.map(r=>r[0]+': '+r[1]).join('\n')+'\n\nOstatnie zdarzenia:\n'+(L.slice(-15).reverse().map(x=>fmt(x.t)+' ['+x.k+'] '+x.m+(x.n>1?' ×'+x.n:'')).join('\n')||'brak')}
+App.diagCard=()=>{const box=h('div',{class:'small',style:{marginTop:'8px'}},'Wczytuję…');let rep='';
+ const d=h('details',null,h('summary',{style:{cursor:'pointer',fontWeight:600}},'Diagnostyka'),box);
+ d.addEventListener('toggle',async()=>{if(!d.open)return;const o=await info();rep=report(o);box.innerHTML='';
+  box.append(...o.map(r=>h('div',{class:'li',style:{padding:'6px 0'}},h('div',{class:'sp'},h('div',{class:'small muted'},r[0]),h('div',null,(r[2]===false?'⚠ ':r[2]===true?'✓ ':'')+r[1])))));
+  box.append(h('div',{class:'small muted',style:{margin:'10px 0 4px'}},'Ostatnie zdarzenia'),...(L.length?L.slice(-8).reverse().map(x=>h('div',{class:'tiny',style:{padding:'2px 0'}},fmt(x.t)+' · '+x.k+' · '+x.m+(x.n>1?' ×'+x.n:''))):[h('div',{class:'tiny muted'},'Brak zgłoszonych problemów.')]),
+   h('div',{class:'row wrap',style:{gap:'8px',marginTop:'10px'}},btn('Kopiuj raport',async()=>{try{await navigator.clipboard.writeText(rep);toast('Skopiowano raport')}catch(e){toast('Nie można skopiować')}},'sm'),btn('Wyczyść zdarzenia',()=>{L=[];save();d.open=false;toast('Wyczyszczono')},'sm ghost')),
+   h('div',{class:'tiny muted',style:{marginTop:'6px'}},'Raport nie zawiera Twoich danych ani haseł, tylko stan aplikacji i nazwy zablokowanych serwerów.'))});
+ return h('div',{class:'card'},h('h3',null,'Diagnostyka i pomoc techniczna'),h('div',{class:'small muted',style:{marginTop:0}},'Sprawdź, czy działa tryb offline, powiadomienia i synchronizacja.'),d)};
 })();
 /* ===== Tylko jako zainstalowana aplikacja: w zwykłej karcie przeglądarki pokazujemy instrukcję instalacji ===== */
 (()=>{
