@@ -505,3 +505,7 @@ CZĘŚĆ 99 (8.52)
 
 CZĘŚĆ 100 (8.53)
 - Kosz: sprawdzone testem, że zdjęcia paragonów i załączniki wracają razem z przywróconym wpisem (także po przeładowaniu i po „Wyczyść nieużywane zdjęcia”); poprawiony opis w Koszu
+
+
+CZĘŚĆ 101 (8.54)
+- „Sprawdź plik kopii” (Ustawienia → Kopia zapasowa lub Ctrl+K): nic nie zmienia w koncie, a teraz pokazuje też liczbę zdjęć i załączników, datę kopii z ostrzeżeniem o starej kopii, informację o szyfrowaniu i ostrzega przed pustym plikiem
