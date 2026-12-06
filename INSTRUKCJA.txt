@@ -449,3 +449,7 @@ CZĘŚĆ 87 (8.40)
 
 CZĘŚĆ 88 (8.41)
 - Budżet → Kredyty: lista kredytów i rat z harmonogramem (raty równe i malejące), pozostałą kwotą, końcem spłaty, sumą odsetek, nadpłatami i symulacją „co jeśli nadpłacę co miesiąc”. Rata może trafić do Rachunków i subskrypcji, a przypomnienie o racie pojawia się 3 dni wcześniej.
+
+
+CZĘŚĆ 89 (8.42)
+- Budżet → Konta: „Nowy przelew” przenosi pieniądze między gotówką a kartami (np. wypłata z bankomatu, także między walutami). Przelew zmienia tylko salda kont, nie jest wydatkiem ani przychodem.

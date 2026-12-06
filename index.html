@@ -805,8 +805,8 @@ function fundBalances(){
  B().planner.filter(p=>p.done&&p.fundId in bal).forEach(p=>bal[p.fundId]-=p.amount);
  return bal}
 function accounts(){
- const t=todayStr(),b=B();const cash=b.cash.map(c=>{const cur=c.cur||base();return{...c,cur,bal:c.start+sum(b.entries.filter(e=>e.method==='cash'&&e.date<=t&&(e.cur||base())===cur),e=>e.type==='income'?e.amount:-e.amount)}});
- const cards=b.cards.map(c=>{const cur=c.cur||base();return{...c,cur,bal:c.start+sum(b.entries.filter(e=>e.method==='card'&&e.cardId===c.id&&e.date<=t),e=>toBase(e.type==='income'?e.amount:-e.amount,e.cur)/rate(cur))}});
+ const t=todayStr(),b=B();const xf=(key,cur)=>sum((b.transfers||[]).filter(x=>x.date<=t),x=>(x.to===key?+x.amountTo:0)-(x.from===key?+x.amount:0));const cash=b.cash.map(c=>{const cur=c.cur||base();return{...c,cur,bal:c.start+sum(b.entries.filter(e=>e.method==='cash'&&e.date<=t&&(e.cur||base())===cur),e=>e.type==='income'?e.amount:-e.amount)+xf('cash:'+cur)}});
+ const cards=b.cards.map(c=>{const cur=c.cur||base();return{...c,cur,bal:c.start+sum(b.entries.filter(e=>e.method==='card'&&e.cardId===c.id&&e.date<=t),e=>toBase(e.type==='income'?e.amount:-e.amount,e.cur)/rate(cur))+xf('card:'+c.id)}});
  const total=sum(cash,c=>toBase(c.bal,c.cur))+sum(cards,c=>toBase(c.bal,c.cur));
  return{cash,cards,total}}
 /* cykliczne: wystąpienia w miesiącu */
@@ -1080,6 +1080,14 @@ function vFunds(el){
 function plannerForm(p){const b=B();formModal({title:p?'Edytuj wydatek':'Planowany wydatek',values:p||{fundId:(b.funds.find(f=>f.id==='f_fundusz_na_zaplanowane_wydatki')||b.funds[0]||{}).id},fields:[{k:'name',label:'Co kupić / zapłacić',req:true},{k:'amount',label:'Kwota ('+M.base()+')',type:'number',req:true,min:0.01},{k:'fundId',label:'Z którego funduszu',type:'select',options:[{v:'',l:'(bez funduszu)'},...b.funds.map(f=>({v:f.id,l:f.name}))]},{k:'date',label:'Planowany termin',type:'date'}],
   onSubmit:o=>{if(p)Object.assign(p,o);else b.planner.push({id:uid(),done:false,...o});changed('planer wydatków')}})}
 
+/* przelewy między kontami: zmieniają tylko salda kont, nie wpływają na przychody ani wydatki */
+function transferForm(){const b=B(),a=M.accounts();const opts=[...a.cash.map(c=>({v:'cash:'+c.cur,l:'Gotówka · '+c.cur})),...a.cards.map(c=>({v:'card:'+c.id,l:c.name+' · '+c.cur}))];
+ if(opts.length<2){toast('Potrzebne są co najmniej dwa konta');return}
+ const curOf=k=>k.startsWith('cash:')?k.slice(5):(a.cards.find(c=>'card:'+c.id===k)||{}).cur;
+ formModal({title:'Przelew między kontami',values:{date:todayStr(),from:opts[0].v,to:opts[1].v,amount:'',amountTo:''},fields:[{k:'date',label:'Data',type:'date',req:true},{k:'from',label:'Z konta',type:'select',options:opts},{k:'to',label:'Na konto',type:'select',options:opts},
+  {k:'amount',label:'Kwota wychodząca',type:'number',req:true,min:0.01},{k:'amountTo',label:'Kwota przychodząca (tylko gdy inna waluta)',type:'number',min:0.01,hint:'Zostaw puste, jeśli to ta sama waluta, np. wypłata z bankomatu.',showIf:v=>curOf(v.from)!==curOf(v.to)},{k:'note',label:'Notatka (opcjonalnie)'}],
+  validate:o=>o.from===o.to?'Wybierz dwa różne konta':'',
+  onSubmit:o=>{if(o.from===o.to){toast('Wybierz dwa różne konta');return}const same=curOf(o.from)===curOf(o.to);(b.transfers=b.transfers||[]).push({id:uid(),date:o.date,from:o.from,to:o.to,amount:+o.amount,amountTo:same?+o.amount:(+o.amountTo||+o.amount),note:o.note||''});changed('przelew między kontami')}})}
 function vAccounts(el){
  const a=M.accounts(),b=B();
  el.append(h('div',{class:'grid'},kpi('Razem (w '+M.base()+')',money(a.total),'wszystkie karty i gotówka'),kpi('Gotówka',money(sum(a.cash,c=>M.toBase(c.bal,c.cur))),a.cash.length+' walut(y)'),kpi('Karty i konta',money(sum(a.cards,c=>M.toBase(c.bal,c.cur))),a.cards.length+' szt.')));
@@ -1090,6 +1098,10 @@ function vAccounts(el){
    ibtn('trash','Usuń',()=>{if(kind==='cash'&&b.cash.length<2){toast('Musi zostać przynajmniej jedna pozycja gotówki');return}if(kind==='card'&&b.cards.length<2){toast('Musi zostać przynajmniej jedna karta');return}
     confirmBox('Usunąć? Wpisy powiązane z tym kontem zostaną, ale nie będą liczone w jego saldzie.',()=>{if(kind==='cash')b.cash=b.cash.filter(x=>(x.cur||M.base())!==c.cur);else b.cards=b.cards.filter(x=>x.id!==c.id);changed('usunięto konto')})}))));
  el.append(h('div',{class:'grid g2',style:{marginTop:'16px'}},sec('Gotówka',a.cash,'cash'),sec('Karty i konta',a.cards,'card')));
+ {const tr=(b.transfers||[]).slice().sort((x,y)=>y.date.localeCompare(x.date)),nm=k=>k.startsWith('cash:')?'Gotówka '+k.slice(5):((a.cards.find(c=>'card:'+c.id===k)||{}).name||'?');
+  el.append(h('div',{class:'card',style:{marginTop:'16px'}},h('h3',null,'Przelewy między kontami',h('span',{class:'sp'}),btn('Nowy przelew',transferForm,'primary','plus')),
+   h('div',{class:'small muted',style:{margin:'-6px 0 8px'}},'Np. wypłata z bankomatu lub wpłata gotówki. Zmienia salda kont, ale nie jest wydatkiem ani przychodem.'),
+   ...(tr.length?tr.slice(0,8).map(x=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},nm(x.from)+' → '+nm(x.to)),h('div',{class:'d'},dLabel(x.date)+(x.note?' · '+x.note:''))),h('b',{class:'num'},money(x.amount,(x.from.startsWith('cash:')?x.from.slice(5):(a.cards.find(c=>'card:'+c.id===x.from)||{}).cur)||M.base())),ibtn('trash','Usuń przelew',()=>confirmBox('Usunąć ten przelew?',()=>{b.transfers.splice(b.transfers.indexOf(x),1);changed('usunięto przelew')})))):[h('div',{class:'small muted'},'Brak przelewów.')])))}
  el.append(h('div',{class:'small muted',style:{marginTop:'10px'}},'Saldo = stan początkowy + przychody − koszty z wpisów do dnia dzisiejszego. Kursy walut ustawisz w Ustawieniach.'))}
 
 function recForm(r){formModal({title:r?'Edytuj':'Nowa pozycja',values:r||{kind:'bill',cycle:'monthly',cur:M.base(),active:true,remind:3,catId:'k_czynsz'},fields:[
@@ -4475,7 +4487,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.41';App.ver=VER;let reg=null,upd=false;
+const VER='8.42';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
