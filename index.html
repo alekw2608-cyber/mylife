@@ -2258,7 +2258,7 @@ function xlsxBlob(rows,sheet='Arkusz1'){
   {name:'xl/_rels/workbook.xml.rels',text:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'},
   {name:'xl/worksheets/sheet1.xml',text:H+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${body}</sheetData></worksheet>`}])}
 function downloadXLSX(name,rows,sheet){const b=xlsxBlob(rows,sheet),a=h('a',{href:URL.createObjectURL(b),download:name});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function csvParse(text){const rows=[];let row=[],cur='',q=false;const first=text.split(/\r?\n/)[0]||'';const d=first.includes(';')?';':',';
+function csvParse(text){const rows=[];let row=[],cur='',q=false;const smp=text.split(/\r?\n/).filter(x=>x.trim()).slice(0,12).join('\n').replace(/"[^"]*"/g,'');const cn=c=>smp.split(c).length-1;const d=cn(';')>=cn(',')&&cn(';')>=cn('\t')&&cn(';')>0?';':(cn('\t')>cn(',')?'\t':',');
  for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===d){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(x=>x.trim()))rows.push(row);row=[]}else cur+=c}
  row.push(cur);if(row.some(x=>x.trim()))rows.push(row);return rows}
 function readPhoto(file,cb){const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,360/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};img.onerror=()=>toast('Nie udało się wczytać obrazu');img.src=r.result};r.onerror=()=>toast('Nie udało się wczytać pliku');r.readAsDataURL(file)}
@@ -4460,7 +4460,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.38';App.ver=VER;let reg=null,upd=false;
+const VER='8.39';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -4586,7 +4586,7 @@ function matchCat(text,income){
  const t=text.toLowerCase();
  for(const r of IO().rules)if(r.k&&t.includes(r.k)&&(income?!B().costCats.some(c=>c.id===r.catId):B().costCats.some(c=>c.id===r.catId)))return r.catId;
  if(income)return(B().incomeCats[0]||{}).id||'';
- for(const[n,words]of DEFR){if(words.split(' ').some(w=>w&&t.includes(w))){const id=catByName(n);if(id)return id}}
+ for(const[n,words]of DEFR){if(words.split(' ').some(w=>w.length>=3&&new RegExp('(^|[^a-ząćęłńóśźż0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(t))){const id=catByName(n);if(id)return id}}
  return''}
 function pDate(s){s=(s||'').trim();let m;
  if(m=s.match(/^(\d{4})-(\d{2})-(\d{2})/))return`${m[1]}-${m[2]}-${m[3]}`;
@@ -4598,25 +4598,26 @@ function pAmt(s){s=String(s||'').replace(/[\s\u00a0]/g,'').replace(/[^\d,.\-+]/g
 function detect(hdr){const f=(re,not)=>{const i=hdr.findIndex(x=>re.test(x)&&!(not&&not.test(x)));return i};
  return{date:f(/data (księgow|operac|transakc|waluty)|^data$|date/i)>=0?f(/data (księgow|operac|transakc|waluty)|^data$|date/i):f(/data/i),
   amount:f(/kwota|amount|wartość/i,/saldo|balance|po operacji/i),
-  title:f(/tytu|opis|szczeg|description|title/i),
-  party:f(/nadawca|odbiorca|kontrahent|counterparty|nazwa/i)}}
+  title:f(/tytu/i)>=0?f(/tytu/i):f(/opis|szczeg|description|title/i),
+  party:f(/nadawca|odbiorca|kontrahent|counterparty|nazwa/i),
+  debit:f(/obci[aą]żen|wydatk|debit|winien|kwota obci/i,/saldo/i),credit:f(/uznani|wp[łl]yw|przychod|credit|kwota uzn/i,/saldo/i),cur:f(/^#?\s*waluta|currency/i,/data/i)}}
 function load(text,name){
  const rows=csvParse(text.replace(/^\uFEFF/,''));if(rows.length<2){toast('Plik wygląda na pusty');return}
  let hi=rows.findIndex(r=>r.some(c=>/data|date/i.test(c))&&r.some(c=>/kwota|amount|wartość/i.test(c)));if(hi<0)hi=0;
  ui.hdr=rows[hi].map(x=>x.trim());ui.raw=rows.slice(hi+1);ui.map=detect(ui.hdr);ui.fname=name;ui.rows=null;buildRows();App.render()}
 function buildRows(){
- const m=ui.map;if(m.date<0||m.amount<0){ui.rows=null;return}
+ const m=ui.map;if(m.date<0||(m.amount<0&&m.debit<0&&m.credit<0)){ui.rows=null;return}
  const ex=new Set(B().entries.map(e=>e.date+'|'+Math.abs(+e.amount).toFixed(2)+'|'+((e.title||e.party||'')+'').toLowerCase().slice(0,12)));
- ui.rows=ui.raw.map(r=>{const date=pDate(r[m.date]),a=pAmt(r[m.amount]);if(!date||isNaN(a)||a===0)return null;
+ ui.rows=ui.raw.map(r=>{const date=pDate(r[m.date]);let a=m.amount>=0?pAmt(r[m.amount]):NaN;if(isNaN(a)||a===0){const dv=m.debit>=0?pAmt(r[m.debit]):NaN,cv=m.credit>=0?pAmt(r[m.credit]):NaN;if(!isNaN(cv)&&cv!==0)a=Math.abs(cv);else if(!isNaN(dv)&&dv!==0)a=-Math.abs(dv)}if(!date||isNaN(a)||a===0)return null;const cc=m.cur>=0?String(r[m.cur]||'').trim().toUpperCase():'',cur=/^[A-Z]{3}$/.test(cc)&&cc!==Budget.base()&&Budget.curs().includes(cc)?cc:'';
   const title=(m.title>=0?r[m.title]:'')||'',party=(m.party>=0?r[m.party]:'')||'';const income=a>0;
   const label=(title||party||'Transakcja').trim().slice(0,80);const cat=matchCat(party+' '+title,income);
   const dup=ex.has(date+'|'+Math.abs(a).toFixed(2)+'|'+(label||'').toLowerCase().slice(0,12));
-  return{date,amount:Math.abs(a),income,title:label,party:party.trim().slice(0,60),cat,auto:cat,on:!dup,dup}}).filter(Boolean)}
+  return{date,cur,amount:Math.abs(a),income,title:label,party:party.trim().slice(0,60),cat,auto:cat,on:!dup,dup}}).filter(Boolean)}
 function pick(){const i=h('input',{type:'file',accept:'.csv,.txt,text/csv',onchange:()=>{const f=i.files[0];if(!f)return;
   f.arrayBuffer().then(buf=>{let t=new TextDecoder('utf-8').decode(buf);if(/\uFFFD/.test(t)){try{t=new TextDecoder('windows-1250').decode(buf)}catch(e){}}load(t,f.name)}).catch(()=>toast('Nie udało się wczytać pliku'))}});i.click()}
 function doImport(){
  const rows=(ui.rows||[]).filter(r=>r.on);if(!rows.length){toast('Nic nie zaznaczono');return}
- rows.forEach(r=>{Budget.addEntry({date:r.date,type:r.income?'income':'cost',party:r.party||r.title,title:r.title,amount:r.amount,catId:r.cat});
+ rows.forEach(r=>{Budget.addEntry({date:r.date,type:r.income?'income':'cost',party:r.party||r.title,title:r.title,amount:r.amount,catId:r.cat,...(r.cur?{cur:r.cur}:{})});
   if(r.cat!==r.auto&&r.cat&&r.party){const k=r.party.toLowerCase().slice(0,24);const rs=IO().rules;const ex=rs.find(x=>x.k===k);if(ex)ex.catId=r.cat;else rs.push({k,catId:r.cat})}});
  App.log('Import wyciągu: '+rows.length+' wpisów');ui.rows=null;ui.raw=[];App.commit();toast('Zaimportowano '+rows.length+' wpisów do budżetu')}
 const catOpts=(income)=>income?B().incomeCats.map(c=>[c.id,c.name]):[['','— bez kategorii —'],...B().costCats.map(c=>[c.id,c.name])];
@@ -4637,7 +4638,7 @@ function vBank(el){
    h('tbody',null,...ui.rows.slice(0,400).map(r=>h('tr',null,
     h('td',null,h('input',{type:'checkbox',checked:r.on,onchange:e=>{r.on=e.target.checked;App.render()}})),
     h('td',null,r.date),h('td',null,r.title,r.dup?h('span',{class:'chip',style:{marginLeft:'6px'}},'duplikat'):null),
-    h('td',{style:{color:r.income?'var(--good,#30d158)':'inherit',whiteSpace:'nowrap'}},(r.income?'+':'−')+money(r.amount)),
+    h('td',{style:{color:r.income?'var(--good,#30d158)':'inherit',whiteSpace:'nowrap'}},(r.income?'+':'−')+(r.cur?r.amount.toFixed(2)+' '+r.cur:money(r.amount))),
     h('td',null,h('select',{onchange:e=>{r.cat=e.target.value}},...catOpts(r.income).map(([v,l])=>h('option',{value:v,selected:r.cat===v},l))))))))),
   ui.rows.length>400?h('p',{class:'small muted'},'Pokazano pierwsze 400 z '+ui.rows.length+' wierszy, importowane są tylko pokazane.'):null)) ;
  if(ui.rows.length>400)ui.rows.length=400}

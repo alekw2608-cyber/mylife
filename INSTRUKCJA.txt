@@ -436,3 +436,8 @@ CZĘŚĆ 84 (8.37)
 
 CZĘŚĆ 85 (8.38)
 - Ustawienia → Diagnostyka i pomoc techniczna: stan trybu offline, powiadomień, pamięci i OneDrive, ostatnie zablokowane połączenia i błędy, przycisk „Kopiuj raport”.
+
+
+CZĘŚĆ 86 (8.39)
+- Import wyciągów bankowych CSV: osobne kolumny Obciążenia/Uznania, wykrywanie separatora także po wstępie w pliku, waluta z pliku (np. EUR), kolumna „Tytuł” jako opis.
+- Naprawa: nierozpoznani sprzedawcy trafiali do kategorii Transport (przez dopasowanie pojedynczej litery „k”). Teraz zostają bez kategorii.
