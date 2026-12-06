@@ -487,3 +487,7 @@ CZĘŚĆ 95 (8.48)
 CZĘŚĆ 96 (8.49)
 - Majątek netto (Budżet → Majątek netto): konta + ręczne aktywa − kredyty − inne długi, zmiana w miesiącu i wykres z historią 12/24 miesięcy
 - Fundusze nie są liczone drugi raz (to część pieniędzy z kont)
+
+
+CZĘŚĆ 97 (8.50)
+- „Co nowego”: po aktualizacji aplikacja pokazuje listę zmian od ostatnio widzianej wersji (raz); listę można też otworzyć w Ustawieniach lub przez Ctrl+K → „Co nowego”
