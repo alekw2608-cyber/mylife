@@ -833,7 +833,7 @@ return{changed:t=>{App.log('Budżet: '+t);App.commit()},autoPost,B,base,rate,toB
 (()=>{
 const B=Budget.B,M=Budget;
 const ui={sel:null,mk:curMk(),tab:'overview',day:null,rep:{from:addMonths(curMk(),-5)+'-01',to:todayStr()},tx:{q:'',type:'',cat:'',method:'',need:''}};
-const TABS=[['overview','Przegląd'],['plan','Plan miesiąca'],['calendar','Kalendarz'],['tx','Transakcje'],['save','Cięcie kosztów'],['funds','Fundusze'],['accounts','Konta'],['bills','Rachunki i subskrypcje'],['goals','Cele'],['reports','Raporty']];
+const TABS=[['overview','Przegląd'],['plan','Plan miesiąca'],['calendar','Kalendarz'],['tx','Transakcje'],['save','Cięcie kosztów'],['funds','Fundusze'],['accounts','Konta'],['bills','Rachunki i subskrypcje'],['loans','Kredyty'],['goals','Cele'],['reports','Raporty']];
 const svB=App.keep('budget',ui,['tab'],{tab:TABS.map(t=>t[0])}),svT=App.keep('budget.tx',ui.tx,['type','cat','method','need']);
 Budget.openTab=t=>{ui.tab=t;ui.sel=null;svB();App.go('budget');App.render()};
 Budget.openTx=f=>{Object.assign(ui.tx,{q:'',type:'',cat:'',method:'',need:''},f||{});ui.tab='tx';ui.sel=null;svB();svT();App.render()};
@@ -1186,7 +1186,7 @@ function vReports(el){
 App.register({id:'budget',title:'Finanse i budżet',icon:'wallet',group:'Życie',order:10,
  render(el){
   el.append(h('div',{class:'row wrap',style:{margin:'0 0 14px'}},seg(TABS,ui.tab,v=>{ui.tab=v;svB();ui.sel=null;App.render()}),h('div',{class:'sp'}),['overview','plan'].includes(ui.tab)?monthNav():null));
-  ({overview:vOverview,plan:vPlan,calendar:vCalendar,tx:vTx,save:el=>Savings.render(el),funds:vFunds,accounts:vAccounts,bills:vBills,goals:vGoals,reports:vReports})[ui.tab](el)},
+  ({overview:vOverview,plan:vPlan,calendar:vCalendar,tx:vTx,save:el=>Savings.render(el),funds:vFunds,accounts:vAccounts,bills:vBills,loans:el=>Loans.render(el),goals:vGoals,reports:vReports})[ui.tab](el)},
  widgets:[
   {id:'bud-month',title:'Finanse – ten miesiąc',size:2,render(n){const r=M.calc(curMk()),a=M.accounts();
    n.append(h('div',{class:'grid',style:{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,130px),1fr))'}},[['Saldo',money(a.total),''],['Przychody',money(r.incEff),'good'],['Wydatki',money(r.costEff),''],['Zostaje',money(r.leftover),r.enough?'good':'bad']].map(([l,v,c])=>h('div',null,h('div',{class:'small muted'},l),h('div',{class:'num '+c,style:{fontSize:'20px',fontWeight:700}},v)))));
@@ -4475,7 +4475,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.40';App.ver=VER;let reg=null,upd=false;
+const VER='8.41';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -7172,6 +7172,51 @@ App.diagCard=()=>{const box=h('div',{class:'small',style:{marginTop:'8px'}},'Wcz
    h('div',{class:'tiny muted',style:{marginTop:'6px'}},'Raport nie zawiera Twoich danych ani haseł, tylko stan aplikacji i nazwy zablokowanych serwerów.'))});
  return h('div',{class:'card'},h('h3',null,'Diagnostyka i pomoc techniczna'),h('div',{class:'small muted',style:{marginTop:0}},'Sprawdź, czy działa tryb offline, powiadomienia i synchronizacja.'),d)};
 })();
+/* ===== Kredyty i raty (Budżet → Kredyty): harmonogram, ile zostało, symulacja nadpłaty ===== */
+const Loans=(()=>{
+const LS=()=>{const b=Budget.B();return b.loans||(b.loans=[])};
+const pad2=n=>String(n).padStart(2,'0'),dim=(y,m)=>new Date(y,m,0).getDate();
+const typeName=t=>t==='dec'?'raty malejące':'raty równe';
+function sched(L,optM){const P=+L.amount,n=Math.max(1,Math.round(+L.months)),r=(+L.rate||0)/1200,t=todayStr(),ym0=L.start.slice(0,7),day=+L.start.slice(8,10)||1;
+ const pmt=r===0?P/n:P*r/(1-Math.pow(1+r,-n));const ex={};(L.extras||[]).forEach(x=>{const k=x.date.slice(0,7);ex[k]=(ex[k]||0)+(+x.amount||0)});
+ const rows=[];let bal=P,tot=0;
+ for(let i=0;i<n+600&&bal>0.005;i++){const ym=addMonths(ym0,i),y=+ym.slice(0,4),m=+ym.slice(5),date=ym+'-'+pad2(Math.min(day,dim(y,m)));
+  const int=bal*r;let prin,pay;if(L.type==='dec'){prin=Math.min(P/n,bal)}else{prin=pmt-int;if(prin<=0)break}
+  const hasEx=Object.keys(ex).length>0||optM>0;if(prin>bal||(i===n-1&&!hasEx))prin=bal;pay=prin+int;
+  let x=(ex[ym]||0)+(optM>0&&date>t?optM:0);x=Math.min(x,bal-prin);if(x<0)x=0;bal=Math.max(0,bal-prin-x);tot+=int;
+  rows.push({i:i+1,date,pay,int,prin,ex:x,bal:bal<0.005?0:bal})}
+ return{rows,interest:tot,pmt,end:rows.length?rows[rows.length-1].date:L.start}}
+function state(L){const s=sched(L,0),t=todayStr(),paid=s.rows.filter(r=>r.date<=t),next=s.rows.find(r=>r.date>t);
+ const left=paid.length?paid[paid.length-1].bal:+L.amount;return{...s,left,next,paidN:paid.length,pct:Math.max(0,Math.min(100,(1-left/(+L.amount))*100)),done:!next&&s.rows.length&&left<0.005}}
+const fmtRate=x=>(+x).toLocaleString('pl-PL',{maximumFractionDigits:2})+'%';
+function form(L){const isNew=!L;formModal({title:isNew?'Nowy kredyt':'Edytuj kredyt',values:L||{name:'',amount:'',rate:'',months:'',start:todayStr(),type:'annuity'},
+ fields:[{k:'name',label:'Nazwa',req:true,placeholder:'np. Kredyt hipoteczny, Raty za telefon'},{k:'amount',label:'Kwota kredytu ('+Budget.base()+')',type:'number',req:true,min:1},
+  {k:'rate',label:'Oprocentowanie roczne (%)',type:'number',min:0,max:100,step:'0.01',hint:'0 dla rat bez odsetek.'},{k:'months',label:'Liczba rat',type:'number',req:true,min:1,max:600},
+  {k:'start',label:'Data pierwszej raty',type:'date',req:true},{k:'type',label:'Rodzaj rat',type:'select',options:[{v:'annuity',l:'Równe (annuitetowe)'},{v:'dec',l:'Malejące'}]}],
+ onSubmit:o=>{o={name:o.name.trim(),amount:+o.amount,rate:+o.rate||0,months:Math.round(+o.months),start:o.start,type:o.type};if(isNew)LS().push({id:uid(),extras:[],...o});else Object.assign(L,o);Budget.changed('kredyt: '+o.name)}})}
+function extraForm(L){formModal({title:'Nadpłata kredytu',values:{date:todayStr(),amount:''},fields:[{k:'date',label:'Data nadpłaty',type:'date',req:true},{k:'amount',label:'Kwota nadpłaty ('+Budget.base()+')',type:'number',req:true,min:1,hint:'Nadpłata skraca okres kredytu przy tej samej racie.'}],
+ onSubmit:o=>{(L.extras=L.extras||[]).push({date:o.date,amount:+o.amount});Budget.changed('nadpłata kredytu: '+L.name)}})}
+function table(L){const s=sched(L,0),t=todayStr();
+ const body=h('div',{style:{maxHeight:'60vh',overflow:'auto'}},h('table',{class:'tbl',style:{width:'100%',minWidth:'420px'}},h('thead',null,h('tr',null,['Nr','Data','Rata','Odsetki','Kapitał','Zostaje'].map(x=>h('th',null,x)))),
+  h('tbody',null,...s.rows.map(r=>h('tr',{style:{opacity:r.date<=t?.55:1}},h('td',null,r.i),h('td',null,dLabel(r.date)),h('td',null,money(r.pay+r.ex)),h('td',null,money(r.int)),h('td',null,money(r.prin+r.ex)+(r.ex?' (w tym nadpłata)':'')),h('td',null,money(r.bal)))))));
+ const c=modal({title:'Harmonogram: '+L.name,wide:true,body,actions:[btn('Zamknij',()=>c())]})}
+function sim(L){const base=sched(L,0);const inp=h('input',{type:'number',min:'0',step:'10',value:'200','aria-label':'Dodatkowa kwota miesięcznie',style:{maxWidth:'120px'}}),out=h('div',{style:{marginTop:'10px'}});
+ const calc=()=>{const x=+inp.value||0,s=sched(L,x),saved=base.interest-s.interest,months=base.rows.length-s.rows.length;out.textContent='';out.append(h('div',null,'Koniec spłaty: ',h('b',null,dLabel(s.end)),months>0?' (o '+months+' mies. wcześniej)':''),h('div',null,'Odsetki razem: ',h('b',null,money(s.interest))),h('div',{class:saved>0?'good':''},'Oszczędzasz na odsetkach: ',h('b',null,money(Math.max(0,saved)))))};
+ inp.oninput=calc;calc();const c=modal({title:'Co jeśli nadpłacę co miesiąc? '+L.name,body:h('div',null,h('div',{class:'row',style:{gap:'8px',alignItems:'center'}},'Dodatkowo co miesiąc',inp,Budget.base()),out,h('p',{class:'small muted',style:{marginBottom:0}},'Symulacja liczy od najbliższej raty, przy niezmienionej racie. To szacunek, a nie oferta banku.')),actions:[btn('Zamknij',()=>c())]})}
+function toBill(L,s){const rec=Budget.B().recurring;if(L.billId&&rec.some(r=>r.id===L.billId)){toast('Rata jest już w Rachunkach');return}const nx=s.next||s.rows[0];const b={id:uid(),paid:{},kind:'bill',name:'Rata: '+L.name,amount:Math.round(((nx?nx.pay:s.pmt))*100)/100,cur:Budget.base(),cycle:'monthly',date:nx?nx.date:L.start,day:+L.start.slice(8,10),catId:'',remind:3,auto:false,active:true};rec.push(b);L.billId=b.id;toast('Dodano do Rachunków i subskrypcji');Budget.changed('rata kredytu w rachunkach: '+L.name)}
+function render(el){const list=LS();
+ el.append(h('div',{class:'row wrap',style:{justifyContent:'space-between',gap:'8px',marginBottom:'12px'}},h('div',null,h('h3',{style:{margin:0}},'Kredyty i raty'),h('div',{class:'small muted'},'Ile jeszcze zostało, kiedy koniec i ile zaoszczędzisz nadpłatą.')),btn('Dodaj kredyt',()=>form(null),'primary','plus')));
+ if(!list.length){el.append(empty('Brak kredytów','Dodaj kredyt lub raty (np. za telefon), a zobaczysz harmonogram i symulację nadpłaty.'));return}
+ const T=sum(list.map(state),s=>s.left);
+ if(list.length>1)el.append(h('div',{class:'card',style:{marginBottom:'12px'}},h('div',{class:'small muted'},'Łącznie zostało do spłaty'),h('b',{class:'num',style:{fontSize:'22px'}},money(T))));
+ list.forEach(L=>{const s=state(L),kp=(a,b)=>h('div',null,h('div',{class:'small muted'},a),h('b',{class:'num'},b));
+  el.append(h('div',{class:'card',style:{marginBottom:'12px'}},
+   h('div',{class:'row wrap',style:{justifyContent:'space-between',gap:'8px'}},h('h3',{style:{margin:0}},L.name),h('span',{class:'chip'},money(L.amount)+' · '+fmtRate(L.rate)+' · '+typeName(L.type))),
+   h('div',{class:'row wrap',style:{gap:'22px',margin:'10px 0'}},kp('Zostało do spłaty',money(s.left)),kp(s.done?'Status':'Najbliższa rata',s.done?'spłacony':(s.next?money(s.next.pay)+' · '+dLabel(s.next.date):'—')),kp('Koniec spłaty',dLabel(s.end)),kp('Odsetki razem',money(s.interest))),
+   h('div',{html:Chart.bar(s.pct,'','Spłacono')}),h('div',{class:'small muted',style:{margin:'4px 0 10px'}},'Spłacono '+Math.round(s.pct)+'% (rat: '+s.paidN+' z '+s.rows.length+'). Zakładam, że raty płacisz terminowo.'+((L.extras||[]).length?' Nadpłaty: '+L.extras.length+'.':'')),
+   h('div',{class:'row wrap',style:{gap:'8px'}},btn('Harmonogram',()=>table(L),'sm'),btn('Nadpłata',()=>extraForm(L),'sm'),btn('Symulacja',()=>sim(L),'sm'),btn('Dodaj ratę do rachunków',()=>toBill(L,s),'sm ghost'),btn('Edytuj',()=>form(L),'sm ghost'),btn('Usuń',()=>confirmBox('Usunąć kredyt „'+L.name+'”?',()=>{list.splice(list.indexOf(L),1);Budget.changed('usunięto kredyt')}),'sm ghost'))))})}
+App.notifiers.push(()=>{const out=[];try{LS().forEach(L=>{if(L.billId)return;const s=state(L);if(!s.next)return;const d=Math.round((new Date(s.next.date)-new Date(todayStr()))/864e5);if(d>=0&&d<=3)out.push({lvl:d<=1?'warn':'info',text:'Rata kredytu „'+L.name+'”: '+money(s.next.pay)+(d===0?' dziś':d===1?' jutro':' za '+d+' dni')+'.'})})}catch(e){}return out});
+return{render,sched,state}})();
 /* ===== Tylko jako zainstalowana aplikacja: w zwykłej karcie przeglądarki pokazujemy instrukcję instalacji ===== */
 (()=>{
 const web=/^https?:/.test(location.protocol);if(!web)return;

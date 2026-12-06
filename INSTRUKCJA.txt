@@ -445,3 +445,7 @@ CZĘŚĆ 86 (8.39)
 
 CZĘŚĆ 87 (8.40)
 - Budżet → Transakcje: przycisk „Podziel na kategorie” rozdziela jeden wydatek (np. zakupy z paragonu) na kilka kategorii, suma musi się zgadzać; możliwe cofnięcie z historii.
+
+
+CZĘŚĆ 88 (8.41)
+- Budżet → Kredyty: lista kredytów i rat z harmonogramem (raty równe i malejące), pozostałą kwotą, końcem spłaty, sumą odsetek, nadpłatami i symulacją „co jeśli nadpłacę co miesiąc”. Rata może trafić do Rachunków i subskrypcji, a przypomnienie o racie pojawia się 3 dni wcześniej.
