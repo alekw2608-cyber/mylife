@@ -515,3 +515,8 @@ CZĘŚĆ 102 (8.55)
 - Powiadomienia: aplikacja sama pyta o zgodę (okno w aplikacji → systemowe okienko telefonu), bez szukania ustawień. Pyta najwyżej 3 razy, co tydzień, można wybrać „Nie pytaj więcej”; w demo i po odmowie w systemie nie nagabuje
 - Po włączeniu przychodzi powiadomienie potwierdzające; po odmowie w Ustawieniach są kroki odblokowania dla Androida, iPhone’a i komputera
 - Okna wyskakujące (Co nowego, podsumowanie tygodnia) nie zakłócają automatycznych testów
+
+
+CZĘŚĆ 103 (8.56)
+- Biometria: opcja „Pytaj o biometrię od razu po otwarciu ekranu blokady” (Ustawienia → Bezpieczeństwo); anulowanie pytania nie pokazuje błędu, a przycisk zostaje
+- Szybszy start: dwa przeglądy interfejsu przy uruchomieniu nie wymuszają już kosztownego przeliczania układu
