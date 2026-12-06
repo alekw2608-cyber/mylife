@@ -491,3 +491,8 @@ CZĘŚĆ 96 (8.49)
 
 CZĘŚĆ 97 (8.50)
 - „Co nowego”: po aktualizacji aplikacja pokazuje listę zmian od ostatnio widzianej wersji (raz); listę można też otworzyć w Ustawieniach lub przez Ctrl+K → „Co nowego”
+
+
+CZĘŚĆ 98 (8.51)
+- Budżet → Raporty → „Do odliczenia”: wpis możesz oznaczyć jako Darowiznę, Leczenie, Edukację, Koszty pracy lub Inne (pole „Do rozliczenia rocznego”); zestawienie roczne z sumami, informacją o paragonach, eksportem CSV i PDF
+- Transakcje: filtr i zbiorcze oznaczanie wpisów „do rozliczenia”
