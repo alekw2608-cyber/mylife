@@ -679,7 +679,7 @@ App.register({id:'settings',title:'Ustawienia',icon:'settings',group:'System',or
     h('div',{class:'small',style:{marginBottom:'10px'}},'Ostatnia kopia: ',s.lastBackup?h('b',null,dLabel(s.lastBackup.slice(0,10))):h('b',{class:'warn'},'jeszcze nie wykonano')),
     h('div',{class:'row wrap'},btn('Pobierz kopię (JSON)',()=>{App.exportJSON();App.render();toast('Kopia pobrana')},'primary','download'),btn('Wczytaj kopię',()=>App.pickImport(),'','upload'))),
    App.securityCard?App.securityCard():null,
-   App.installCard?App.installCard():null,App.modeCard?App.modeCard():null,App.helpCard?App.helpCard():null,App.updateCard?App.updateCard():null,App.odCard?App.odCard():null,App.notifCard?App.notifCard():null,App.histCard?App.histCard():null,App.diagCard?App.diagCard():null,
+   App.installCard?App.installCard():null,App.modeCard?App.modeCard():null,App.helpCard?App.helpCard():null,App.updateCard?App.updateCard():null,App.odCard?App.odCard():null,App.notifCard?App.notifCard():null,App.histCard?App.histCard():null,App.trashCard?App.trashCard():null,App.diagCard?App.diagCard():null,
    App.tabsCard?App.tabsCard():null,App.backupCard?App.backupCard():null,App.spaceCard?App.spaceCard():null,App.tourCard?App.tourCard():null,
    h('div',{class:'card'},h('h3',null,'Tryb i usuwanie'),
     h('div',{class:'col'},
@@ -4493,7 +4493,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.44';App.ver=VER;let reg=null,upd=false;
+const VER='8.45';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -7265,6 +7265,34 @@ function render(el){const list=LS();
    h('div',{class:'row wrap',style:{gap:'8px'}},btn('Harmonogram',()=>table(L),'sm'),btn('Nadpłata',()=>extraForm(L),'sm'),btn('Symulacja',()=>sim(L),'sm'),btn('Dodaj ratę do rachunków',()=>toBill(L,s),'sm ghost'),btn('Edytuj',()=>form(L),'sm ghost'),btn('Usuń',()=>confirmBox('Usunąć kredyt „'+L.name+'”?',()=>{list.splice(list.indexOf(L),1);Budget.changed('usunięto kredyt')}),'sm ghost'))))})}
 App.notifiers.push(()=>{const out=[];try{LS().forEach(L=>{if(L.billId)return;const s=state(L);if(!s.next)return;const d=Math.round((new Date(s.next.date)-new Date(todayStr()))/864e5);if(d>=0&&d<=3)out.push({lvl:d<=1?'warn':'info',text:'Rata kredytu „'+L.name+'”: '+money(s.next.pay)+(d===0?' dziś':d===1?' jutro':' za '+d+' dni')+'.'})})}catch(e){}return out});
 return{render,sched,state}})();
+/* ===== Kosz: usunięte wpisy, zadania, notatki i inne elementy przez 30 dni można przywrócić (Ustawienia → Kosz) ===== */
+(()=>{
+const DAYS=30,MAX=150,BULK=25;
+const LAB={'budget.entries':'Wpis budżetu','budget.recurring':'Rachunek / subskrypcja','budget.loans':'Kredyt','tasks.items':'Zadanie','kb.notes':'Notatka','notepad.notes':'Notatka','goals.items':'Cel','inv.items':'Przedmiot','people.people':'Osoba','home.chores':'Obowiązek domowy','fashion.items':'Ubranie','food.recipes':'Przepis','travel.trips':'Podróż','cards.decks':'Talia fiszek','cards.cards':'Fiszka','map.pins':'Pinezka','calendar.events':'Wydarzenie','habits.items':'Nawyk','health.meds':'Lek','health.visits':'Wizyta','study.tasks':'Zadanie nauki','study.exams':'Egzamin','car.fuel':'Tankowanie','car.costs':'Koszt auta','car.dues':'Termin auta','car.trips':'Trasa','car.drivers':'Kierowca','car.cars':'Samochód'};
+let prev=null,lastDb=null;
+const cols=()=>{const o={},db=App.db;if(!db)return o;for(const m in db){if(m==='trash'||m==='settings'||!db[m]||typeof db[m]!=='object'||Array.isArray(db[m]))continue;for(const k in db[m]){const v=db[m][k];if(Array.isArray(v))o[m+'.'+k]=v.slice()}}return o};
+const T=()=>Array.isArray(App.db.trash)?App.db.trash:(App.db.trash=[]);
+function scan(){try{const db=App.db;if(!db||!App.key&&App.mode==='locked')return;
+ const cur=cols();if(db!==lastDb){lastDb=db;prev=cur;prune();return}
+ const out=[];for(const p in prev){const a=cur[p];if(!a||a.length>=prev[p].length)continue;const ids=new Set(a.map(x=>x&&x.id));prev[p].forEach(x=>{if(x&&typeof x==='object'&&x.id&&!ids.has(x.id))out.push({p,x})})}
+ if(out.length&&out.length<=BULK){const t=T(),now=Date.now();out.forEach(o=>{if(!t.some(z=>z.k===o.p&&z.id===o.x.id))t.push({k:o.p,id:o.x.id,item:o.x,t:now})})}
+ /* element wrócił na miejsce (np. cofnięcie): usuń z kosza */
+ if(Array.isArray(db.trash)&&db.trash.length){const ids={};for(const p in cur)ids[p]=new Set(cur[p].map(x=>x&&x.id));db.trash=db.trash.filter(z=>!(ids[z.k]&&ids[z.k].has(z.id)))}
+ prune();prev=cur}catch(e){console.error('kosz',e)}}
+function prune(){const db=App.db;if(!db||!Array.isArray(db.trash))return;const lim=Date.now()-DAYS*864e5;db.trash=db.trash.filter(z=>z.t>=lim).slice(-MAX)}
+const c0=App.commit;App.commit=function(){scan();return c0.apply(this,arguments)};
+/* stan wyjściowy zapamiętujemy przy pierwszym renderze po wejściu (inaczej pierwsze usunięcie po zalogowaniu byłoby pominięte) */
+const r0=App.render;App.render=function(){try{if(App.db&&App.db!==lastDb){lastDb=App.db;prev=cols()}}catch(e){}return r0.apply(this,arguments)};
+function title(z){const it=z.item;let s=it.title||it.name||it.text||it.q||it.label||it.drug||it.party||'(bez nazwy)';s=String(s).slice(0,60);if(it.amount!=null&&!isNaN(+it.amount))s+=' · '+money(+it.amount,it.cur);return s}
+function restore(z){const [m,k]=z.k.split('.');const arr=App.db[m]&&App.db[m][k];if(!Array.isArray(arr)){toast('Nie można przywrócić: brak modułu');return}
+ if(!arr.some(x=>x&&x.id===z.id))arr.push(z.item);App.db.trash=App.db.trash.filter(x=>x!==z);prev=cols();App.log&&App.log('Przywrócono z kosza: '+title(z));App.commit();toast('Przywrócono: '+title(z))}
+App.trashCard=()=>{const list=(App.db&&Array.isArray(App.db.trash)?App.db.trash:[]).slice().sort((a,b)=>b.t-a.t);
+ const d=h('details',null,h('summary',{style:{cursor:'pointer',fontWeight:600}},'Kosz'+(list.length?' ('+list.length+')':'')),h('div',{style:{marginTop:'8px'}},
+  h('div',{class:'small muted',style:{marginBottom:'8px'}},'Usunięte elementy zostają tu '+DAYS+' dni. Zdjęcia paragonów i załączniki mogą nie wrócić razem z elementem.'),
+  ...(list.length?list.slice(0,40).map(z=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},title(z)),h('div',{class:'small muted'},(LAB[z.k]||z.k)+' · usunięto '+new Date(z.t).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'}))),btn('Przywróć',()=>restore(z),'sm'))):[h('div',{class:'small muted'},'Kosz jest pusty.')]),
+  list.length?h('div',{style:{marginTop:'10px'}},btn('Opróżnij kosz',()=>confirmBox('Trwale usunąć wszystko z kosza?',()=>{App.db.trash=[];App.commit()}),'sm ghost')):null));
+ return h('div',{class:'card'},h('h3',null,'Kosz'),h('div',{class:'small muted',style:{marginTop:0}},'Pomyłkowo usunięty wpis, zadanie lub notatkę możesz przywrócić.'),d)};
+})();
 /* ===== Tylko jako zainstalowana aplikacja: w zwykłej karcie przeglądarki pokazujemy instrukcję instalacji ===== */
 (()=>{
 const web=/^https?:/.test(location.protocol);if(!web)return;
