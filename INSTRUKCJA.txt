@@ -468,3 +468,8 @@ CZĘŚĆ 91 (8.44)
 CZĘŚĆ 92 (8.45)
 - Kosz: usunięte wpisy, zadania, notatki i inne elementy można przywrócić przez 30 dni (Ustawienia → Kosz)
 - Operacje masowe (np. czyszczenie danych) nie trafiają do kosza
+
+
+CZĘŚĆ 93 (8.46)
+- Szybkie odblokowanie biometrią (opcjonalne, domyślnie wyłączone): odcisk palca / twarz zamiast wpisywania hasła, oparte na WebAuthn PRF – hasło nie jest zapisane jawnie
+- Zmiana hasła i nieaktualny zapis automatycznie wyłączają biometrię

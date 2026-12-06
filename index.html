@@ -530,7 +530,7 @@ const App={
  forcePw(id){formModal({title:'Ustaw hasło do konta „'+this.accName(id)+'”',values:{},hint:'Każde konto wymaga hasła. Dane tego konta zostaną zaszyfrowane. Hasła nie da się odzyskać.',fields:this.pwFields(),submit:'Ustaw hasło i wejdź',onSubmit:o=>{let db=null;try{db=JSON.parse(localStorage.getItem('zycie.v1.'+id)||'null')}catch(e){}if(db&&db.enc){toast('Dane są już zaszyfrowane');return false}(async()=>{await this.mkKey(o.p1);const code=await this.newRecovery(o.p1);this.enter(id,db||this.baseDb());this.showRecovery(code)})()}})},
  renameAccount(id){const A=this.accounts(),a=A.find(x=>x.id===id);if(!a)return;formModal({title:'Zmień nazwę konta',values:{name:a.name},fields:[{k:'name',label:'Nazwa konta',req:true}],onSubmit:o=>{const nm=o.name.trim();if(A.some(x=>x!==a&&x.name.toLowerCase()===nm.toLowerCase())){toast('Konto o takiej nazwie już istnieje');return false}a.name=nm;this.saveAccounts(A);this.start()}})},
  deleteAccount(id){const a=this.accounts().find(x=>x.id===id);if(!a)return;let env=null;try{const o=JSON.parse(localStorage.getItem('zycie.v1.'+id)||'null');if(o&&o.enc)env=o}catch(e){}
-  const wipe=()=>{localStorage.removeItem('zycie.v1.'+id);try{Blobs.dropAccount(id)}catch(e){}this.saveAccounts(this.accounts().filter(x=>x.id!==id));toast('Konto usunięte');this.start()};
+  const wipe=()=>{localStorage.removeItem('zycie.v1.'+id);try{localStorage.removeItem('mylife.bio.'+id)}catch(e){}try{Blobs.dropAccount(id)}catch(e){}this.saveAccounts(this.accounts().filter(x=>x.id!==id));toast('Konto usunięte');this.start()};
   if(!env){confirmBox('Konto „'+a.name+'” nie ma jeszcze hasła. Zostanie trwale usunięte wraz z danymi.',wipe,{yes:'Usuń konto'});return}
   formModal({title:'Usuń konto „'+a.name+'”',values:{},hint:'Konto i wszystkie jego dane zostaną trwale usunięte z tej przeglądarki. Tej operacji nie można cofnąć. Aby potwierdzić, wpisz hasło do konta.',fields:[{k:'pw',label:'Hasło do konta',type:'password',req:true}],submit:'Usuń konto',onSubmit:o=>{(async()=>{try{const k=await Crypt.derive(o.pw,Crypt.unb(env.s),env.iter);await Crypt.open(k,env)}catch(e){toast('Nieprawidłowe hasło. Konto nie zostało usunięte.');return}wipe()})()}})},
  async logout(){clearTimeout(this._t);if(this.db){this.save(true);await this._p}this.onLock.forEach(f=>{try{f()}catch(e){}});this.db=null;this.key=null;this.rec=null;this.mode=null;$('#view').innerHTML='';$('#nav').classList.remove('open');$('#demo-banner').hidden=true;location.hash='';this.start()},
@@ -540,9 +540,9 @@ const App={
   const LK='mylife.fail.'+mode,rd=()=>{try{return JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){return{}}},wr=o=>{try{o.n||o.until?localStorage.setItem(LK,JSON.stringify(o)):localStorage.removeItem(LK)}catch(e){}};
   let tk=null;const wait=()=>{const L=rd(),left=Math.ceil(((L.until||0)-Date.now())/1000);if(left>0){err.textContent='Za dużo błędnych prób. Spróbuj ponownie za '+left+' s.';if(!tk)tk=setInterval(wait,500);return left}if(tk){clearInterval(tk);tk=null;err.textContent='';if(L.until)wr({n:0})}return 0};
   setTimeout(wait,0);
-  const go=async()=>{if(!pw.value)return;if(wait())return;err.textContent='';{const b0=s.querySelector('button[type=submit]');if(b0){if(b0.disabled)return;b0.disabled=true;b0.textContent='Odblokowuję…'}}try{const key=await Crypt.derive(pw.value,Crypt.unb(env.s),env.iter);const db=await Crypt.open(key,env);await Blobs.hydrate(db,{mode,key});this.key=key;this.salt=env.s;this.iter=env.iter;this.rec=env.rec||null;wr({n:0});if(tk){clearInterval(tk);tk=null}this.enter(mode,db);this.noteLogin(mode);if(!env.rec)this.autoRecovery(pw.value);else if((env.iter||0)<Crypt.ITER)this.upgradeKdf(pw.value)}catch(e){{const b1=s.querySelector('button[type=submit]');if(b1){b1.disabled=false;b1.textContent='Odblokuj'}}try{const fk='mylife.failLog.'+mode,fa=JSON.parse(localStorage.getItem(fk)||'[]');fa.push(Date.now());localStorage.setItem(fk,JSON.stringify(fa.slice(-20)))}catch(e2){}const L=rd();L.n=(L.n||0)+1;if(L.n>=4){wr({n:0,until:Date.now()+60000});wait()}else{wr(L);err.textContent='Nieprawidłowe hasło. Pozostało prób: '+(4-L.n)+'.';pw.select()}}};
+  const go=async(pv,bio)=>{const P=typeof pv==='string'?pv:pw.value;if(!P)return;if(wait())return;err.textContent='';{const b0=s.querySelector('button[type=submit]');if(b0){if(b0.disabled)return;b0.disabled=true;b0.textContent='Odblokowuję…'}}try{const key=await Crypt.derive(P,Crypt.unb(env.s),env.iter);const db=await Crypt.open(key,env);await Blobs.hydrate(db,{mode,key});this.key=key;this.salt=env.s;this.iter=env.iter;this.rec=env.rec||null;wr({n:0});if(tk){clearInterval(tk);tk=null}this.enter(mode,db);this.noteLogin(mode);if(!env.rec)this.autoRecovery(P);else if((env.iter||0)<Crypt.ITER)this.upgradeKdf(P)}catch(e){{const b1=s.querySelector('button[type=submit]');if(b1){b1.disabled=false;b1.textContent='Odblokuj'}}if(bio){App.bioDrop&&App.bioDrop(mode);err.textContent='Zapisane hasło nie pasuje (zostało zmienione?). Zaloguj się hasłem i włącz szybkie odblokowanie ponownie.';return}try{const fk='mylife.failLog.'+mode,fa=JSON.parse(localStorage.getItem(fk)||'[]');fa.push(Date.now());localStorage.setItem(fk,JSON.stringify(fa.slice(-20)))}catch(e2){}const L=rd();L.n=(L.n||0)+1;if(L.n>=4){wr({n:0,until:Date.now()+60000});wait()}else{wr(L);err.textContent='Nieprawidłowe hasło. Pozostało prób: '+(4-L.n)+'.';pw.select()}}};
   s.append(h('div',{class:'start-box'},h('div',{class:'brand',style:{justifyContent:'center',fontSize:'20px'}},h('i',null,h('img',{src:window.MYLIFE_LOGO||'icon-192.png',alt:''})),'MyLife App'),h('h1',null,'Dane są zablokowane'),h('p',null,'Podaj hasło, aby odszyfrować dane ('+(mode==='demo'?'wersja demo':'konto „'+this.accName(mode)+'”')+').'),
-   h('form',{onsubmit:e=>{e.preventDefault();go()},style:{maxWidth:'320px',margin:'0 auto'}},pw,err,h('button',{class:'btn primary',type:'submit',style:{width:'100%'}},'Odblokuj')),
+   h('form',{onsubmit:e=>{e.preventDefault();go()},style:{maxWidth:'320px',margin:'0 auto'}},pw,err,h('button',{class:'btn primary',type:'submit',style:{width:'100%'}},'Odblokuj'),App.bioUnlockBtn?App.bioUnlockBtn(mode,go,err):''),
    h('p',{class:'small muted',style:{marginTop:'22px'}},'Nie pamiętasz hasła? ',h('a',{href:'#',onclick:e=>{e.preventDefault();this.recoverUI(mode,env)}},'Użyj kodu odzyskiwania'),'. Bez hasła i bez kodu danych nie da się odzyskać, a konto można usunąć tylko po podaniu hasła. ',h('a',{href:'#',onclick:e=>{e.preventDefault();this.key=null;this.start()}},'Wróć do wyboru konta'))));setTimeout(()=>pw.focus(),30)},
  async lock(){if(!this.key)return;clearTimeout(this._t);this.save(true);await this._p;const mode=this.mode;let env=null;try{env=JSON.parse(localStorage.getItem('zycie.v1.'+mode))}catch(e){}
   if(!env||!env.enc){toast('Nie udało się zablokować – zapis niepełny');return}this.onLock.forEach(f=>{try{f()}catch(e){}});this.db=null;this.key=null;$('#view').innerHTML='';this.unlockUI(mode,env)},
@@ -2954,7 +2954,7 @@ let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hid
 setInterval(()=>{if(App.key&&App.db){const m=App.db.settings.autoLock||0;if(m&&Date.now()-last>m*60000)App.lock()}},10000);
 async function verify(pw){try{const k=await Crypt.derive(pw,Crypt.unb(App.salt),App.iter);await Crypt.open(k,JSON.parse(localStorage.getItem('zycie.v1.'+App.mode)));return k}catch(e){return null}}
 const pwFields=(withOld)=>[...(withOld?[{k:'old',label:'Obecne hasło',type:'password',req:true}]:[]),{k:'p1',label:'Nowe hasło (min. 8 znaków)',type:'password',req:true,meter:true,validate:(v,all)=>v.length<8?'Minimum 8 znaków':(withOld&&all&&all.old===v?'Nowe hasło musi być inne niż obecne':'')},{k:'p2',label:'Powtórz nowe hasło',type:'password',req:true,validate:(v,all)=>all&&all.p1!==v?'Hasła nie są takie same':''}];
-async function setPass(p){const oldKey=App.key,bm=App.mode;App.salt=Crypt.b64(Crypt.rand(16));App.iter=Crypt.ITER;App.key=await Crypt.derive(p,Crypt.unb(App.salt),App.iter);if(oldKey){try{await Blobs.rekey(bm,oldKey,App.key)}catch(e){console.error(e)}}const code=await App.newRecovery(p);App.save(true);await App._p;App.showRecovery(code)}
+async function setPass(p){const oldKey=App.key,bm=App.mode;try{window.Bio&&Bio.drop(bm)}catch(e){}App.salt=Crypt.b64(Crypt.rand(16));App.iter=Crypt.ITER;App.key=await Crypt.derive(p,Crypt.unb(App.salt),App.iter);if(oldKey){try{await Blobs.rekey(bm,oldKey,App.key)}catch(e){console.error(e)}}const code=await App.newRecovery(p);App.save(true);await App._p;App.showRecovery(code)}
 App.verifyPw=async pw=>!!(App.key&&await verify(pw));
 App.securityCard=()=>{
  if(App.mode==='demo')return null;
@@ -2977,6 +2977,7 @@ App.securityCard=()=>{
   c.append(h('p',{class:'small',style:{marginTop:0}},h('span',{class:'chip good'},'Włączone'),' ',h('span',{class:'chip '+(App.rec?'good':'warn')},App.rec?'kod odzyskiwania jest':'brak kodu odzyskiwania'),' Dane zapisane w tej przeglądarce są zaszyfrowane. Kopia JSON pobrana z tego trybu również jest zaszyfrowana (do odczytu potrzebne jest hasło).'),
    h('div',{class:'field'},h('label',{for:'lh'},'Blokada po wyjściu z aplikacji'),(()=>{const s=h('select',{id:'lh',onchange:e=>{App.db.settings.lockHide=+e.target.value;App.save();toast('Zapisano')}},[[0,'Wyłączona'],[1,'Po 1 minucie w tle'],[5,'Po 5 minutach w tle'],[15,'Po 15 minutach w tle']].map(m=>h('option',{value:m[0]},m[1])));s.value=App.db.settings.lockHide||0;return s})(),h('div',{class:'tiny muted'},'Gdy przełączysz się na inną aplikację lub kartę na dłużej niż wybrany czas, po powrocie trzeba będzie podać hasło.')),
    h('div',{class:'field'},h('label',{for:'al'},'Automatyczna blokada po bezczynności'),(()=>{const s=h('select',{id:'al',onchange:e=>{App.db.settings.autoLock=+e.target.value;App.save();toast('Zapisano')}},MINS.map(m=>h('option',{value:m[0]},m[1])));s.value=App.db.settings.autoLock||0;return s})()),
+   App.bioBlock?App.bioBlock():'',
    logCard(),
    h('div',{class:'row wrap'},btn('Zablokuj teraz',()=>App.lock(),'primary','key'),
     btn(App.rec?'Nowy kod odzyskiwania':'Wygeneruj kod odzyskiwania',()=>formModal({title:'Nowy kod odzyskiwania',hint:'Poprzedni kod przestanie działać. Podaj hasło, aby potwierdzić.',fields:[{k:'old',label:'Hasło do konta',type:'password',req:true}],submit:'Wygeneruj',onSubmit:o=>{verify(o.old).then(async k=>{if(!k){toast('Nieprawidłowe hasło');return}const code=await App.newRecovery(o.old);App.save(true);await App._p;App.render();App.showRecovery(code)})}}),'sm'),
@@ -4493,7 +4494,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.45';App.ver=VER;let reg=null,upd=false;
+const VER='8.46';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -7293,6 +7294,51 @@ App.trashCard=()=>{const list=(App.db&&Array.isArray(App.db.trash)?App.db.trash:
   list.length?h('div',{style:{marginTop:'10px'}},btn('Opróżnij kosz',()=>confirmBox('Trwale usunąć wszystko z kosza?',()=>{App.db.trash=[];App.commit()}),'sm ghost')):null));
  return h('div',{class:'card'},h('h3',null,'Kosz'),h('div',{class:'small muted',style:{marginTop:0}},'Pomyłkowo usunięty wpis, zadanie lub notatkę możesz przywrócić.'),d)};
 })();
+/* ===== Szybkie odblokowanie biometrią (WebAuthn + rozszerzenie PRF) =====
+   Opcjonalne, domyślnie wyłączone. Hasło jest przechowywane na tym urządzeniu wyłącznie zaszyfrowane kluczem,
+   który potrafi wygenerować tylko czytnik biometryczny / blokada ekranu (WebAuthn PRF). Bez PRF funkcja się nie włączy,
+   bo zapisanie hasła w inny sposób osłabiłoby szyfrowanie. */
+const Bio=(()=>{
+const K=m=>'mylife.bio.'+m,TE=new TextEncoder(),TD=new TextDecoder();
+const rd=m=>{try{const o=JSON.parse(localStorage.getItem(K(m))||'null');return o&&o.cid&&o.s&&o.iv&&o.c?o:null}catch(e){return null}};
+const has=m=>!!rd(m);
+const drop=m=>{try{localStorage.removeItem(K(m))}catch(e){}};
+const can=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext&&window.crypto&&crypto.subtle);
+async function aes(sec,usage){const k=await crypto.subtle.importKey('raw',sec,'HKDF',false,['deriveKey']);return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:TE.encode('mylife-bio-v1')},k,{name:'AES-GCM',length:256},false,usage)}
+const first=r=>{const p=r&&r.getClientExtensionResults&&r.getClientExtensionResults().prf;return p&&p.results&&p.results.first?new Uint8Array(p.results.first):null};
+async function secret(cid,salt){
+ const a=await navigator.credentials.get({publicKey:{challenge:Crypt.rand(32),rpId:location.hostname,allowCredentials:[{type:'public-key',id:cid}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
+ const s=first(a);if(!s)throw new Error('noprf');return s}
+async function enroll(mode,pw){
+ const salt=Crypt.rand(32);
+ const cred=await navigator.credentials.create({publicKey:{rp:{name:'MyLife App',id:location.hostname},user:{id:Crypt.rand(16),name:'mylife-'+mode,displayName:'MyLife App'},challenge:Crypt.rand(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
+ const ex=cred.getClientExtensionResults&&cred.getClientExtensionResults().prf;
+ if(!ex||ex.enabled===false)throw new Error('noprf');
+ const cid=new Uint8Array(cred.rawId);
+ const sec=first(cred)||await secret(cid,salt);
+ const key=await aes(sec,['encrypt']),iv=Crypt.rand(12);
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,TE.encode(pw));
+ localStorage.setItem(K(mode),JSON.stringify({cid:Crypt.b64(cid),s:Crypt.b64(salt),iv:Crypt.b64(iv),c:Crypt.b64(new Uint8Array(ct)),t:Date.now()}))}
+async function read(mode){
+ const o=rd(mode);if(!o)throw new Error('none');
+ const sec=await secret(Crypt.unb(o.cid),Crypt.unb(o.s));
+ const key=await aes(sec,['decrypt']);
+ return TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:Crypt.unb(o.iv)},key,Crypt.unb(o.c)))}
+const msg=e=>{const n=e&&e.name;if(e&&e.message==='noprf')return 'To urządzenie lub przeglądarka nie obsługuje bezpiecznego odblokowania biometrią (brak rozszerzenia PRF). Nic nie zostało zapisane.';if(n==='NotAllowedError')return 'Anulowano lub czas minął.';if(n==='NotSupportedError'||n==='SecurityError')return 'Ta przeglądarka nie pozwala użyć biometrii dla tego adresu.';return 'Nie udało się: '+((e&&e.message)||e)};
+return{can,has,drop,enroll,read,msg}})();
+window.Bio=Bio;
+App.bioBlock=()=>{const mode=App.mode;if(!mode||mode==='demo')return '';
+ const on=Bio.has(mode);
+ const wrap=h('div',{class:'field'},h('label',null,'Szybkie odblokowanie (biometria)'));
+ if(!Bio.can()){wrap.append(h('div',{class:'tiny muted'},'Niedostępne tutaj: wymaga połączenia HTTPS (zainstalowana aplikacja lub strona z GitHub Pages), czytnika linii papilarnych / rozpoznawania twarzy i obsługi WebAuthn PRF w przeglądarce.'));return wrap}
+ wrap.append(h('div',{class:'row wrap',style:{alignItems:'center',gap:'8px'}},h('span',{class:'chip '+(on?'good':'')},on?'Włączone na tym urządzeniu':'Wyłączone'),
+  on?btn('Wyłącz',()=>{Bio.drop(mode);App.log&&App.log('wyłączono szybkie odblokowanie biometrią');toast('Wyłączono');App.render()},'sm ghost')
+   :btn('Włącz…',()=>formModal({title:'Szybkie odblokowanie biometrią',hint:'Hasło zostanie zapamiętane na tym urządzeniu wyłącznie w formie zaszyfrowanej kluczem z czytnika biometrycznego. Uwaga: urządzenia zwykle pozwalają potwierdzić także kodem blokady ekranu, więc osoba znająca kod telefonu może otworzyć aplikację. Zmiana hasła wyłącza tę funkcję. Hasło nadal jest potrzebne na innych urządzeniach.',fields:[{k:'pw',label:'Hasło do konta',type:'password',req:true}],submit:'Włącz',onSubmit:o=>{(async()=>{try{if(!await App.verifyPw(o.pw)){toast('Nieprawidłowe hasło');return}await Bio.enroll(mode,o.pw);App.log&&App.log('włączono szybkie odblokowanie biometrią');toast('Włączono szybkie odblokowanie');App.render()}catch(e){console.error(e);Bio.drop(mode);toast(Bio.msg(e))}})()}}),'sm')),
+  h('div',{class:'tiny muted',style:{marginTop:'6px'}},'Opcjonalne. Ekran blokady pokaże przycisk „Odblokuj biometrią” obok pola hasła.'));
+ return wrap};
+App.bioUnlockBtn=(mode,go,err)=>{if(mode==='demo'||!Bio.has(mode)||!Bio.can())return '';
+ return h('button',{class:'btn',type:'button',style:{width:'100%',marginTop:'10px'},onclick:async()=>{err.textContent='';try{const pw=await Bio.read(mode);await go(pw,true)}catch(e){if(e&&e.name==='NotAllowedError'){err.textContent='Anulowano.';return}if(e&&e.name==='OperationError'){Bio.drop(mode);err.textContent='Biometria jest nieaktualna. Zaloguj się hasłem i włącz ją ponownie.';return}err.textContent=Bio.msg(e)}}},'Odblokuj biometrią')};
+App.bioDrop=m=>Bio.drop(m);
 /* ===== Tylko jako zainstalowana aplikacja: w zwykłej karcie przeglądarki pokazujemy instrukcję instalacji ===== */
 (()=>{
 const web=/^https?:/.test(location.protocol);if(!web)return;
