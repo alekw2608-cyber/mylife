@@ -501,3 +501,7 @@ CZĘŚĆ 98 (8.51)
 CZĘŚĆ 99 (8.52)
 - Widok dwupanelowy (ekrany od 1280 px) także w: Zadania (lista), Inwentarz (tabela i kafelki – pełne szczegóły przedmiotu w panelu), Dom → Dokumenty; notatki w Notatniku już tak działały
 - Przy zmianie rozmiaru okna widok sam się dostosowuje; na telefonie bez zmian
+
+
+CZĘŚĆ 100 (8.53)
+- Kosz: sprawdzone testem, że zdjęcia paragonów i załączniki wracają razem z przywróconym wpisem (także po przeładowaniu i po „Wyczyść nieużywane zdjęcia”); poprawiony opis w Koszu
