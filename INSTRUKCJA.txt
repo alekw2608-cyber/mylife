@@ -477,3 +477,8 @@ CZĘŚĆ 93 (8.46)
 
 CZĘŚĆ 94 (8.47)
 - Lista skrótów klawiszowych: klawisz ? albo Ctrl+K → „Skróty klawiszowe”
+
+
+CZĘŚĆ 95 (8.48)
+- Widok dwupanelowy na szerokich ekranach (od 1280 px): Budżet → Transakcje pokazuje listę i szczegóły wybranej transakcji obok siebie (edycja, podział, usuwanie, paragon, podobne wpisy)
+- Na telefonie i wąskich oknach nic się nie zmienia

@@ -832,7 +832,7 @@ return{changed:t=>{App.log('Budżet: '+t);App.commit()},autoPost,B,base,rate,toB
 /* ============ BUDŻET: interfejs ============ */
 (()=>{
 const B=Budget.B,M=Budget;
-const ui={sel:null,mk:curMk(),tab:'overview',day:null,rep:{from:addMonths(curMk(),-5)+'-01',to:todayStr()},tx:{q:'',type:'',cat:'',method:'',need:''}};
+const ui={sel:null,mk:curMk(),tab:'overview',day:null,rep:{from:addMonths(curMk(),-5)+'-01',to:todayStr()},tx:{q:'',type:'',cat:'',method:'',need:''},txSel:null};
 const TABS=[['overview','Przegląd'],['plan','Plan miesiąca'],['calendar','Kalendarz'],['tx','Transakcje'],['save','Cięcie kosztów'],['funds','Fundusze'],['accounts','Konta'],['bills','Rachunki i subskrypcje'],['loans','Kredyty'],['goals','Cele'],['reports','Raporty']];
 const svB=App.keep('budget',ui,['tab'],{tab:TABS.map(t=>t[0])}),svT=App.keep('budget.tx',ui.tx,['type','cat','method','need']);
 Budget.openTab=t=>{ui.tab=t;ui.sel=null;svB();App.go('budget');App.render()};
@@ -1043,6 +1043,22 @@ function txRow(e){
   !inc&&e.need?h('span',{class:'chip '+(e.need==='want'?'warn':'')},e.need==='want'?'Zbędny':'Potrzebny'):null,h('b',{class:'num '+(inc?'good':'')},(inc?'+':'−')+money(e.amount,e.cur)),
   e.receipt?ibtn('paper','Paragon',()=>{const c=modal({title:'Paragon: '+e.title,body:h('img',{src:e.receipt,alt:'Paragon',style:{width:'100%',maxHeight:'70vh',objectFit:'contain'}}),actions:[btn('Zamknij',()=>c())]})}):null,!inc?ibtn('check',e.need==='want'?'Zbędny – kliknij, aby wyczyścić ocenę':e.need==='need'?'Potrzebny – kliknij, aby oznaczyć jako zbędny':'Oceń: potrzebny / zbędny',()=>{e.need=e.need==='need'?'want':e.need==='want'?'':'need';changed('ocena wydatku: '+e.title)}):null,!inc&&+e.amount>0.01?ibtn('list','Podziel na kategorie',()=>splitForm(e)):null,ibtn('edit','Edytuj',()=>entryForm(e)),ibtn('trash','Usuń',()=>confirmBox('Usunąć wpis „'+e.title+'”?',()=>{B().entries.splice(B().entries.indexOf(e),1);changed('usunięto wpis')})))}
 
+/* widok dwupanelowy (szerokie ekrany): szczegóły zaznaczonej transakcji obok listy */
+const wide2=()=>window.matchMedia&&matchMedia('(min-width:1280px)').matches;
+function txDetail(e){const inc=e.type==='income',b=B();
+ const same=b.entries.filter(x=>x!==e&&x.type===e.type&&(e.party?x.party===e.party:x.title===e.title));
+ const parts=e.split?b.entries.filter(x=>x!==e&&x.split===e.split):[];
+ const kv=(k,v)=>v?h('div',{class:'li'},h('div',{class:'sp muted'},k),h('div',{style:{textAlign:'right'}},v)):null;
+ return h('div',{class:'card tx2-d'},
+  h('div',{class:'small muted'},inc?'Przychód':'Koszt'),h('h3',{style:{margin:'2px 0 6px',overflowWrap:'anywhere'}},e.title),
+  h('div',{class:'num '+(inc?'good':''),style:{fontSize:'28px',fontWeight:700,marginBottom:'8px'}},(inc?'+':'−')+money(e.amount,e.cur)),
+  kv('Data',dLabel(e.date)),kv('Od / dla',e.party),kv('Kategoria',M.catName(e.catId,e.type)+(e.sub?' · '+e.sub:'')),kv('Forma płatności',e.method==='cash'?'Gotówka':'Karta'),!inc&&e.need?kv('Ocena',e.need==='want'?'Zbędny':'Potrzebny'):null,kv('Opis',e.desc),
+  e.receipt?h('img',{src:e.receipt,alt:'Paragon',style:{width:'100%',maxHeight:'260px',objectFit:'contain',marginTop:'10px',borderRadius:'12px',cursor:'zoom-in'},onclick:()=>{const c=modal({title:'Paragon: '+e.title,body:h('img',{src:e.receipt,alt:'Paragon',style:{width:'100%',maxHeight:'70vh',objectFit:'contain'}}),actions:[btn('Zamknij',()=>c())]})}}):null,
+  parts.length?h('div',{style:{marginTop:'10px'}},h('div',{class:'small muted'},'Pozostałe części podzielonego wydatku'),...parts.map(x=>h('div',{class:'li'},h('div',{class:'sp'},M.catName(x.catId,x.type)),h('b',{class:'num'},money(x.amount,x.cur))))):null,
+  same.length?h('div',{class:'small muted',style:{marginTop:'10px'}},'Podobne wpisy ('+(e.party?'ten sam kontrahent':'ta sama nazwa')+'): '+same.length+' · razem '+money(sum(same,x=>M.toBase(x.amount,x.cur)))):null,
+  h('div',{class:'row wrap',style:{marginTop:'14px',gap:'8px'}},btn('Edytuj',()=>entryForm(e),'sm primary','edit'),!inc&&+e.amount>0.01?btn('Podziel',()=>splitForm(e),'sm'):null,
+   btn('Usuń',()=>confirmBox('Usunąć wpis „'+e.title+'”?',()=>{const i=B().entries.indexOf(e);if(i>=0)B().entries.splice(i,1);changed('usunięto wpis')}),'sm ghost','trash')))}
+
 function vTx(el){
  const f=ui.tx,b=B();
  const filt=()=>b.entries.filter(e=>(!f.type||e.type===f.type)&&(!f.cat||e.catId===f.cat)&&(!f.method||e.method===f.method)&&(!f.need||(f.need==='none'?(e.type==='cost'&&!e.need):e.need===f.need))&&(!f.q||[e.title,e.party,e.desc,e.sub,M.catName(e.catId,e.type)].join(' ').toLowerCase().includes(f.q.toLowerCase()))).sort((a,b)=>b.date.localeCompare(a.date));
@@ -1051,12 +1067,17 @@ function vTx(el){
   {label:'Ocena',options:[['need','Potrzebny'],['want','Zbędny'],['none','Bez oceny']],run:(ids,v)=>{const S=new Set(ids);b.entries.forEach(e=>{if(S.has(e.id)&&e.type==='cost')e.need=v==='none'?'':v});changed('zbiorcza ocena wydatków')}},
   {label:'Forma',options:[['cash','Gotówka'],['card','Karta']],run:(ids,v)=>{const S=new Set(ids);b.entries.forEach(e=>{if(S.has(e.id))e.method=v});changed('zbiorcza zmiana formy płatności')}},
   {label:'Usuń',cls:'sm danger',confirm:n=>'Usunąć zaznaczone wpisy ('+n+')?',run:ids=>{const S=new Set(ids);b.entries=b.entries.filter(e=>!S.has(e.id));changed('usunięto wpisy zbiorczo')}}]}))};
- const draw=()=>{list.innerHTML='';const l=filt();if(!l.length){list.append(empty('Brak transakcji','Zmień filtry lub dodaj nowy wpis.'));return}
-  const tot=sum(l,e=>M.toBase(e.type==='income'?e.amount:-e.amount,e.cur));list.append(h('div',{class:'small muted',style:{marginBottom:'6px'}},`${l.length} transakcji · bilans ${money(tot)}`));l.slice(0,300).forEach(e=>list.append(txRow(e)));if(l.length>300)list.append(h('div',{class:'small muted'},'Pokazano 300 najnowszych – zawęź filtry.'))};
+ const pane=h('div',{class:'tx2-pane',role:'region','aria-label':'Szczegóły transakcji'}),rows=new Map();let selId=null;
+ const paneDraw=()=>{pane.innerHTML='';const e=b.entries.find(x=>x.id===selId);pane.append(e?txDetail(e):h('div',{class:'card'},empty('Wybierz transakcję','Szczegóły pojawią się tutaj.')))};
+ const pick=id=>{ui.txSel=id;selId=id;rows.forEach((r,k)=>{r.classList.toggle('sel2',k===id);if(k===id)r.setAttribute('aria-current','true');else r.removeAttribute('aria-current')});paneDraw()};
+ const rowFor=e=>{const r=txRow(e);rows.set(e.id,r);if(!wide2()||ui.sel)return r;r.classList.add('tx2-row');r.tabIndex=0;if(e.id===selId){r.classList.add('sel2');r.setAttribute('aria-current','true')}
+  r.onclick=ev=>{if(ev.target.closest('button,a,input,select,textarea,img'))return;pick(e.id)};r.onkeydown=ev=>{if(ev.target===r&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(e.id)}};return r};
+ const draw=()=>{list.innerHTML='';rows.clear();const l=filt();selId=l.some(x=>x.id===ui.txSel)?ui.txSel:(l[0]?l[0].id:null);if(!l.length){list.append(empty('Brak transakcji','Zmień filtry lub dodaj nowy wpis.'));paneDraw();return}
+  const tot=sum(l,e=>M.toBase(e.type==='income'?e.amount:-e.amount,e.cur));list.append(h('div',{class:'small muted',style:{marginBottom:'6px'}},`${l.length} transakcji · bilans ${money(tot)}`));l.slice(0,300).forEach(e=>list.append(rowFor(e)));if(l.length>300)list.append(h('div',{class:'small muted'},'Pokazano 300 najnowszych – zawęź filtry.'));paneDraw()};
  const sel=(k,opts)=>h('select',{style:{width:'auto'},'aria-label':k,value:f[k],onchange:e=>{f[k]=e.target.value;svT();draw()}},opts.map(([v,l])=>h('option',{value:v},l)));
- el.append(h('div',{class:'card'},h('div',{class:'row wrap',style:{marginBottom:'12px'}},h('input',{type:'text',placeholder:'Szukaj transakcji…',value:f.q,style:{maxWidth:'260px'},oninput:e=>{f.q=e.target.value;draw()}}),
+ el.append(h('div',{class:'tx2'},h('div',{class:'card'},h('div',{class:'row wrap',style:{marginBottom:'12px'}},h('input',{type:'text',placeholder:'Szukaj transakcji…',value:f.q,style:{maxWidth:'260px'},oninput:e=>{f.q=e.target.value;draw()}}),
   sel('type',[['','Wszystkie typy'],['income','Przychody'],['cost','Koszty']]),sel('cat',[['','Wszystkie kategorie'],...b.incomeCats.map(c=>[c.id,c.name]),...b.costCats.map(c=>[c.id,c.name])]),sel('method',[['','Gotówka i karty'],['cash','Gotówka'],['card','Karta']]),sel('need',[['','Każda ocena'],['want','Zbędne'],['need','Potrzebne'],['none','Bez oceny']]),h('div',{class:'sp'}),
-  btn('Eksport CSV',()=>{const l=filt();download(`transakcje-${todayStr()}.csv`,toCSV([['Data','Rodzaj','Kategoria','Podkategoria','Od/dla','Wydarzenie','Opis','Forma','Waluta','Kwota','Ocena'],...l.map(e=>[e.date,e.type==='income'?'przychód':'koszt',M.catName(e.catId,e.type),e.sub,e.party,e.title,e.desc,e.method==='cash'?'gotówka':'karta',e.cur,String(e.amount).replace('.',','),e.need==='want'?'zbędny':e.need==='need'?'potrzebny':''])]),'text/csv');toast('Pobrano CSV')},'sm','download'),btn(ui.sel?'Gotowe':'Zaznacz',()=>{ui.sel=ui.sel?null:new Set();App.render()},'sm'),btn('Dodaj',()=>entryForm(),'sm primary','plus')),barHost,list));bar();draw()}
+  btn('Eksport CSV',()=>{const l=filt();download(`transakcje-${todayStr()}.csv`,toCSV([['Data','Rodzaj','Kategoria','Podkategoria','Od/dla','Wydarzenie','Opis','Forma','Waluta','Kwota','Ocena'],...l.map(e=>[e.date,e.type==='income'?'przychód':'koszt',M.catName(e.catId,e.type),e.sub,e.party,e.title,e.desc,e.method==='cash'?'gotówka':'karta',e.cur,String(e.amount).replace('.',','),e.need==='want'?'zbędny':e.need==='need'?'potrzebny':''])]),'text/csv');toast('Pobrano CSV')},'sm','download'),btn(ui.sel?'Gotowe':'Zaznacz',()=>{ui.sel=ui.sel?null:new Set();App.render()},'sm'),btn('Dodaj',()=>entryForm(),'sm primary','plus')),barHost,list),pane));bar();draw()}
 
 function vFunds(el){
  const b=B(),bal=M.fundBalances(),fn=M.fundNorm(),tot=sum(b.funds,f=>f.pct);
@@ -4494,7 +4515,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.47';App.ver=VER;let reg=null,upd=false;
+const VER='8.48';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -7353,6 +7374,17 @@ function show(){const body=h('div',null,...ROWS.map(([t,l])=>h('div',{style:{mar
 App.shortcuts=show;
 document.addEventListener('keydown',e=>{if(e.key!=='?'||e.ctrlKey||e.metaKey||e.altKey||!App.db)return;const a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;if(document.querySelector('.ovl'))return;e.preventDefault();show()});
 })();
+/* ===== Widok dwupanelowy (szerokie ekrany ≥1280 px): lista + szczegóły. Na razie: Budżet → Transakcje ===== */
+(()=>{const st=document.createElement('style');st.textContent=`
+.tx2-pane{display:none}
+@media(min-width:1280px){
+.tx2{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+.tx2-pane{display:block;position:sticky;top:16px}
+.tx2 .li.tx2-row{cursor:pointer;border-radius:12px;transition:background .15s}
+.tx2 .li.tx2-row:hover{background:var(--card2,rgba(127,127,127,.08))}
+.tx2 .li.tx2-row.sel2{background:var(--accent-soft)}
+.tx2 .li.tx2-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+}`;document.head.append(st)})();
 /* ===== Tylko jako zainstalowana aplikacja: w zwykłej karcie przeglądarki pokazujemy instrukcję instalacji ===== */
 (()=>{
 const web=/^https?:/.test(location.protocol);if(!web)return;
