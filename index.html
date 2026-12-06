@@ -4494,7 +4494,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.46';App.ver=VER;let reg=null,upd=false;
+const VER='8.47';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -6471,6 +6471,7 @@ App.openShopTpl=openTpl;
 
 /* ---------- 4. polecenia w Ctrl+K ---------- */
 const CMDS=[['Szybkie dodawanie','nowe dodaj zadanie wydatek',()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'n'}))],
+ ['Skróty klawiszowe','klawisze skróty pomoc',()=>App.shortcuts&&App.shortcuts()],
  ['Twój rok w liczbach','rok podsumowanie obraz',()=>App.openYear()],['Szukaj duplikatów','duplikaty powtórzone kopie',()=>openDups()],
  ['Wspólna lista (plik)','udostępnij lista wspólna',()=>openShare()],['Szablony list zakupów','szablon zakupy lista',()=>openTpl()],
  ['Zablokuj dane','zablokuj blokada lock',()=>App.lock&&App.lock()],
@@ -7339,6 +7340,19 @@ App.bioBlock=()=>{const mode=App.mode;if(!mode||mode==='demo')return '';
 App.bioUnlockBtn=(mode,go,err)=>{if(mode==='demo'||!Bio.has(mode)||!Bio.can())return '';
  return h('button',{class:'btn',type:'button',style:{width:'100%',marginTop:'10px'},onclick:async()=>{err.textContent='';try{const pw=await Bio.read(mode);await go(pw,true)}catch(e){if(e&&e.name==='NotAllowedError'){err.textContent='Anulowano.';return}if(e&&e.name==='OperationError'){Bio.drop(mode);err.textContent='Biometria jest nieaktualna. Zaloguj się hasłem i włącz ją ponownie.';return}err.textContent=Bio.msg(e)}}},'Odblokuj biometrią')};
 App.bioDrop=m=>Bio.drop(m);
+/* ===== Lista skrótów klawiszowych: klawisz „?” albo Ctrl+K → „Skróty klawiszowe” ===== */
+(()=>{
+const ROWS=[
+ ['Ogólne',[['Ctrl + K lub /','Szukaj i polecenia'],['N','Szybkie dodawanie (zadanie, wydatek, notatka)'],['?','Ta lista skrótów'],['Esc','Zamknij okno'],['Tab lub Shift + Tab','Przechodź między elementami; okna zatrzymują fokus w środku']]],
+ ['Przejścia („g”, potem litera)',[['g → d','Dziś'],['g → k','Kalendarz'],['g → z','Zadania'],['g → b','Budżet'],['g → m','Przygotowania'],['g → n','Notatnik'],['g → f','Fiszki'],['g → o','Oś czasu']]],
+ ['Listy i formularze',[['Enter','Dodaj w polu szybkiego dodawania (zadania, nawyki, cele)'],['Enter / Spacja','Otwórz kartę lub kafelek ustawiony fokusem'],['Strzałki ↑ ↓','Wybór wyniku w wyszukiwarce']]]];
+function show(){const body=h('div',null,...ROWS.map(([t,l])=>h('div',{style:{marginBottom:'14px'}},h('div',{class:'small muted',style:{fontWeight:600,textTransform:'uppercase',letterSpacing:'.04em',marginBottom:'6px'}},t),
+  ...l.map(([k,d])=>h('div',{class:'row',style:{justifyContent:'space-between',gap:'12px',padding:'6px 0',borderBottom:'1px solid var(--line,rgba(127,127,127,.18))'}},h('span',null,d),h('span',{style:{whiteSpace:'nowrap',fontFamily:'ui-monospace,SFMono-Regular,Menlo,monospace',fontSize:'12px',background:'var(--card2,rgba(127,127,127,.12))',borderRadius:'6px',padding:'2px 8px'}},k))))),
+  h('div',{class:'tiny muted'},'Skróty nie działają, gdy piszesz w polu tekstowym. Na telefonie użyj przycisku wyszukiwania (lupa) lub dolnego paska.'));
+ const close=modal({title:'Skróty klawiszowe',body,actions:[btn('Zamknij',()=>close(),'primary')]})}
+App.shortcuts=show;
+document.addEventListener('keydown',e=>{if(e.key!=='?'||e.ctrlKey||e.metaKey||e.altKey||!App.db)return;const a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;if(document.querySelector('.ovl'))return;e.preventDefault();show()});
+})();
 /* ===== Tylko jako zainstalowana aplikacja: w zwykłej karcie przeglądarki pokazujemy instrukcję instalacji ===== */
 (()=>{
 const web=/^https?:/.test(location.protocol);if(!web)return;

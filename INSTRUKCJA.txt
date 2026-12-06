@@ -473,3 +473,7 @@ CZĘŚĆ 92 (8.45)
 CZĘŚĆ 93 (8.46)
 - Szybkie odblokowanie biometrią (opcjonalne, domyślnie wyłączone): odcisk palca / twarz zamiast wpisywania hasła, oparte na WebAuthn PRF – hasło nie jest zapisane jawnie
 - Zmiana hasła i nieaktualny zapis automatycznie wyłączają biometrię
+
+
+CZĘŚĆ 94 (8.47)
+- Lista skrótów klawiszowych: klawisz ? albo Ctrl+K → „Skróty klawiszowe”
