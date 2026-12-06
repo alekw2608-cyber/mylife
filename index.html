@@ -1436,7 +1436,7 @@ function* baseDates(ev,from,to,span){
  else{const step=r.type==='yearly'?12*n:n,day=+ev.start.slice(8);for(let i=0;i<1500;i+=step){const mm=addMonths(mkOf(ev.start),i);const d=`${mm}-${pad(Math.min(day,daysIn(mm)))}`;if(d>hi)break;if(d>=lo&&d>=ev.start)yield d}}}
 function expand(ev,from,to){
  const span=ev.end?diff(ev.start,ev.end):0,out=[],ex=ev.ex||{};
- const mk=(orig,dd,e)=>{const o=Object.assign({},ev,e||{});return{key:ev.id+'@'+orig,id:ev.id,orig,date:dd,end:addDays(dd,span),title:o.title,st:o.st,et:o.et,allDay:o.allDay,loc:o.loc,travel:o.travel||0,desc:o.desc,prio:o.prio,cals:ev.cals,att:o.att,remind:o.remind,ev,done:isRec(ev)?!!(ev.doneD&&ev.doneD[orig]):!!ev.done,shared:ev.cals.length>1,rec:isRec(ev)}};
+ const mk=(orig,dd,e)=>{const o=Object.assign({},ev,e||{});return{key:ev.id+'@'+orig,id:ev.id,orig,date:dd,end:addDays(dd,span),title:o.title,st:o.st,et:o.et,allDay:o.allDay,loc:o.loc,travel:o.travel||0,desc:o.desc,prio:o.prio,cals:ev.cals,att:o.att,remind:o.remind,remind2:o.remind2,ev,done:isRec(ev)?!!(ev.doneD&&ev.doneD[orig]):!!ev.done,shared:ev.cals.length>1,rec:isRec(ev)}};
  for(const d of baseDates(ev,from,to,span)){if(ex[d])continue;if(addDays(d,span)>=from&&d<=to)out.push(mk(d,d))}
  for(const k in ex){const e=ex[k];if(e.del)continue;const dd=e.date||k;if(dd<=to&&addDays(dd,span)>=from)out.push(mk(k,dd,e))}
  return out}
@@ -1452,15 +1452,15 @@ const isTimed=it=>!it.allDay&&it.date===it.end;
 function conflictsOf(list){ /* list: elementy jednego dnia; zwraca mapę key->[kolidujące] */
  const t=list.filter(isTimed),m={};t.forEach(a=>t.forEach(b=>{if(a!==b&&a.key!==b.key){const[s1,e1]=span(a),[s2,e2]=span(b);if(s1<e2&&s2<e1)(m[a.key]=m[a.key]||[]).push(b)}}));return m}
 /* ---- formularze ---- */
-const REM=[{v:'',l:'Brak'},{v:'0',l:'W chwili rozpoczęcia'},{v:'10',l:'10 minut przed'},{v:'30',l:'30 minut przed'},{v:'60',l:'1 godzinę przed'},{v:'1440',l:'1 dzień przed'}];
+const REM=[{v:'',l:'Brak'},{v:'0',l:'W chwili rozpoczęcia'},{v:'10',l:'10 minut przed'},{v:'15',l:'15 minut przed'},{v:'30',l:'30 minut przed'},{v:'60',l:'1 godzinę przed'},{v:'1440',l:'1 dzień przed'}];
 function askScope(title,cb,opts){
  const close=modal({title,body:h('div',{class:'col'},h('p',{class:'muted small',style:{margin:0}},'To wydarzenie się powtarza. Czego dotyczy zmiana?'),
   btn('Tylko to wystąpienie',()=>{close();cb('one')}),opts&&opts.following?btn('To i następne',()=>{close();cb('following')}):null,btn('Wszystkie wystąpienia',()=>{close();cb('all')}))})}
 function eventForm(occ,preset){
  const isNew=!occ,ev=occ&&occ.ev;
  const go=scope=>{
-  const base=isNew?{title:'',date:todayStr(),cals:[visIds().find(calById)||'cal_personal'],allDay:false,st:'',et:'',travel:0,prio:2,remind:'',rtype:'',rn:1,rdays:[],runtil:'',att:'',done:false,...preset}:
-   {title:occ.title,date:occ.date,endDate:occ.end,cals:ev.cals.slice(),allDay:!!occ.allDay,st:occ.st||'',et:occ.et||'',loc:occ.loc||'',travel:occ.travel||0,desc:occ.desc||'',prio:occ.prio||2,remind:occ.remind||'',rtype:(ev.recur||{}).type||'',rn:(ev.recur||{}).n||1,rdays:((ev.recur||{}).days||[]).map(String),runtil:(ev.recur||{}).until||'',att:occ.att||'',done:occ.done};
+  const base=isNew?{title:'',date:todayStr(),cals:[visIds().find(calById)||'cal_personal'],allDay:false,st:'',et:'',travel:0,prio:2,remind:'',remind2:'',rtype:'',rn:1,rdays:[],runtil:'',att:'',done:false,...preset}:
+   {title:occ.title,date:occ.date,endDate:occ.end,cals:ev.cals.slice(),allDay:!!occ.allDay,st:occ.st||'',et:occ.et||'',loc:occ.loc||'',travel:occ.travel||0,desc:occ.desc||'',prio:occ.prio||2,remind:occ.remind||'',remind2:occ.remind2||'',rtype:(ev.recur||{}).type||'',rn:(ev.recur||{}).n||1,rdays:((ev.recur||{}).days||[]).map(String),runtil:(ev.recur||{}).until||'',att:occ.att||'',done:occ.done};
   if(isNew&&!base.allDay&&base.st&&!base.et)base.et=fm(Math.min(hm(base.st)+60,1439));
   const note=!isNew&&ev.cals.length>1?h('div',{class:'chip acc',style:{margin:'4px 0 10px'}},'Wydarzenie należy do '+ev.cals.length+' kalendarzy – zmiany zapiszą się we wszystkich.'):(!isNew&&isRec(ev)?h('div',{class:'chip acc',style:{margin:'4px 0 10px'}},scope==='one'?'Edytujesz tylko to wystąpienie.':'Zmiany dotyczą całej serii.'):null);
   formModal({title:isNew?'Nowe wydarzenie':'Edytuj wydarzenie',wide:true,submit:isNew?'Dodaj':'Zapisz',values:base,extra:note,
@@ -1469,14 +1469,14 @@ function eventForm(occ,preset){
     {k:'et',label:'Godzina zakończenia',type:'time',showIf:v=>!v.allDay,validate:(v,vals)=>v&&vals.st&&(!vals.endDate||vals.endDate===vals.date)&&v<=vals.st?'Koniec musi być po początku':''},
     {k:'cals',label:'Kalendarze (możesz wybrać kilka)',type:'multi',req:true,options:()=>D().cals.map(c=>({v:c.id,l:c.name}))},
     {k:'loc',label:'Lokalizacja'},{k:'travel',label:'Czas dojazdu (przed wydarzeniem)',type:'select',options:[0,5,10,15,20,30,45,60,90,120].map(m=>({v:m,l:m?m+' min':'bez dojazdu'})),showIf:v=>!v.allDay},{k:'desc',label:'Opis i notatki',type:'textarea'},
-    {k:'prio',label:'Priorytet',type:'select',options:[{v:1,l:'Wysoki'},{v:2,l:'Normalny'},{v:3,l:'Niski'}]},{k:'remind',label:'Przypomnienie',type:'select',options:REM},
+    {k:'prio',label:'Priorytet',type:'select',options:[{v:1,l:'Wysoki'},{v:2,l:'Normalny'},{v:3,l:'Niski'}]},{k:'remind',label:'Przypomnienie',type:'select',options:REM},{k:'remind2',label:'Drugie przypomnienie (opcjonalnie)',type:'select',options:REM,showIf:v=>v.remind!==''&&v.remind!=null},
     {k:'rtype',label:'Powtarzanie',type:'select',options:[{v:'',l:'Nie powtarza się'},{v:'daily',l:'Codziennie'},{v:'weekly',l:'Co tydzień'},{v:'monthly',l:'Co miesiąc'},{v:'yearly',l:'Co rok'}],showIf:()=>scope!=='one'},
     {k:'rn',label:'Co ile (np. 2 = co drugi tydzień)',type:'number',min:1,showIf:v=>!!v.rtype&&scope!=='one'},
     {k:'rdays',label:'W dni tygodnia',type:'multi',options:DOW.map((d,i)=>({v:String(i),l:d})),showIf:v=>v.rtype==='weekly'&&scope!=='one'},
     {k:'runtil',label:'Powtarzaj do (opcjonalnie)',type:'date',showIf:v=>!!v.rtype&&scope!=='one'},
     {k:'att',label:'Załączniki – linki lub nazwy dokumentów (po jednym w wierszu)',type:'textarea'},{k:'done',label:'Oznacz jako zakończone',type:'checkbox'}],
    onSubmit:o=>{
-    const end=o.endDate||o.date,allDay=!!o.allDay,common={title:o.title.trim(),allDay,st:allDay?'':o.st,et:allDay?'':(o.et||''),loc:o.loc||'',travel:allDay?0:(+o.travel||0),desc:o.desc||'',prio:+o.prio,remind:o.remind||'',att:o.att||''};
+    const end=o.endDate||o.date,allDay=!!o.allDay,common={title:o.title.trim(),allDay,st:allDay?'':o.st,et:allDay?'':(o.et||''),loc:o.loc||'',travel:allDay?0:(+o.travel||0),desc:o.desc||'',prio:+o.prio,remind:o.remind||'',remind2:o.remind?(o.remind2||''):'',att:o.att||''};
     const recur=o.rtype?{type:o.rtype,n:Math.max(1,o.rn||1),days:o.rtype==='weekly'?(o.rdays||[]):[],until:o.runtil||''}:null;
     let tgt=ev;
     if(isNew){tgt={id:uid(),start:o.date,end,cals:o.cals,recur,done:!!o.done,ex:{},doneD:{},taskId:preset&&preset.taskId||null,...common};D().events.push(tgt)}
@@ -1499,12 +1499,13 @@ function moveOcc(id,orig,fromDate,toDate,newSt){
  if(delta===0&&!f.st)return;
  const apply=sc=>{if(sc==='all'||!isRec(ev)){ev.start=addDays(ev.start,delta);ev.end=addDays(ev.end,delta);Object.assign(ev,f)}else{ev.ex=ev.ex||{};ev.ex[orig]=Object.assign({},ev.ex[orig]||{},{date:toDate},f)}changed('przeniesiono '+ev.title)};
  if(isRec(ev))askScope('Przenieś wydarzenie cykliczne',apply,{});else apply('all')}
+function resizeOcc(id,orig,et){const ev=D().events.find(e=>e.id===id);if(!ev||ev.allDay)return;const apply=sc=>{if(sc==='all'||!isRec(ev)){ev.et=et}else{ev.ex=ev.ex||{};ev.ex[orig]=Object.assign({},ev.ex[orig]||{},{et})}changed('zmieniono długość: '+ev.title)};if(isRec(ev))askScope('Zmień długość wydarzenia cyklicznego',apply,{});else apply('all')}
 function detail(it){
  const ev=it.ev,box=h('div');
  const when=it.allDay?(it.date===it.end?dLabel(it.date)+' · całodniowe':dLabel(it.date)+' – '+dLabel(it.end)):dLabel(it.date)+', '+it.st+(it.et?'–'+it.et:'');
  box.append(h('div',{class:'row wrap',style:{marginBottom:'8px'}},it.cals.map(c=>h('span',{class:'chip',style:{background:'color-mix(in srgb,'+calColor(c)+' 22%,transparent)'}},calName(c))),it.shared?h('span',{class:'chip acc'},'Udostępnione'):null,it.rec?h('span',{class:'chip',html:ico('repeat','sm')+' Cykliczne'}):null));
  box.append(h('div',{style:{fontWeight:600}},when));if(it.loc)box.append(h('div',{class:'muted'},'📍 '+it.loc));if(it.travel&&it.st){const m=hm(it.st)-it.travel;box.append(h('div',{class:'muted'},'Wyjście o '+fm(Math.max(0,m))+' (dojazd '+it.travel+' min)'))}if(it.desc)box.append(h('p',{style:{whiteSpace:'pre-wrap'}},it.desc));
- if(it.remind!==''&&it.remind!=null)box.append(h('div',{class:'small muted'},'Przypomnienie: '+(REM.find(r=>r.v===it.remind)||{l:it.remind}).l.toLowerCase()));
+ if(it.remind!==''&&it.remind!=null)box.append(h('div',{class:'small muted'},'Przypomnienie: '+[it.remind,it.remind2].filter(x=>x!==''&&x!=null).map(v=>(REM.find(r=>r.v===v)||{l:v}).l.toLowerCase()).join(', ')));
  if(it.att)box.append(h('div',{class:'small',style:{marginTop:'8px'}},it.att.split('\n').filter(Boolean).map(l=>/^https?:\/\//.test(l)?h('div',null,h('a',{href:l,target:'_blank',rel:'noopener noreferrer'},l)):h('div',null,'📎 '+l))));
  const close=modal({title:it.title,body:box,actions:[btn('Usuń',()=>{close();deleteOcc(it)},'danger','trash'),btn('Duplikuj',()=>{close();duplicate(it)},'','copy'),btn('Zadanie z wydarzenia',()=>{close();Tasks.items().push({id:uid(),title:it.title,desc:it.desc||'',cat:'private',prio:it.prio||2,due:it.date,time:it.st||'',status:'todo',created:todayStr(),project:'',recur:null,subs:[]});changed('utworzono zadanie z wydarzenia');toast('Zadanie dodane')},'','check'),
   btn(it.done?'Cofnij zakończenie':'Zakończone',()=>{close();if(it.rec){ev.doneD=ev.doneD||{};ev.doneD[it.orig]=!it.done}else ev.done=!it.done;changed('status wydarzenia')},'','check'),btn('Edytuj',()=>{close();eventForm(it)},'primary','edit')]})}
@@ -1557,6 +1558,7 @@ function timeGrid(days){
    (()=>{const hg=(x.e-x.s)/60*HH,narrow=x.n>1&&(CAS||innerWidth<900),one=hg<40,tm=it.st+(it.et&&!narrow?'–'+it.et:''),lc=Math.max(1,Math.floor((hg-(one?4:20))/14));
     const ti=h('div',{class:'tgt small',style:{'--lc':one?1:lc}},it.title);
     return h('div',null,one?h('div',{class:'tgt small',style:{'--lc':1}},h('b',null,it.st+' '),it.title):[h('div',{class:'tiny',style:{fontWeight:600,whiteSpace:'nowrap'}},it.dots.map(z=>h('span',{class:'evd',style:{background:z}})),c&&!narrow?'⚠ ':'',tm),ti],!one&&it.loc&&hg>=80&&!narrow?h('div',{class:'tiny muted tgt',style:{'--lc':1}},it.loc):null)})());
+  if(it.kind==='ev'&&!it.allDay&&it.date===it.end&&it.st){const hd=h('div',{class:'rsz',title:'Przeciągnij, aby zmienić długość','aria-hidden':'true'});hd.onpointerdown=e=>{e.stopPropagation();e.preventDefault();const y0=e.clientY,h0=b.offsetHeight,step=HH/4,st=hm(it.st);let nh=h0,mv=ev=>{nh=Math.max(step*2,Math.round((h0+ev.clientY-y0)/step)*step);nh=Math.min(nh,(1440-st)/60*HH);b.style.height=nh+'px'},up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);b._nc=1;setTimeout(()=>{b._nc=0},400);const em=Math.min(1439,st+Math.round(nh/HH*60/15)*15);if(nh!==h0)resizeOcc(it.id,it.orig,fm(em));else b.style.height=h0+'px'};document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up)};b.append(hd)}
   col.append(b)});
   if(d===t0)col.append(h('div',{class:'nowl',style:{top:(nowM/60*HH)+'px'}}));
   grid.append(col)});
@@ -1705,6 +1707,7 @@ document.head.append(h('style',null,`.calwrap{display:grid;grid-template-columns
 .cal .dc .dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px}.cal .dc .dots .evd{width:7px;height:7px;margin:0}.cal .dropto{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}.dc.sel{border-color:var(--accent);background:var(--accent-soft)}
 @media(min-width:861px){.cal .dc{min-height:104px}}
 .ev,.tgb{background:color-mix(in srgb,var(--c) 32%,var(--card));border:1px solid color-mix(in srgb,var(--c) 55%,transparent);border-left:4px solid var(--c);box-shadow:0 1px 2px rgba(0,0,0,.12)}.ev{padding:2px 6px}.ev.done,.tgb.done{background:color-mix(in srgb,var(--c) 14%,var(--card))}.tgb.conf{outline:1.5px solid var(--bad)}
+.tgb .rsz{position:absolute;left:0;right:0;bottom:0;height:12px;cursor:ns-resize;touch-action:none}.tgb .rsz::after{content:'';position:absolute;left:50%;bottom:3px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:currentColor;opacity:.35}
 .tgb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.tg-c.dropto{background:var(--accent-soft)}
 .calrow .chk{overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.25}.ev{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 .calwrap.noside{grid-template-columns:minmax(0,1fr)}.calwrap.noside>details{display:none}
@@ -1712,9 +1715,9 @@ document.head.append(h('style',null,`.calwrap{display:grid;grid-template-columns
 @media(max-width:860px){.calwrap{grid-template-columns:1fr}.calside summary{display:block}}`));
 /* przypomnienia i konflikty */
 App.notifiers.push(()=>{const out=[],t0=todayStr(),now=new Date(),nm=now.getHours()*60+now.getMinutes(),go=()=>App.go('calendar');
- items(t0,addDays(t0,1),{all:true}).filter(it=>it.kind==='ev'&&!it.done&&!it.muted&&it.remind!==''&&it.remind!=null).forEach(it=>{
+ items(t0,addDays(t0,1),{all:true}).filter(it=>it.kind==='ev'&&!it.done&&!it.muted&&((it.remind!==''&&it.remind!=null)||(it.remind2!==''&&it.remind2!=null))).forEach(it=>{
   if(it.allDay){if(it.date===t0&&nm>=360)out.push({lvl:'info',text:'Dziś: '+it.title,go});return}
-  const startAbs=diff(t0,it.date)*1440+hm(it.st),nowAbs=nm,lead=+it.remind;if(nowAbs>=startAbs-lead&&nowAbs<=startAbs+5)out.push({lvl:'warn',text:(startAbs-nowAbs>0?'Za '+(startAbs-nowAbs)+' min: ':'Teraz: ')+it.title+' ('+it.st+')',go})});
+  const startAbs=diff(t0,it.date)*1440+hm(it.st),nowAbs=nm,lead=Math.max(...[it.remind,it.remind2].filter(x=>x!==''&&x!=null).map(x=>+x).filter(x=>nowAbs>=startAbs-x));if(isFinite(lead)&&nowAbs>=startAbs-lead&&nowAbs<=startAbs+5)out.push({lvl:'warn',text:(startAbs-nowAbs>0?'Za '+(startAbs-nowAbs)+' min: ':'Teraz: ')+it.title+' ('+it.st+')',go})});
  const all=items(t0,addDays(t0,3)).filter(it=>it.kind==='ev'&&!it.done&&!it.muted);const seen=new Set();
  for(let i=0;i<=3;i++){const ds=addDays(t0,i),cf=conflictsOf(all.filter(it=>it.date===ds&&isTimed(it)));Object.keys(cf).forEach(k=>{if(seen.has(k))return;const it=all.find(x=>x.key===k);cf[k].forEach(b=>seen.add(b.key));seen.add(k);out.push({lvl:'warn',text:`Konflikt ${i===0?'dziś':dShort(ds)}: „${it.title}” nakłada się z „${cf[k][0].title}”.`,go})})}
  return out.slice(0,6)});
@@ -2053,7 +2056,9 @@ const ROUT={morning:'Poranna rutyna',day:'W ciągu dnia',evening:'Wieczorna ruty
 const t0=()=>todayStr();
 const pauses=()=>HB().pauses||(HB().pauses=[]);
 const pausedOn=d=>pauses().find(p=>d>=p.from&&d<=p.to);
-const sched=(h,d)=>!h.archived&&h.days.includes(dow(d))&&d>=h.created&&!pausedOn(d);
+const offDay=(h,d)=>!!((HB().off||{})[h.id]||{})[d];
+const sched=(h,d)=>!h.archived&&h.days.includes(dow(d))&&d>=h.created&&!pausedOn(d)&&!offDay(h,d);
+function toggleOff(h,d){const o=HB().off=HB().off||{};const l=o[h.id]=o[h.id]||{};if(l[d])delete l[d];else{l[d]=true;const lg=HB().log[h.id];if(lg)delete lg[d]}App.commit()}
 const done=(h,d)=>!!(HB().log[h.id]||{})[d];
 function toggle(h,d){const l=HB().log[h.id]=HB().log[h.id]||{};if(l[d])delete l[d];else l[d]=true;App.commit()}
 function streak(h){let d=t0(),n=0,guard=0;if(sched(h,d)&&!done(h,d))d=addDays(d,-1);
@@ -2076,7 +2081,8 @@ function vToday(el){
  if(!active().length){el.append(h('div',{class:'card',style:{marginTop:'14px'}},empty('Brak nawyków','Dodaj pierwszy nawyk i oznaczaj go każdego dnia.',btn('Dodaj nawyk',()=>habitForm(),'primary','plus'))));return}
  if(!l.length)el.append(h('div',{class:'card',style:{marginTop:'14px'}},empty('Dziś nie masz zaplanowanych nawyków')));
  Object.keys(ROUT).forEach(k=>{const g=l.filter(x=>x.routine===k);if(!g.length)return;const gd=g.filter(x=>done(x,d)).length;
-  el.append(h('div',{class:'card',style:{marginTop:'14px'}},h('h3',null,ROUT[k],h('span',{class:'sp'}),h('span',{class:'chip '+(gd===g.length?'good':'')},gd+'/'+g.length)),g.map(x=>{const s=streak(x);return h('label',{class:'li',style:{cursor:'pointer'}},h('input',{type:'checkbox',checked:done(x,d),onchange:()=>toggle(x,d),'aria-label':x.name}),h('div',{class:'sp'},h('div',{class:'t',style:done(x,d)?{textDecoration:'line-through',opacity:.6}:null},x.name),h('div',{class:'d'},[x.goal,x.remind?'⏰ '+x.remind:''].filter(Boolean).join(' · '))),s>0?h('span',{class:'chip acc'},'🔥 '+s+(s===1?' dzień':' dni')):null)})))});
+  el.append(h('div',{class:'card',style:{marginTop:'14px'}},h('h3',null,ROUT[k],h('span',{class:'sp'}),h('span',{class:'chip '+(gd===g.length?'good':'')},gd+'/'+g.length)),g.map(x=>{const s=streak(x);return h('label',{class:'li',style:{cursor:'pointer'}},h('input',{type:'checkbox',checked:done(x,d),onchange:()=>toggle(x,d),'aria-label':x.name}),h('div',{class:'sp'},h('div',{class:'t',style:done(x,d)?{textDecoration:'line-through',opacity:.6}:null},x.name),h('div',{class:'d'},[x.goal,x.remind?'⏰ '+x.remind:''].filter(Boolean).join(' · '))),s>0?h('span',{class:'chip acc'},'🔥 '+s+(s===1?' dzień':' dni')):null,h('button',{class:'btn sm ghost',type:'button',title:'Dzień wolny: nie zrywa serii i nie liczy się do statystyk','aria-label':'Dzień wolny od nawyku '+x.name,onclick:e=>{e.preventDefault();e.stopPropagation();toggleOff(x,d)}},'Wolne'))})))});
+ {const off=active().filter(x=>x.days.includes(dow(d))&&d>=x.created&&!pausedOn(d)&&offDay(x,d));if(off.length)el.append(h('div',{class:'card',style:{marginTop:'14px'}},h('h3',null,'Dzień wolny dziś'),h('div',{class:'small muted',style:{margin:'-6px 0 8px'}},'Te nawyki dziś nie liczą się do serii ani statystyk.'),off.map(x=>h('div',{class:'li'},h('div',{class:'sp'},x.name),btn('Cofnij',()=>toggleOff(x,d),'sm ghost')))))}
  const other=active().filter(h=>!sched(h,d));
  if(other.length)el.append(h('div',{class:'small muted',style:{margin:'12px 2px'}},'Poza harmonogramem dziś: '+other.map(x=>x.name).join(', ')))}
 function vCal(el){
@@ -4410,7 +4416,7 @@ function planCard(){const t=t0();let L=[];try{L=Cal.items(t,t,{all:true})}catch(
 function taskCard(){const t=t0(),L=Tasks.items().filter(x=>x.status!=='done'&&x.due&&x.due<=t).sort((a,b)=>(a.due<t?0:1)-(b.due<t?0:1)||(a.prio||2)-(b.prio||2));
  const qa=h('input',{type:'text',placeholder:'Dodaj zadanie na dziś (Enter)','aria-label':'Dodaj zadanie na dziś',style:{width:'100%',marginTop:'8px'},onkeydown:e=>{if(e.key==='Enter'){const o=Tasks.parseQuick(qa.value);if(!o.title){return}o.due=o.due||t;Tasks.items().push({id:uid(),status:'todo',created:t,desc:'',project:'',time:'',recur:null,subs:[],...o});App.log('Zadanie: '+o.title);App.commit()}}});
  return sec('Zadania na dziś ('+L.length+')',h('div',null,L.slice(0,8).map(x=>SW(x,h('label',{class:'chk li small'},h('input',{type:'checkbox','aria-label':x.title,onchange:()=>{Tasks.setDone(x,true);App.commit()}}),h('span',{class:'sp'},x.title),x.due<t?h('span',{class:'chip bad'},'zaległe'):null,x.prio===1?h('span',{class:'chip warn'},'!1'):null))),L.length>8?h('div',{class:'tiny muted'},'+ '+(L.length-8)+' więcej'):null,!L.length?none('Nic na dziś. Dodaj zadanie poniżej.'):null,qa),'tasks')}
-function habitCard(){const t=t0(),Hb=App.db.habits,L=Hb.items.filter(x=>!x.archived&&(x.days||[]).includes(dow(t))),done=L.filter(x=>(Hb.log[x.id]||{})[t]).length;
+function habitCard(){const t=t0(),Hb=App.db.habits,L=Hb.items.filter(x=>!x.archived&&(x.days||[]).includes(dow(t))&&!((Hb.off||{})[x.id]||{})[t]),done=L.filter(x=>(Hb.log[x.id]||{})[t]).length;
  return sec('Nawyki ('+done+'/'+L.length+')',L.length?h('div',null,bar(done/L.length*100,done===L.length?'var(--good,#30d158)':null),L.map(x=>h('label',{class:'chk li small'},h('input',{type:'checkbox',checked:!!(Hb.log[x.id]||{})[t],'aria-label':x.name,onchange:()=>{const l=Hb.log[x.id]=Hb.log[x.id]||{};if(l[t])delete l[t];else l[t]=true;App.commit()}}),h('span',{class:'sp'},(x.icon||'')+' '+x.name)))):none('Brak nawyków na dziś.'),'habits')}
 function healthCard(){const t=t0(),H=App.db.health,w=H.water[t]||0,goal=H.waterGoal||2000,m=H.mood.find(x=>x.date===t);
  const add=n=>{H.water[t]=(H.water[t]||0)+n;App.commit()};
@@ -4487,7 +4493,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.43';App.ver=VER;let reg=null,upd=false;
+const VER='8.44';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};

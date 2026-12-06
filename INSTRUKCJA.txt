@@ -458,3 +458,8 @@ CZĘŚĆ 89 (8.42)
 CZĘŚĆ 90 (8.43)
 - Samochód → Przegląd: wykres „Koszt kilometra” w czasie (z odczytów przebiegu) ze średnią.
 - Samochód: jesienią i wiosną podpowiedź o wymianie opon z przyciskiem „Dodaj termin wymiany opon” oraz powiadomieniem.
+
+
+CZĘŚĆ 91 (8.44)
+- Kalendarz: zmiana długości wydarzenia przeciągnięciem uchwytu na dole bloku w widoku Dzień i Tydzień (co 15 minut), drugie przypomnienie do wydarzenia.
+- Nawyki: przycisk „Wolne” (dzień wolny od nawyku) nie zrywa serii i nie liczy się do statystyk; w karcie „Dzień wolny dziś” można to cofnąć.
