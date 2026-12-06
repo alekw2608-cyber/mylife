@@ -804,8 +804,8 @@ function fundBalances(){
  for(let m=start;m<=cm;m=addMonths(m,1)){const r=calc(m);fn.forEach(f=>{bal[f.id]+=r.toFundsTotal*f.share})}
  B().planner.filter(p=>p.done&&p.fundId in bal).forEach(p=>bal[p.fundId]-=p.amount);
  return bal}
-function accounts(){
- const t=todayStr(),b=B();const xf=(key,cur)=>sum((b.transfers||[]).filter(x=>x.date<=t),x=>(x.to===key?+x.amountTo:0)-(x.from===key?+x.amount:0));const cash=b.cash.map(c=>{const cur=c.cur||base();return{...c,cur,bal:c.start+sum(b.entries.filter(e=>e.method==='cash'&&e.date<=t&&(e.cur||base())===cur),e=>e.type==='income'?e.amount:-e.amount)+xf('cash:'+cur)}});
+function accounts(asOf){
+ const t=asOf||todayStr(),b=B();const xf=(key,cur)=>sum((b.transfers||[]).filter(x=>x.date<=t),x=>(x.to===key?+x.amountTo:0)-(x.from===key?+x.amount:0));const cash=b.cash.map(c=>{const cur=c.cur||base();return{...c,cur,bal:c.start+sum(b.entries.filter(e=>e.method==='cash'&&e.date<=t&&(e.cur||base())===cur),e=>e.type==='income'?e.amount:-e.amount)+xf('cash:'+cur)}});
  const cards=b.cards.map(c=>{const cur=c.cur||base();return{...c,cur,bal:c.start+sum(b.entries.filter(e=>e.method==='card'&&e.cardId===c.id&&e.date<=t),e=>toBase(e.type==='income'?e.amount:-e.amount,e.cur)/rate(cur))+xf('card:'+c.id)}});
  const total=sum(cash,c=>toBase(c.bal,c.cur))+sum(cards,c=>toBase(c.bal,c.cur));
  return{cash,cards,total}}
@@ -833,7 +833,7 @@ return{changed:t=>{App.log('Budżet: '+t);App.commit()},autoPost,B,base,rate,toB
 (()=>{
 const B=Budget.B,M=Budget;
 const ui={sel:null,mk:curMk(),tab:'overview',day:null,rep:{from:addMonths(curMk(),-5)+'-01',to:todayStr()},tx:{q:'',type:'',cat:'',method:'',need:''},txSel:null};
-const TABS=[['overview','Przegląd'],['plan','Plan miesiąca'],['calendar','Kalendarz'],['tx','Transakcje'],['save','Cięcie kosztów'],['funds','Fundusze'],['accounts','Konta'],['bills','Rachunki i subskrypcje'],['loans','Kredyty'],['goals','Cele'],['reports','Raporty']];
+const TABS=[['overview','Przegląd'],['plan','Plan miesiąca'],['calendar','Kalendarz'],['tx','Transakcje'],['save','Cięcie kosztów'],['funds','Fundusze'],['accounts','Konta'],['networth','Majątek netto'],['bills','Rachunki i subskrypcje'],['loans','Kredyty'],['goals','Cele'],['reports','Raporty']];
 const svB=App.keep('budget',ui,['tab'],{tab:TABS.map(t=>t[0])}),svT=App.keep('budget.tx',ui.tx,['type','cat','method','need']);
 Budget.openTab=t=>{ui.tab=t;ui.sel=null;svB();App.go('budget');App.render()};
 Budget.openTx=f=>{Object.assign(ui.tx,{q:'',type:'',cat:'',method:'',need:''},f||{});ui.tab='tx';ui.sel=null;svB();svT();App.render()};
@@ -1219,7 +1219,7 @@ function vReports(el){
 App.register({id:'budget',title:'Finanse i budżet',icon:'wallet',group:'Życie',order:10,
  render(el){
   el.append(h('div',{class:'row wrap',style:{margin:'0 0 14px'}},seg(TABS,ui.tab,v=>{ui.tab=v;svB();ui.sel=null;App.render()}),h('div',{class:'sp'}),['overview','plan'].includes(ui.tab)?monthNav():null));
-  ({overview:vOverview,plan:vPlan,calendar:vCalendar,tx:vTx,save:el=>Savings.render(el),funds:vFunds,accounts:vAccounts,bills:vBills,loans:el=>Loans.render(el),goals:vGoals,reports:vReports})[ui.tab](el)},
+  ({overview:vOverview,plan:vPlan,calendar:vCalendar,tx:vTx,save:el=>Savings.render(el),funds:vFunds,accounts:vAccounts,bills:vBills,loans:el=>Loans.render(el),networth:el=>NetWorth.render(el),goals:vGoals,reports:vReports})[ui.tab](el)},
  widgets:[
   {id:'bud-month',title:'Finanse – ten miesiąc',size:2,render(n){const r=M.calc(curMk()),a=M.accounts();
    n.append(h('div',{class:'grid',style:{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,130px),1fr))'}},[['Saldo',money(a.total),''],['Przychody',money(r.incEff),'good'],['Wydatki',money(r.costEff),''],['Zostaje',money(r.leftover),r.enough?'good':'bad']].map(([l,v,c])=>h('div',null,h('div',{class:'small muted'},l),h('div',{class:'num '+c,style:{fontSize:'20px',fontWeight:700}},v)))));
@@ -4515,7 +4515,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.48';App.ver=VER;let reg=null,upd=false;
+const VER='8.49';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -7291,7 +7291,7 @@ return{render,sched,state}})();
 /* ===== Kosz: usunięte wpisy, zadania, notatki i inne elementy przez 30 dni można przywrócić (Ustawienia → Kosz) ===== */
 (()=>{
 const DAYS=30,MAX=150,BULK=25;
-const LAB={'budget.entries':'Wpis budżetu','budget.recurring':'Rachunek / subskrypcja','budget.loans':'Kredyt','tasks.items':'Zadanie','kb.notes':'Notatka','notepad.notes':'Notatka','goals.items':'Cel','inv.items':'Przedmiot','people.people':'Osoba','home.chores':'Obowiązek domowy','fashion.items':'Ubranie','food.recipes':'Przepis','travel.trips':'Podróż','cards.decks':'Talia fiszek','cards.cards':'Fiszka','map.pins':'Pinezka','calendar.events':'Wydarzenie','habits.items':'Nawyk','health.meds':'Lek','health.visits':'Wizyta','study.tasks':'Zadanie nauki','study.exams':'Egzamin','car.fuel':'Tankowanie','car.costs':'Koszt auta','car.dues':'Termin auta','car.trips':'Trasa','car.drivers':'Kierowca','car.cars':'Samochód'};
+const LAB={'budget.entries':'Wpis budżetu','budget.recurring':'Rachunek / subskrypcja','budget.loans':'Kredyt','budget.nw':'Pozycja majątku','tasks.items':'Zadanie','kb.notes':'Notatka','notepad.notes':'Notatka','goals.items':'Cel','inv.items':'Przedmiot','people.people':'Osoba','home.chores':'Obowiązek domowy','fashion.items':'Ubranie','food.recipes':'Przepis','travel.trips':'Podróż','cards.decks':'Talia fiszek','cards.cards':'Fiszka','map.pins':'Pinezka','calendar.events':'Wydarzenie','habits.items':'Nawyk','health.meds':'Lek','health.visits':'Wizyta','study.tasks':'Zadanie nauki','study.exams':'Egzamin','car.fuel':'Tankowanie','car.costs':'Koszt auta','car.dues':'Termin auta','car.trips':'Trasa','car.drivers':'Kierowca','car.cars':'Samochód'};
 let prev=null,lastDb=null;
 const cols=()=>{const o={},db=App.db;if(!db)return o;for(const m in db){if(m==='trash'||m==='settings'||!db[m]||typeof db[m]!=='object'||Array.isArray(db[m]))continue;for(const k in db[m]){const v=db[m][k];if(Array.isArray(v))o[m+'.'+k]=v.slice()}}return o};
 const T=()=>Array.isArray(App.db.trash)?App.db.trash:(App.db.trash=[]);
@@ -7385,6 +7385,46 @@ document.addEventListener('keydown',e=>{if(e.key!=='?'||e.ctrlKey||e.metaKey||e.
 .tx2 .li.tx2-row.sel2{background:var(--accent-soft)}
 .tx2 .li.tx2-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 }`;document.head.append(st)})();
+/* ===== Majątek netto (Budżet → Majątek netto): konta + ręczne aktywa − kredyty − inne długi, historia miesięczna ===== */
+const NetWorth=(()=>{
+const NS=()=>{const b=Budget.B();return b.nw||(b.nw=[])};
+const LN=()=>Budget.B().loans||[];
+const monthEnd=mk=>{const[y,m]=mk.split('-').map(Number);return mk+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0')};
+const valAt=(it,d)=>{let v=null;(it.hist||[]).forEach(x=>{if(x.d<=d&&(v===null||x.d>=v.d))v=x});return v?+v.v:null};
+const rowsOf=(()=>{let k='',c={};return L=>{const key=L.id+'|'+L.amount+'|'+L.rate+'|'+L.months+'|'+L.start+'|'+L.type+'|'+JSON.stringify(L.extras||[]);if(key!==k){k=key;c={}}return c[L.id]||(c[L.id]=Loans.sched(L,0).rows)}})();
+const loanAt=(L,d)=>{if(d<L.start)return 0;let bal=+L.amount;rowsOf(L).forEach(r=>{if(r.date<=d)bal=r.bal});return bal};
+function at(d){const acc=Budget.accounts(d).total;let assets=0,debts=0;NS().forEach(it=>{const v=valAt(it,d);if(v==null)return;if(it.kind==='debt')debts+=v;else assets+=v});
+ const loans=sum(LN(),L=>loanAt(L,d));return{acc,assets,loans,debts,net:acc+assets-loans-debts}}
+function firstMonth(){const b=Budget.B();let m=curMk();b.entries.forEach(e=>{const x=e.date.slice(0,7);if(x<m)m=x});NS().forEach(it=>(it.hist||[]).forEach(x=>{const y=x.d.slice(0,7);if(y<m)m=y}));LN().forEach(L=>{const y=L.start.slice(0,7);if(y<m)m=y});return m}
+function series(n){const cm=curMk(),f=firstMonth();let from=addMonths(cm,-(n-1));if(from<f)from=f;const out=[];for(let m=from;m<=cm;m=addMonths(m,1))out.push({mk:m,...at(m===cm?todayStr():monthEnd(m))});return out}
+const ui={n:12};
+function itemForm(it){const isNew=!it;formModal({title:isNew?'Nowa pozycja majątku':'Edytuj pozycję',values:it?{name:it.name,kind:it.kind}:{name:'',kind:'asset',value:''},
+ fields:[{k:'name',label:'Nazwa',req:true,placeholder:'np. Lokata, Akcje, Mieszkanie, Pożyczka od brata'},{k:'kind',label:'Rodzaj',type:'select',options:[{v:'asset',l:'Aktywo (coś, co posiadasz)'},{v:'debt',l:'Dług (coś, co jesteś winien)'}]},...(isNew?[{k:'value',label:'Aktualna wartość ('+Budget.base()+')',type:'number',req:true,min:0}]:[])],
+ onSubmit:o=>{if(isNew)NS().push({id:uid(),name:o.name.trim(),kind:o.kind,hist:[{d:todayStr(),v:+o.value||0}]});else{it.name=o.name.trim();it.kind=o.kind}Budget.changed('majątek netto: '+o.name)}})}
+function valueForm(it){const cur=valAt(it,todayStr());formModal({title:'Nowa wartość: '+it.name,values:{value:cur==null?'':cur,date:todayStr()},hint:'Poprzednie wartości zostają w historii wykresu.',fields:[{k:'value',label:'Wartość ('+Budget.base()+')',type:'number',req:true,min:0},{k:'date',label:'Od dnia',type:'date',req:true}],
+ onSubmit:o=>{it.hist=(it.hist||[]).filter(x=>x.d!==o.date);it.hist.push({d:o.date,v:+o.value||0});it.hist.sort((a,b)=>a.d.localeCompare(b.d));Budget.changed('majątek netto: wartość '+it.name)}})}
+const kp=(l,v,s,c='')=>h('div',{class:'card kpi'},h('div',{class:'l'},l),h('div',{class:'v num '+c},v),h('div',{class:'s'},s||''));
+function render(el){const t=todayStr(),now=at(t),pm=at(monthEnd(addMonths(curMk(),-1))),d=now.net-pm.net,items=NS(),loans=LN();
+ const empty0=!items.length&&!loans.length&&!Budget.B().cards.length&&Math.abs(now.acc)<0.005;
+ const ser=series(ui.n),lab=ser.map(x=>MONTHS[+x.mk.slice(5)-1].slice(0,3)+(ui.n>12?" '"+x.mk.slice(2,4):''));
+ el.append(h('div',{class:'grid'},kp('Majątek netto',money(now.net),'konta + aktywa − zobowiązania',now.net<0?'bad':''),
+  kp('Zmiana w tym miesiącu',(d>=0?'+':'−')+money(Math.abs(d)),'od końca poprzedniego miesiąca',d>=0?'good':'bad'),kp('Aktywa',money(now.acc+now.assets),'konta, gotówka i ręczne pozycje'),kp('Zobowiązania',money(now.loans+now.debts),'kredyty i inne długi')));
+ el.append(h('div',{class:'card',style:{marginTop:'16px'}},h('div',{class:'row wrap',style:{justifyContent:'space-between',gap:'8px'}},h('h3',{style:{margin:0}},'Majątek netto w czasie'),
+  h('div',{class:'row',style:{gap:'6px'}},[12,24].map(n=>btn(n+' mies.',()=>{ui.n=n;App.render()},'sm'+(ui.n===n?' primary':''))))),
+  ser.length>1?h('div',{html:Chart.line(lab,[{name:'Majątek netto',color:'var(--accent)',values:ser.map(x=>Math.round(x.net*100)/100)}])}):h('div',{class:'small muted',style:{marginTop:'8px'}},'Wykres pojawi się, gdy będzie dane z co najmniej dwóch miesięcy.'),
+  h('div',{class:'tiny muted',style:{marginTop:'6px'}},'Konta i kredyty liczone są z Twoich wpisów, a pozycje ręczne od daty pierwszej wpisanej wartości.')));
+ if(empty0)el.append(empty('Jeszcze nic tu nie ma','Dodaj konta (zakładka Konta), kredyty albo własne pozycje, np. lokatę czy mieszkanie.'));
+ const li=(name,sub,val,bad,acts)=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},name),sub?h('div',{class:'d'},sub):null),h('b',{class:'num '+(bad?'bad':'')},money(val)),...(acts||[]));
+ const ago=it=>{const l=(it.hist||[]).length?it.hist[it.hist.length-1].d:null;if(!l)return '';const n=Math.round((Date.parse(t)-Date.parse(l))/864e5);return 'wartość z '+dLabel(l)+(n>90?' · warto zaktualizować':'')};
+ const rowFor=it=>li(it.name,ago(it),valAt(it,t)||0,false,[ibtn('edit','Zmień wartość',()=>valueForm(it)),ibtn('list','Zmień nazwę lub rodzaj',()=>itemForm(it)),ibtn('trash','Usuń',()=>confirmBox('Usunąć pozycję „'+it.name+'” razem z historią wartości?',()=>{const i=NS().indexOf(it);if(i>=0)NS().splice(i,1);Budget.changed('usunięto pozycję majątku')}))]);
+ el.append(h('div',{class:'card',style:{marginTop:'16px'}},h('h3',null,'Aktywa',h('span',{class:'sp'}),btn('Dodaj pozycję',()=>itemForm(null),'sm primary','plus')),
+  li('Konta i gotówka','z zakładki Konta (liczone automatycznie)',now.acc,now.acc<0),...items.filter(i=>i.kind!=='debt').map(rowFor)));
+ el.append(h('div',{class:'card',style:{marginTop:'16px'}},h('h3',null,'Zobowiązania'),
+  ...(loans.length?loans.map(L=>{const s=Loans.state(L);return li(L.name,'kredyt · '+(s.next?'następna rata '+dLabel(s.next.date):'spłacony'),s.left,false,[])}):[h('div',{class:'small muted'},'Brak kredytów (dodasz je w zakładce Kredyty).')]),
+  ...items.filter(i=>i.kind==='debt').map(rowFor)));
+ const fb=Budget.fundBalances?sum(Object.values(Budget.fundBalances())):0;
+ el.append(h('div',{class:'small muted',style:{marginTop:'12px'}},'Fundusze ('+money(fb)+') to część pieniędzy z kont odłożona na cele, więc nie są dodawane drugi raz. Ręczne pozycje podajesz w walucie głównej ('+Budget.base()+').'))}
+return{render,at,series,loanAt}})();
 /* ===== Tylko jako zainstalowana aplikacja: w zwykłej karcie przeglądarki pokazujemy instrukcję instalacji ===== */
 (()=>{
 const web=/^https?:/.test(location.protocol);if(!web)return;

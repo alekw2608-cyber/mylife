@@ -482,3 +482,8 @@ CZĘŚĆ 94 (8.47)
 CZĘŚĆ 95 (8.48)
 - Widok dwupanelowy na szerokich ekranach (od 1280 px): Budżet → Transakcje pokazuje listę i szczegóły wybranej transakcji obok siebie (edycja, podział, usuwanie, paragon, podobne wpisy)
 - Na telefonie i wąskich oknach nic się nie zmienia
+
+
+CZĘŚĆ 96 (8.49)
+- Majątek netto (Budżet → Majątek netto): konta + ręczne aktywa − kredyty − inne długi, zmiana w miesiącu i wykres z historią 12/24 miesięcy
+- Fundusze nie są liczone drugi raz (to część pieniędzy z kont)
