@@ -542,3 +542,9 @@ CZĘŚĆ 106 (8.59)
 CZĘŚĆ 107 (8.60)
 - Widok dwupanelowy na szerokim ekranie (od 1280 px): lista po lewej, szczegóły po prawej, w kolejnych modułach: Kalendarz (Agenda), Baza wiedzy, Zdrowie (leki, wizyty), Samochód (tankowania, serwis i koszty, terminy)
 - W panelu są pełne szczegóły i akcje (edycja, usuwanie, Odnów, oznaczanie wizyty jako odbytej); na węższych ekranach wszystko działa jak dotąd
+
+
+CZĘŚĆ 108 (8.61)
+- Powiadomienia: wybierasz, o czym przypominać (zadania, płatności i raty, wydarzenia, zdrowie, samochód i dom, pozostałe)
+- Ciche godziny (np. 22–7): w tym czasie aplikacja nie wysyła powiadomień, a poranne podsumowanie przychodzi po zakończeniu ciszy
+- Stare ustawienie „Dołącz terminy z modułów” jest przeniesione automatycznie
