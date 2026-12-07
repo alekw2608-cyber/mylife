@@ -548,3 +548,8 @@ CZĘŚĆ 108 (8.61)
 - Powiadomienia: wybierasz, o czym przypominać (zadania, płatności i raty, wydarzenia, zdrowie, samochód i dom, pozostałe)
 - Ciche godziny (np. 22–7): w tym czasie aplikacja nie wysyła powiadomień, a poranne podsumowanie przychodzi po zakończeniu ciszy
 - Stare ustawienie „Dołącz terminy z modułów” jest przeniesione automatycznie
+
+
+CZĘŚĆ 109 (8.62)
+- Testy można uruchomić przy ustawionym zegarze (niedziela wieczorem, poniedziałek rano, pierwszy i ostatni dzień miesiąca, koniec i początek roku, rok przestępny); sprawdzone wszystkie scenariusze, w aplikacji nie wykryto błędów dat
+- Naprawiony test kredytów zależny od bieżącej daty
