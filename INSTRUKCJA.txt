@@ -537,3 +537,8 @@ CZĘŚĆ 106 (8.59)
 - Majątek netto: prognoza – średnia zmiana z ostatnich 3, 6 lub 12 pełnych miesięcy, cel kwotowy i wyliczenie, kiedy go osiągniesz, własne tempo oraz wykres z linią prognozy
 - Pozycje ręczne (aktywa i długi) można podać w innej walucie, przeliczanej po kursach z Ustawień
 - Nowo dodane pozycje i kredyty nie zawyżają tempa wzrostu
+
+
+CZĘŚĆ 107 (8.60)
+- Widok dwupanelowy na szerokim ekranie (od 1280 px): lista po lewej, szczegóły po prawej, w kolejnych modułach: Kalendarz (Agenda), Baza wiedzy, Zdrowie (leki, wizyty), Samochód (tankowania, serwis i koszty, terminy)
+- W panelu są pełne szczegóły i akcje (edycja, usuwanie, Odnów, oznaczanie wizyty jako odbytej); na węższych ekranach wszystko działa jak dotąd
