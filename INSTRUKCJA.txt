@@ -531,3 +531,9 @@ CZĘŚĆ 104 (8.57)
 CZĘŚĆ 105 (8.58)
 - Na ekranie Dziś dwie nowe karty: Majątek netto (kwota, zmiana w tym miesiącu, mini-wykres) i Do odliczenia (suma i rodzaje w tym roku, skrót do zestawienia)
 - Karty pojawiają się tylko, gdy masz dane finansowe lub oznaczone wydatki; można je ukryć lub przesunąć w trybie Układ
+
+
+CZĘŚĆ 106 (8.59)
+- Majątek netto: prognoza – średnia zmiana z ostatnich 3, 6 lub 12 pełnych miesięcy, cel kwotowy i wyliczenie, kiedy go osiągniesz, własne tempo oraz wykres z linią prognozy
+- Pozycje ręczne (aktywa i długi) można podać w innej walucie, przeliczanej po kursach z Ustawień
+- Nowo dodane pozycje i kredyty nie zawyżają tempa wzrostu
