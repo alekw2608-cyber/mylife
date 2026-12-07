@@ -520,3 +520,9 @@ CZĘŚĆ 102 (8.55)
 CZĘŚĆ 103 (8.56)
 - Biometria: opcja „Pytaj o biometrię od razu po otwarciu ekranu blokady” (Ustawienia → Bezpieczeństwo); anulowanie pytania nie pokazuje błędu, a przycisk zostaje
 - Szybszy start: dwa przeglądy interfejsu przy uruchomieniu nie wymuszają już kosztownego przeliczania układu
+
+
+CZĘŚĆ 104 (8.57)
+- Eksport .ics z alarmami: wydarzenia (według przypomnień), zadania z terminem, rachunki i subskrypcje oraz terminy samochodu; telefon przypomni także przy zamkniętej aplikacji
+- Eksport wybierasz po rodzajach, alarmy można wyłączyć; usunięte i przesunięte wystąpienia powtarzanych wydarzeń są już uwzględniane
+- Import .ics wczytuje przypomnienia z pliku i nie nadpisuje już opisu wydarzenia opisem alarmu
