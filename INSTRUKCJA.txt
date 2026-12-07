@@ -526,3 +526,8 @@ CZĘŚĆ 104 (8.57)
 - Eksport .ics z alarmami: wydarzenia (według przypomnień), zadania z terminem, rachunki i subskrypcje oraz terminy samochodu; telefon przypomni także przy zamkniętej aplikacji
 - Eksport wybierasz po rodzajach, alarmy można wyłączyć; usunięte i przesunięte wystąpienia powtarzanych wydarzeń są już uwzględniane
 - Import .ics wczytuje przypomnienia z pliku i nie nadpisuje już opisu wydarzenia opisem alarmu
+
+
+CZĘŚĆ 105 (8.58)
+- Na ekranie Dziś dwie nowe karty: Majątek netto (kwota, zmiana w tym miesiącu, mini-wykres) i Do odliczenia (suma i rodzaje w tym roku, skrót do zestawienia)
+- Karty pojawiają się tylko, gdy masz dane finansowe lub oznaczone wydatki; można je ukryć lub przesunąć w trybie Układ
