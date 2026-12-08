@@ -513,3 +513,9 @@ CZĘŚĆ 111 (8.64)
 CZĘŚĆ 112 (8.65)
 - Finanse → Podatki: kalkulator wynagrodzenia (umowa o pracę, 2026: ZUS, PIT-2, ulga dla młodych, PPK, koszt pracodawcy; także netto → brutto), szacunek rocznego PIT z odliczeniami (darowizny z Finansów, IKZE, ulga internetowa, rehabilitacyjna, na dzieci), terminy podatkowe z przypomnieniami i eksportem do .ics (PIT 30.04, IKZE, podatek od nieruchomości, ZUS/PIT/VAT działalności), kalkulator VAT i zestawienie zapłaconych podatków.
 - To szacunki pomocnicze, nie porada podatkowa.
+
+
+CZĘŚĆ 113 (8.66)
+- Podatki tylko dla osoby fizycznej: usunięto wątki firmowe (działalność, ZUS i PIT do 20., VAT i JPK, kalkulator VAT, limit IKZE dla działalności).
+- Nowa zakładka Kapitał: podatek 19% od dywidendy lub wypłaty zysku (wspólnik, udziałowiec, akcjonariusz), sprzedaży udziałów, akcji, ETF i kryptowalut (z kosztami i stratą z lat ubiegłych) oraz odsetek; termin PIT-38 w przypomnieniach.
+- Stabilniejszy test biometrii przy dużym obciążeniu komputera; poprawiona nieistniejąca zmienna kolorów w ostrzeżeniu o roku.
