@@ -553,3 +553,8 @@ CZĘŚĆ 108 (8.61)
 CZĘŚĆ 109 (8.62)
 - Testy można uruchomić przy ustawionym zegarze (niedziela wieczorem, poniedziałek rano, pierwszy i ostatni dzień miesiąca, koniec i początek roku, rok przestępny); sprawdzone wszystkie scenariusze, w aplikacji nie wykryto błędów dat
 - Naprawiony test kredytów zależny od bieżącej daty
+
+
+CZĘŚĆ 110 (8.63)
+- Szybsze i stabilniejsze testy: czekanie na warunki zamiast stałych pauz (test urządzeń i e2e ok. 2× szybsze, biometria i „Co nowego” kilka razy szybsze).
+- Opóźnienie okienek startowych można skrócić na potrzeby testów (mylife.popupDelay).
