@@ -62,6 +62,9 @@ Przy każdym panelu jest przycisk „Jak to działa?” z krótkim samouczkiem (
 • Dziś – cel dnia, zadania, nawyki, posiłki, płatności i kafelki: majątek netto oraz „Do odliczenia” (darowizny i ulgi).
 • Finanse – budżet miesięczny, transakcje, konta i karty, rachunki, subskrypcje, cele oszczędnościowe, majątek netto
   z prognozą (także pozycje w innych walutach) i oznaczanie wydatków „Do odliczenia” przy rozliczeniu PIT.
+• Podatki (Finanse → Podatki): netto z brutto dla umowy o pracę (także odwrotnie, z PIT-2, ulgą dla młodych i PPK),
+  szacunek rocznego PIT z darowiznami, IKZE, ulgą internetową i ulgą na dzieci, terminy z przypomnieniami (PIT 30 kwietnia,
+  IKZE, podatek od nieruchomości), kalkulator VAT i zestawienie zapłaconych podatków. To szacunki, nie porada podatkowa.
 • Kalendarz, Zadania, Zdrowie, Samochód, Dom, Baza wiedzy – na szerokim ekranie (od ok. 1280 px) lista po lewej,
   szczegóły po prawej; na telefonie wszystko otwiera się pełnoekranowo.
 • Eksport do kalendarza telefonu: Import i eksport → plik .ics (zadania, rachunki, wizyty, terminy samochodu)

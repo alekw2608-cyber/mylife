@@ -508,3 +508,8 @@ CZĘŚĆ 110 (8.63)
 
 CZĘŚĆ 111 (8.64)
 - Instrukcja podzielona: krótka INSTRUKCJA.txt (instalacja, OneDrive, aktualizacje, funkcje w skrócie) i osobny rejestr zmian ZMIANY.txt (źródło okna „Co nowego”).
+
+
+CZĘŚĆ 112 (8.65)
+- Finanse → Podatki: kalkulator wynagrodzenia (umowa o pracę, 2026: ZUS, PIT-2, ulga dla młodych, PPK, koszt pracodawcy; także netto → brutto), szacunek rocznego PIT z odliczeniami (darowizny z Finansów, IKZE, ulga internetowa, rehabilitacyjna, na dzieci), terminy podatkowe z przypomnieniami i eksportem do .ics (PIT 30.04, IKZE, podatek od nieruchomości, ZUS/PIT/VAT działalności), kalkulator VAT i zestawienie zapłaconych podatków.
+- To szacunki pomocnicze, nie porada podatkowa.

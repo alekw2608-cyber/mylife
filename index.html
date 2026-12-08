@@ -836,7 +836,7 @@ return{changed:t=>{App.log('Budżet: '+t);App.commit()},autoPost,B,base,rate,toB
 (()=>{
 const B=Budget.B,M=Budget;
 const ui={sel:null,mk:curMk(),tab:'overview',day:null,rep:{from:addMonths(curMk(),-5)+'-01',to:todayStr()},tx:{q:'',type:'',cat:'',method:'',need:'',ded:''},txSel:null};
-const TABS=[['overview','Przegląd'],['plan','Plan miesiąca'],['calendar','Kalendarz'],['tx','Transakcje'],['save','Cięcie kosztów'],['funds','Fundusze'],['accounts','Konta'],['networth','Majątek netto'],['bills','Rachunki i subskrypcje'],['loans','Kredyty'],['goals','Cele'],['reports','Raporty']];
+const TABS=[['overview','Przegląd'],['plan','Plan miesiąca'],['calendar','Kalendarz'],['tx','Transakcje'],['save','Cięcie kosztów'],['funds','Fundusze'],['accounts','Konta'],['networth','Majątek netto'],['bills','Rachunki i subskrypcje'],['loans','Kredyty'],['tax','Podatki'],['goals','Cele'],['reports','Raporty']];
 const svB=App.keep('budget',ui,['tab'],{tab:TABS.map(t=>t[0])}),svT=App.keep('budget.tx',ui.tx,['type','cat','method','need']);
 Budget.openTab=t=>{ui.tab=t;ui.sel=null;svB();App.go('budget');App.render()};
 Budget.openTx=f=>{Object.assign(ui.tx,{q:'',type:'',cat:'',method:'',need:''},f||{});ui.tab='tx';ui.sel=null;svB();svT();App.render()};
@@ -1241,7 +1241,7 @@ function vReports(el){
 App.register({id:'budget',title:'Finanse i budżet',icon:'wallet',group:'Życie',order:10,
  render(el){
   el.append(h('div',{class:'row wrap',style:{margin:'0 0 14px'}},seg(TABS,ui.tab,v=>{ui.tab=v;svB();ui.sel=null;App.render()}),h('div',{class:'sp'}),['overview','plan'].includes(ui.tab)?monthNav():null));
-  ({overview:vOverview,plan:vPlan,calendar:vCalendar,tx:vTx,save:el=>Savings.render(el),funds:vFunds,accounts:vAccounts,bills:vBills,loans:el=>Loans.render(el),networth:el=>NetWorth.render(el),goals:vGoals,reports:vReports})[ui.tab](el)},
+  ({overview:vOverview,plan:vPlan,calendar:vCalendar,tx:vTx,save:el=>Savings.render(el),funds:vFunds,accounts:vAccounts,bills:vBills,loans:el=>Loans.render(el),tax:el=>Tax.render(el),networth:el=>NetWorth.render(el),goals:vGoals,reports:vReports})[ui.tab](el)},
  widgets:[
   {id:'bud-month',title:'Finanse – ten miesiąc',size:2,render(n){const r=M.calc(curMk()),a=M.accounts();
    n.append(h('div',{class:'grid',style:{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,130px),1fr))'}},[['Saldo',money(a.total),''],['Przychody',money(r.incEff),'good'],['Wydatki',money(r.costEff),''],['Zostaje',money(r.leftover),r.enough?'good':'bad']].map(([l,v,c])=>h('div',null,h('div',{class:'small muted'},l),h('div',{class:'num '+c,style:{fontSize:'20px',fontWeight:700}},v)))));
@@ -4615,7 +4615,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.64';App.ver=VER;let reg=null,upd=false;
+const VER='8.65';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -5414,7 +5414,7 @@ today:{t:'Dziś',a:'Twój ekran startowy: wszystko, co ważne na dziś, w jednym
 dashboard:{t:'Dashboard',a:'Pulpit z widżetami z wielu modułów na jednym ekranie, w widoku dnia, tygodnia lub miesiąca.',s:['Przełącz Dzień, Tydzień albo Miesiąc u góry.','Kliknij widżet, aby przejść do jego modułu.','W Ustawieniach możesz zmienić kolejność widżetów i ukryć niepotrzebne.'],k:['Czerwona liczba w menu to powiadomienia i przypomnienia z całej aplikacji.']},
 prep:{t:'Mój dzień',a:'Przygotowanie dnia: strój, jedzenie, plan, zadania, leki i rzeczy do wzięcia. Najlepiej wieczorem na jutro.',s:['Wybierz „Dziś", „Jutro" albo „Inny dzień".','Wybierz strój z zapisanych stylizacji i zaplanuj posiłki (jeśli jeszcze ich nie ma).','Odhaczaj „Do przygotowania" i „Rzeczy do wzięcia". Własne pozycje dodasz przyciskiem „Dodaj rzecz".','Przycisk „Drukuj / PDF" robi wydruk dnia.'],k:['Pasek „Gotowość" pokazuje, ile rzeczy masz już przygotowanych.','Produkty bliskie końca ważności pojawiają się w sekcji „Jedzenie".']},
 timeline:{t:'Oś czasu',a:'Lista dni z wydarzeniami, wydatkami, zadaniami, notatkami i treningami oraz tygodniowe podsumowanie.',s:['„Co się działo" pokazuje przeszłość, „Co mnie czeka" przyszłość.','„Przegląd tygodnia" zestawia wydatki, zadania, treningi i XP z poprzednim tygodniem.','Strzałkami przełączasz tygodnie, a przycisk „Pokaż starsze" dokłada kolejne dni.'],k:['Wnioski pod przeglądem tygodnia są liczone prostymi regułami z Twoich danych.']},
-budget:{t:'Finanse i budżet',a:'Budżet miesięczny, wydatki, fundusze, rachunki, subskrypcje i cele oszczędnościowe.',s:['W „Planie miesiąca" wpisz oczekiwane przychody i limity kategorii.','W „Transakcjach" dodawaj wydatki i przychody albo wczytaj wyciąg bankowy w module „Import i eksport".','„Fundusze" dzielą pieniądze na cele. W planie włączysz „Najpierw zapłać sobie" lub „Każdą złotówkę (Every Dollar)".','„Rachunki i subskrypcje" przypominają o płatnościach, a „Cele" pokazują prognozę osiągnięcia.'],k:['Wpisz w wyszukiwarce np. „wydatek 20 kawa", aby dodać wydatek jednym zdaniem.','W „Przeglądzie" znajdziesz prognozę końca miesiąca i porównanie z poprzednim.']},
+budget:{t:'Finanse i budżet',a:'Budżet miesięczny, wydatki, fundusze, rachunki, subskrypcje i cele oszczędnościowe.',s:['W „Planie miesiąca" wpisz oczekiwane przychody i limity kategorii.','W „Transakcjach" dodawaj wydatki i przychody albo wczytaj wyciąg bankowy w module „Import i eksport".','„Fundusze" dzielą pieniądze na cele. W planie włączysz „Najpierw zapłać sobie" lub „Każdą złotówkę (Every Dollar)".','„Rachunki i subskrypcje" przypominają o płatnościach, a „Cele" pokazują prognozę osiągnięcia.','„Podatki" liczą netto z brutto (umowa o pracę), szacują roczny PIT z Twoimi odliczeniami, pilnują terminów (PIT, IKZE, nieruchomość) i liczą VAT.'],k:['Wpisz w wyszukiwarce np. „wydatek 20 kawa", aby dodać wydatek jednym zdaniem.','W „Przeglądzie" znajdziesz prognozę końca miesiąca i porównanie z poprzednim.']},
 calendar:{t:'Kalendarz',a:'Wydarzenia, zadania, treningi, nauka i posiłki w jednym kalendarzu, w wielu widokach.',s:['Dodaj wydarzenie przyciskiem „Dodaj wydarzenie" albo kliknij wolne miejsce w siatce.','Przełączaj widoki: Dzień, Tydzień, Miesiąc, Rok, Agenda, Harmonogram i inne.','W panelu „Kalendarze" włączasz i wyłączasz źródła (np. posiłki, trening).','Zakładka „Automatyzacja" i przycisk „Auto-zapełnij" same układają treningi, naukę, posiłki i ubrania w wolnych terminach.'],k:['Plik .ics zaimportujesz lub wyeksportujesz w module „Import i eksport".','Cykliczne wydarzenia ustawisz w formularzu wydarzenia.']},
 tasks:{t:'Zadania',a:'Lista zadań z terminami, priorytetami, projektami i tablicą Kanban.',s:['Wpisz zadanie w polu szybkiego dodawania, np. „Zadzwonić do banku jutro !1" (jutro = termin, !1 = priorytet).','Widok „Kanban" ma kolumny Do zrobienia, W trakcie i Gotowe. Zadania przeciągasz lub przesuwasz strzałkami.','Na telefonie przesuń zadanie w prawo, aby je zakończyć, albo w lewo, aby usunąć (można cofnąć).','„Projekty" grupują zadania, a „Kalendarz" pokazuje je na osi czasu.'],k:['Kanban możesz filtrować według projektu.','Zadania z terminem trafiają do kalendarza i do „Mój dzień".']},
 cards:{t:'Fiszki',a:'Nauka z fiszek z powtórkami w rosnących odstępach (system podobny do SM-2).',s:['Utwórz talię w zakładce „Talie i fiszki" i dodaj fiszki pojedynczo albo wklej wiele (`przód;tył`).','W zakładce „Powtórka" naciśnij „Zacznij powtórkę". Pokaż odpowiedź i oceń: Znowu, Trudne, Dobrze lub Łatwo.','Im lepiej oceniasz, tym później fiszka wróci.'],k:['Skróty: spacja pokazuje odpowiedź, a klawisze 1–4 oceniają.','Powtórki dają punkty XP i pojawiają się w powiadomieniach.']},
@@ -7706,8 +7706,225 @@ function render(el){const t=todayStr(),now=at(t),pm=at(monthEnd(addMonths(curMk(
  const fb=Budget.fundBalances?sum(Object.values(Budget.fundBalances())):0;
  el.append(h('div',{class:'small muted',style:{marginTop:'12px'}},'Fundusze ('+money(fb)+') to część pieniędzy z kont odłożona na cele, więc nie są dodawane drugi raz. Ręczne pozycje możesz podać w innej walucie, a przeliczam je na '+Budget.base()+' po kursach z Ustawień (starsze wartości też po kursie bieżącym).'))}
 return{render,at,series,loanAt,forecast,trend}})();
+/* ===== Podatki (Finanse → Podatki): kalkulator pensji (umowa o pracę), szacunek rocznego PIT, terminy z przypomnieniami, VAT, zapłacone podatki =====
+   Parametry: MF (podatki.gov.pl), ZUS – stan na grudzień 2026 (rok podatkowy 2025 i 2026). To szacunki pomocnicze, nie porada podatkowa. */
+App._nm='pay';
+const Tax=(()=>{
+const COMMON={thr:120000,r1:.12,r2:.32,reduce:3600,kup:[250,300],em:.0976,rent:.015,chor:.0245,zdr:.09,inet:760,don:.06,young:85528,
+ kids:[1112.04,1112.04,2000.04,2700],er:{em:.0976,rent:.065,wyp:.0167,fp:.0245,fgsp:.001},ppk:{ee:.02,er:.015}};
+const YEARS={2025:{limit:260190,min:4666,ikze:10407.60,ikzeB:15611.40},2026:{limit:282600,min:4806,ikze:11304,ikzeB:16956}};
+const LAST=2026;
+const paramsFor=y=>{y=+y;const k=YEARS[y]?y:(y>LAST?LAST:2025);return Object.assign({},COMMON,YEARS[k],{y:k,assumed:k!==y})};
+const rz=n=>Math.round(n+1e-9);
+const T=()=>{const b=Budget.B();return b.tax||(b.tax={y:'',mode:'gross',gross:6000,net:4500,high:false,pit2:true,young:false,ppk:false,kids:0,ikze:0,inet:0,rehab:0,don:null,
+ prop:false,propAmt:'',biz:false,vat:false,ikzeOn:false,donOn:false,remind:7,off:false,done:{},cats:[]})};
+const curY=()=>+todayStr().slice(0,4);
+const yOf=()=>{const t=T();return +t.y||curY()};
+const pln=n=>money(n,'PLN');
+const pc=v=>(v*100).toFixed(2).replace(/\.?0+$/,'').replace('.',',')+'%';
+
+/* ---- silnik: pensja miesiąc po miesiącu (zaliczki liczone jak u płatnika, rok podatkowy od stycznia) ---- */
+function calc(o){
+ const p=paramsFor(o.y),g=Math.max(0,+o.gross||0);let cumSoc=0,cumRev=0,cumBase=0,cross=0,limitM=0;const rows=[];
+ for(let m=0;m<12;m++){
+  const room=Math.max(0,p.limit-cumSoc),bs=Math.min(g,room);cumSoc+=bs;if(!limitM&&bs<g)limitM=m+1;
+  const em=r2(bs*p.em),rent=r2(bs*p.rent),chor=r2(g*p.chor),soc=r2(em+rent+chor),zdr=r2((g-soc)*p.zdr);
+  const kup=p.kup[o.high?1:0],ppkEe=o.ppk?r2(g*p.ppk.ee):0,ppkEr=o.ppk?r2(g*p.ppk.er):0,rev=g+ppkEr;
+  let share=1;if(o.young){const left=Math.max(0,p.young-cumRev);share=rev>0?Math.max(0,rev-left)/rev:0}
+  cumRev+=rev;
+  const raw=Math.max(0,rev-soc-kup),base=Math.max(0,rz(raw*share)),before=cumBase;cumBase+=base;
+  const red=o.pit2?p.reduce/12:0;let tax;
+  if(before>=p.thr)tax=p.r2*base;
+  else if(before+base<=p.thr)tax=p.r1*base-red;
+  else{const a=p.thr-before;tax=p.r1*a+p.r2*(base-a)-red;if(!cross)cross=m+1}
+  const adv=Math.max(0,rz(tax)),net=r2(g-soc-zdr-adv-ppkEe);
+  const er=r2(bs*p.er.em)+r2(bs*p.er.rent)+r2(g*p.er.wyp)+r2(g*p.er.fp)+r2(g*p.er.fgsp)+ppkEr;
+  rows.push({m:m+1,gross:g,em,rent,chor,soc,zdr,kup,ppkEe,ppkEr,rev,raw,base,adv,net,erCost:r2(g+er)})}
+ const S=k=>r2(sum(rows,r=>r[k]));
+ const t={gross:S('gross'),soc:S('soc'),zdr:S('zdr'),adv:S('adv'),ppkEe:S('ppkEe'),ppkEr:S('ppkEr'),net:S('net'),base:S('base'),kup:S('kup'),rev:S('rev'),erCost:S('erCost'),raw:S('raw')};
+ t.youngRed=o.young?Math.max(0,r2(t.raw-t.base)):0;
+ return{p,rows,t,cross,limitM,belowMin:g>0&&g<p.min}}
+/* brutto potrzebne do zadanego netto w pierwszym miesiącu (bisekcja) */
+function grossFromNet(net,o){net=+net||0;if(net<=0)return 0;let lo=net,hi=net*3+1000;const f=g=>calc(Object.assign({},o,{gross:g})).rows[0].net;
+ for(let i=0;i<60;i++){const mid=(lo+hi)/2;if(f(mid)<net-1e-9)lo=mid;else hi=mid}
+ let g=r2(hi),n=0;while(f(g)<net-1e-9&&n++<5)g=r2(g+.01);n=0;while(f(r2(g-.01))>=net-1e-9&&n++<5)g=r2(g-.01);return g}
+/* roczny PIT: skala, odliczenia od dochodu, ulga na dzieci, porównanie z zaliczkami */
+function annual(res,x){
+ const p=res.p,dochod=res.t.base;
+ const don=Math.min(Math.max(0,+x.don||0),r2(dochod*p.don)),ik=Math.min(Math.max(0,+x.ikze||0),p.ikze),inet=Math.min(Math.max(0,+x.inet||0),p.inet),reh=Math.max(0,+x.rehab||0);
+ const ded=r2(don+ik+inet+reh),b0=Math.max(0,rz(dochod)),b1=Math.max(0,rz(dochod-ded));
+ const scale=b=>b<=p.thr?Math.max(0,p.r1*b-p.reduce):p.r1*p.thr-p.reduce+p.r2*(b-p.thr);
+ const t0=scale(b0),t1=scale(b1),n=Math.max(0,Math.floor(+x.kids||0));let rel=0;for(let i=0;i<n;i++)rel+=p.kids[Math.min(i,3)];rel=r2(rel);
+ const child=Math.min(rel,t1),due=Math.max(0,rz(t1-child)),paid=res.t.adv;
+ return{dochod,don,ik,inet,reh,ded,b0,b1,t0:rz(t0),t1:rz(t1),rel,child,due,paid,diff:paid-due,effect:rz(t0)-rz(t1),marg:b1>p.thr?p.r2:p.r1,donCap:r2(dochod*p.don),excess:Math.max(0,r2(rel-t1))}}
+/* VAT */
+const VAT={fromNet:(n,r)=>({net:r2(n),vat:r2(n*r/100),gross:r2(n*(1+r/100))}),fromGross:(g,r)=>{const n=r2(g/(1+r/100));return{net:n,vat:r2(g-n),gross:r2(g)}}};
+
+/* ---- terminy (przesuwane na dzień roboczy: sobota, niedziela i święta) ---- */
+const easter=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),hh=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-hh-k)%7,m=Math.floor((a+11*hh+22*l)/451),mo=Math.floor((hh+l-7*m+114)/31),da=((hh+l-7*m+114)%31)+1;return y+'-'+pad(mo)+'-'+pad(da)};
+const holidays=y=>{const E=easter(y);return new Set([y+'-01-01',y+'-01-06',E,addDays(E,1),y+'-05-01',y+'-05-03',addDays(E,49),addDays(E,60),y+'-08-15',y+'-11-01',y+'-11-11',y+'-12-25',y+'-12-26'].concat(y>=2025?[y+'-12-24']:[]))};
+const dow=d=>new Date(d+'T12:00:00').getDay();
+function workday(d){let x=d,n=0;while(n++<10){const y=+x.slice(0,4),w=dow(x);if(w===0||w===6||holidays(y).has(x))x=addDays(x,1);else break}return x}
+const diffDays=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+function deadlines(from,to){
+ const t=T(),out=[],y0=+from.slice(0,4)-1,y1=+to.slice(0,4),p=paramsFor(curY());
+ const add=(kind,date,title,note,o)=>{o=o||{};const d=o.fixed?date:workday(date);if(d>=from&&d<=to)out.push({key:kind+'|'+date,date:d,kind,title,note,amt:o.amt})};
+ for(let y=y0;y<=y1;y++){
+  add('pit',y+'-04-30','Zeznanie roczne PIT za '+(y-1),'PIT-37 (pensja, umowy) albo PIT-36 / 36L / 28 (działalność). Zeznanie możesz złożyć wcześniej w usłudze Twój e-PIT (zwykle od połowy lutego).');
+  let don=false;try{don=!!t.donOn||Budget.dedSum(String(y)).by.some(r=>r.k==='don')}catch(e){}
+  if(+t.ikze>0||t.ikzeOn)add('ikze',y+'-12-31','Ostatni dzień na wpłatę na IKZE za '+y,'Do odliczenia liczą się wpłaty dokonane w roku podatkowym. Limit na '+paramsFor(y).y+' r.: '+pln(paramsFor(y).ikze)+' (działalność: '+pln(paramsFor(y).ikzeB)+').',{fixed:true});
+  if(don)add('don',y+'-12-31','Darowizny do odliczenia za '+y,'Przelew musi zostać wykonany do końca roku, zachowaj dowód wpłaty. Odliczenie do 6% dochodu.',{fixed:true});
+  if(t.prop){const a=+t.propAmt>0?r2(+t.propAmt/4):undefined;[['03-15',1],['05-15',2],['09-15',3],['11-15',4]].forEach(([md,n])=>add('prop'+n,y+'-'+md,'Podatek od nieruchomości – rata '+n+'/4','Gdy roczny podatek nie przekracza 100 zł, płacisz całość do 15 marca.',{amt:a}))}
+  if(t.biz)for(let m=1;m<=12;m++){add('biz'+m,y+'-'+pad(m)+'-20','ZUS i zaliczka PIT (działalność)','Za poprzedni miesiąc, do 20. dnia (po przesunięciu na dzień roboczy).')}
+  if(t.biz&&t.vat)for(let m=1;m<=12;m++){add('vat'+m,y+'-'+pad(m)+'-25','VAT i JPK_V7 (działalność)','Za poprzedni miesiąc, do 25. dnia (rozliczenie miesięczne).')}
+ }
+ return out.sort((a,b)=>a.date.localeCompare(b.date)||a.key.localeCompare(b.key))}
+const isDone=d=>!!(T().done||{})[d.key];
+
+/* ---- interfejs ---- */
+const ui={sec:'pay',py:''};
+const svU=App.keep('budget.tax',ui,['sec'],{sec:['pay','pit','dl','vat','paid']});
+let draw=()=>{};
+const kpi=(l,v,s,cls='')=>h('div',{class:'card kpi'},h('div',{class:'l'},l),h('div',{class:'v num '+cls},v),h('div',{class:'s'},s||''));
+const kg=(...c)=>h('div',{class:'grid',style:{gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,150px),1fr))'}},...c);
+const field=(id,label,ctl,hint)=>h('div',{class:'field',style:{margin:0}},h('label',{for:id},label),ctl,hint?h('div',{class:'small muted',style:{marginTop:'4px'}},hint):null);
+const num=(id,key,o)=>{o=o||{};const t=T();return h('input',{id,type:'number',inputmode:'decimal',min:o.min!=null?o.min:0,step:o.step||'any',value:t[key]==null?'':t[key],placeholder:o.ph||'',
+ oninput:e=>{const v=e.target.value;t[key]=v===''?(o.nullable?null:0):+v;draw()},onchange:()=>App.commit()})};
+const chk=(key,label,after)=>h('label',{class:'chk'},h('input',{type:'checkbox',checked:!!T()[key],onchange:e=>{T()[key]=e.target.checked;App.commit();after?after():draw()}}),label);
+const sel=(id,key,opts,after)=>{const s=h('select',{id,onchange:e=>{T()[key]=e.target.value;App.commit();after?after():draw()}},opts.map(o=>h('option',{value:o[0]},o[1])));s.value=String(T()[key]);return s};
+const tbl=(head,rows,right)=>h('div',{style:{overflowX:'auto'}},h('table',{class:'tbl',style:{width:'100%'}},h('thead',null,h('tr',null,head.map((x,i)=>h('th',{style:right&&right.includes(i)?{textAlign:'right'}:null},x)))),
+ h('tbody',null,rows.map(r=>h('tr',null,r.map((x,i)=>h('td',{style:right&&right.includes(i)?{textAlign:'right',whiteSpace:'nowrap'}:null},x==null?'':x)))))));
+const yearOpts=()=>{const c=curY(),s=new Set([2025,2026,c,c+1]);return[...s].sort().map(y=>[String(y),String(y)])};
+const note=txt=>h('p',{class:'small muted',style:{margin:'8px 0 0'}},txt);
+const mAbbr=m=>MONTHS[m-1].slice(0,3);
+const optsOf=()=>{const t=T();return{y:yOf(),high:!!t.high,pit2:!!t.pit2,young:!!t.young,ppk:!!t.ppk}};
+function resOf(){const t=T(),o=optsOf();let g=+t.gross||0;if(t.mode==='net')g=grossFromNet(+t.net||0,o);return{o,g,res:calc(Object.assign({},o,{gross:g}))}}
+const assume=p=>p.assumed?h('div',{class:'small',style:{margin:'8px 0 0',color:'var(--warn-ink,var(--ink))'}},'Brak zweryfikowanych parametrów na ten rok. Użyto parametrów '+p.y+' r., przepisy mogły się zmienić.'):null;
+
+/* --- 1. pensja --- */
+function secPay(el){const t=T(),res=h('div',{style:{marginTop:'16px'}});
+ draw=()=>{res.innerHTML='';const{g,res:r}=resOf(),f=r.rows[0],p=r.p;
+  res.append(kg(kpi('Brutto miesięcznie',pln(g),t.mode==='net'?'wyliczone z netto':''),kpi('Netto miesięcznie',pln(f.net),'pierwszy miesiąc roku','good'),kpi('Podatek (zaliczka)',pln(f.adv),g?pc(f.adv/g)+' brutto':''),kpi('ZUS i zdrowotna',pln(f.soc+f.zdr),pln(f.soc)+' społeczne + '+pln(f.zdr)+' zdrowotna')));
+  const msg=[];
+  if(r.belowMin)msg.push('Kwota jest poniżej minimalnego wynagrodzenia '+pln(p.min)+' (pełny etat).');
+  if(r.limitM)msg.push('Limit podstawy składek emerytalnej i rentowych ('+pln(p.limit)+') osiągniesz w miesiącu: '+MONTHS[r.limitM-1]+'. Od następnego netto wzrośnie.');
+  if(r.cross)msg.push('Próg 120 000 zł dochodu (stawka 32%) przekroczysz w miesiącu: '+MONTHS[r.cross-1]+'. Od tego czasu netto spadnie.');
+  if(t.young&&r.t.rev<=p.young)msg.push('Ulga dla młodych: przychody do '+pln(p.young)+' rocznie są zwolnione z PIT (do 26. urodzin). Składki ZUS nadal płacisz.');
+  if(t.young&&r.t.rev>p.young)msg.push('Ulga dla młodych działa do '+pln(p.young)+' przychodu w roku, nadwyżka jest opodatkowana.');
+  msg.forEach(m=>res.append(h('div',{class:'li small'},h('span',{class:'sp'},m))));
+  const head=['Miesiąc','Brutto','ZUS','Zdrow.','PIT'].concat(t.ppk?['PPK']:[],['Netto']);
+  res.append(h('div',{class:'card',style:{marginTop:'12px'}},h('h3',null,'Rok '+p.y+' miesiąc po miesiącu'),
+   tbl(head,r.rows.map(x=>[mAbbr(x.m),pln(x.gross),pln(x.soc),pln(x.zdr),pln(x.adv)].concat(t.ppk?[pln(x.ppkEe)]:[],[h('b',null,pln(x.net))])).concat([[h('b',null,'Razem'),pln(r.t.gross),pln(r.t.soc),pln(r.t.zdr),pln(r.t.adv)].concat(t.ppk?[pln(r.t.ppkEe)]:[],[h('b',null,pln(r.t.net))])]),head.map((_,i)=>i).slice(1)),
+   note('Zaliczki liczone jak u płatnika: koszty uzyskania '+pln(f.kup)+' miesięcznie'+(t.pit2?', kwota zmniejszająca 300 zł miesięcznie (PIT-2)':', bez PIT-2')+', składki społeczne '+pc(p.em+p.rent+p.chor)+', zdrowotna '+pc(p.zdr)+' (niepodlegająca odliczeniu od podatku). Różnicę względem faktycznego podatku rozliczysz w zeznaniu rocznym.')));
+  res.append(h('div',{class:'card',style:{marginTop:'12px'}},h('h3',null,'Koszt pracodawcy'),h('div',{class:'row wrap'},h('b',{class:'num',style:{fontSize:'20px'}},pln(r.rows[0].erCost)),h('span',{class:'muted small'},'miesięcznie (brutto + składki pracodawcy)')),
+   note('Składki pracodawcy: emerytalna '+pc(p.er.em)+', rentowa '+pc(p.er.rent)+', wypadkowa '+pc(p.er.wyp)+' (stawka podstawowa), Fundusz Pracy '+pc(p.er.fp)+', FGŚP '+pc(p.er.fgsp)+(t.ppk?', PPK pracodawcy '+pc(p.ppk.er):'')+'. Roczny koszt: '+pln(r.t.erCost)+'.')));
+  const a=assume(p);if(a)res.append(a)};
+ const mode=h('div',null,seg([['gross','Mam brutto'],['net','Mam netto']],T().mode,v=>{T().mode=v;App.commit();ui.sec='pay';App.render()}));
+ el.append(h('div',{class:'card'},h('h3',null,'Kalkulator wynagrodzenia (umowa o pracę)'),h('div',{class:'row wrap',style:{gap:'12px',alignItems:'flex-end'}},mode,
+  t.mode==='net'?field('tx_net','Netto miesięcznie (zł)',num('tx_net','net')):field('tx_gross','Brutto miesięcznie (zł)',num('tx_gross','gross')),
+  field('tx_y','Rok',sel('tx_y','y',[['',String(curY())+' (bieżący)'],...yearOpts().filter(o=>+o[0]!==curY())])) ),
+  h('div',{class:'row wrap',style:{gap:'6px 18px',marginTop:'12px'}},chk('pit2','Złożony PIT-2 (kwota zmniejszająca 300 zł miesięcznie)'),chk('high','Podwyższone koszty (dojazd z innej miejscowości, 300 zł)'),chk('young','Ulga dla młodych (do 26. urodzin)'),chk('ppk','Uczestniczę w PPK (2% + 1,5%)')),
+  note('Wynik orientacyjny: płatnik zaokrągla składki i zaliczki, a stawki ZUS pracodawcy zależą od firmy. To nie jest porada podatkowa.')),res);
+ draw()}
+
+/* --- 2. roczny PIT --- */
+function secPit(el){const t=T(),res=h('div',{style:{marginTop:'16px'}}),y=yOf();
+ const auto=()=>{try{const r=Budget.dedSum(String(y)).by.find(x=>x.k==='don');return r?r2(r.sum):0}catch(e){return 0}},med=()=>{try{const r=Budget.dedSum(String(y)).by.find(x=>x.k==='med');return r?r2(r.sum):0}catch(e){return 0}};
+ const donV=()=>t.don==null||t.don===''?auto():+t.don;
+ draw=()=>{res.innerHTML='';const{g,res:r}=resOf(),p=r.p;
+  const a=annual(r,{kids:t.kids,ikze:t.ikze,inet:t.inet,don:donV(),rehab:t.rehab});
+  res.append(kg(kpi('Podatek należny '+p.y,pln(a.due),'po odliczeniach i ulgach'),kpi(a.diff>=0?'Szacowany zwrot':'Szacowana dopłata',pln(Math.abs(a.diff)),'zaliczki z pensji: '+pln(a.paid),a.diff>=0?'good':'bad'),kpi('Odliczenia dały',pln(a.effect),'mniejszy podatek ze skali'+(a.rel?' (+ ulga na dzieci '+pln(a.child)+')':''),'good'),
+   kpi('Efektywna stawka',a.paid+a.due?pc(a.due/Math.max(1,r.t.rev)):'0%','podatek należny / przychód')));
+  const rows=[['Przychód brutto (pensja'+(t.ppk?' + PPK pracodawcy':'')+')',pln(r.t.rev)],['Składki społeczne',pln(-r.t.soc)],['Koszty uzyskania przychodu',pln(-r.t.kup)]];
+  if(t.young)rows.push(['Ulga dla młodych (część zwolniona z PIT)',pln(-r.t.youngRed)]);
+  rows.push([h('b',null,'Dochód'),h('b',null,pln(a.dochod))]);
+  if(a.don)rows.push(['Darowizny (limit 6% dochodu: '+pln(a.donCap)+')',pln(-a.don)]);
+  if(a.ik)rows.push(['IKZE (limit '+pln(p.ikze)+')',pln(-a.ik)]);
+  if(a.inet)rows.push(['Ulga internetowa (limit '+pln(p.inet)+')',pln(-a.inet)]);
+  if(a.reh)rows.push(['Ulga rehabilitacyjna',pln(-a.reh)]);
+  rows.push([h('b',null,'Podstawa opodatkowania'),h('b',null,pln(a.b1))],['Podatek według skali 12% / 32% (z kwotą zmniejszającą 3 600 zł)',pln(a.t1)]);
+  if(a.rel)rows.push(['Ulga na dzieci',pln(-a.child)]);
+  rows.push([h('b',null,'Podatek należny'),h('b',null,pln(a.due))],['Zaliczki pobrane z pensji',pln(a.paid)],[h('b',null,a.diff>=0?'Do zwrotu':'Do dopłaty'),h('b',{class:a.diff>=0?'good':'bad'},pln(Math.abs(a.diff)))]);
+  res.append(h('div',{class:'card',style:{marginTop:'12px'}},h('h3',null,'Rozliczenie roczne '+p.y+' (szacunek)'),tbl(['Pozycja','Kwota'],rows,[1])));
+  const tips=[];
+  const room=Math.max(0,p.ikze-a.ik);if(room>0)tips.push('IKZE: możesz jeszcze wpłacić do '+pln(room)+' do 31 grudnia, co obniży podatek o ok. '+pln(room*a.marg)+' (stawka '+(a.marg*100)+'%).');
+  const ir=Math.max(0,p.inet-a.inet);if(ir>0)tips.push('Ulga internetowa: nieodliczone '+pln(ir)+' obniża podatek o ok. '+pln(ir*a.marg)+' (potrzebna faktura za internet; odliczasz w ciągu dwóch lat).');
+  if(a.excess>0)tips.push('Ulga na dzieci jest większa od podatku o '+pln(a.excess)+'. Nadwyżkę można odzyskać do wysokości zapłaconych składek ZUS i zdrowotnej, tego szacunek nie uwzględnia.');
+  if(a.don>=a.donCap&&a.donCap>0)tips.push('Darowizny osiągnęły limit 6% dochodu, nadwyżki nie odliczysz.');
+  if(tips.length)res.append(h('div',{class:'card',style:{marginTop:'12px'}},h('h3',null,'Co możesz jeszcze zrobić'),tips.map(x=>h('div',{class:'li small'},h('span',{class:'sp'},x)))));
+  res.append(note('Szacunek dotyczy dochodów z umowy o pracę rozliczanych według skali. Inne źródła przychodów (zlecenia, działalność, najem) i ulgi niewymienione tu uwzględnij w zeznaniu samodzielnie.'));
+  const as=assume(p);if(as)res.append(as)};
+ const m=med();
+ el.append(h('div',{class:'card'},h('h3',null,'Roczny PIT i odliczenia'),
+  h('div',{class:'small muted',style:{marginBottom:'10px'}},'Pensja z zakładki „Pensja”: '+(t.mode==='net'?'netto '+pln(+t.net||0):'brutto '+pln(+t.gross||0))+' miesięcznie, rok '+y+'. ',btn('Zmień',()=>{ui.sec='pay';svU();App.render()},'sm')),
+  h('div',{class:'grid g2',style:{gap:'12px'}},
+   field('tx_kids','Liczba dzieci (ulga na dzieci)',num('tx_kids','kids',{step:1,min:0}),'1112,04 zł na każde z dwojga pierwszych, 2000,04 zł trzecie, 2700 zł czwarte i kolejne.'),
+   field('tx_ikze','Wpłaty na IKZE (zł)',num('tx_ikze','ikze'),'Limit w '+paramsFor(y).y+' r.: '+pln(paramsFor(y).ikze)+', działalność '+pln(paramsFor(y).ikzeB)+'.'),
+   field('tx_inet','Internet (ulga internetowa, zł)',num('tx_inet','inet'),'Do '+pln(paramsFor(y).inet)+' rocznie, na podstawie faktur.'),
+   field('tx_don','Darowizny (zł)',num('tx_don','don',{nullable:true,ph:'z Finansów: '+pln(auto())}),'Puste pole = suma wpisów „Darowizna” z Finansów. Odliczenie do 6% dochodu, tylko na uprawnione cele.'),
+   field('tx_reh','Wydatki rehabilitacyjne (zł)',num('tx_reh','rehab'),m?'W Finansach masz '+pln(m)+' oznaczone jako „Leczenie i rehabilitacja”. Odliczysz tylko wydatki rehabilitacyjne osoby z niepełnosprawnością.':'Tylko dla osób z niepełnosprawnością (lub wspierających je).'))),res);
+ draw()}
+
+/* --- 3. terminy --- */
+function secDl(el){const t=T(),host=h('div',{style:{marginTop:'16px'}});
+ draw=()=>{host.innerHTML='';const today=todayStr(),to=addDays(today,365),list=deadlines(addDays(today,-14),to).filter(d=>!(d.kind.startsWith('biz')||d.kind.startsWith('vat'))||d.date<=addDays(today,75));
+  if(!list.length){host.append(h('div',{class:'card'},empty('Brak terminów','Zaznacz wyżej, jakie podatki dotyczą Ciebie.')));return}
+  host.append(h('div',{class:'card'},h('h3',null,'Najbliższe terminy'),list.map(d=>{const n=diffDays(today,d.date),done=isDone(d),late=n<0&&!done;
+   return h('div',{class:'li',style:{alignItems:'flex-start',opacity:done?.55:1}},h('input',{type:'checkbox',checked:done,'aria-label':'Zrobione: '+d.title,style:{marginTop:'4px'},onchange:e=>{t.done=t.done||{};if(e.target.checked)t.done[d.key]=true;else delete t.done[d.key];App.commit();draw()}}),
+    h('div',{class:'sp'},h('div',{style:{fontWeight:600,textDecoration:done?'line-through':'none'}},d.title),h('div',{class:'small muted'},d.note+(d.amt?' Rata: '+pln(d.amt)+'.':''))),
+    h('div',{class:'small num',style:{textAlign:'right',whiteSpace:'nowrap'}},h('div',null,dShort(d.date)+' '+d.date.slice(0,4)),h('div',{class:late?'bad':n<=7&&!done?'warn':'muted'},done?'zrobione':late?'minął '+(-n)+' dn.':n===0?'dziś':'za '+n+' dn.')))}),
+   note('Terminy przypadające na sobotę, niedzielę lub święto są przesunięte na następny dzień roboczy. Wpłaty na IKZE i darowizny muszą być wykonane do końca roku, więc tych terminów się nie przesuwa.')))};
+ el.append(h('div',{class:'card'},h('h3',null,'Terminy podatkowe'),h('div',{class:'small muted',style:{marginBottom:'10px'}},'Zeznanie PIT (30 kwietnia) pokazuje się zawsze. Zaznacz, co jeszcze Cię dotyczy:'),
+  h('div',{class:'row wrap',style:{gap:'6px 18px'}},chk('ikzeOn','Wpłacam na IKZE'),chk('donOn','Robię darowizny'),chk('prop','Płacę podatek od nieruchomości'),chk('biz','Prowadzę działalność (ZUS i PIT do 20.)'),chk('vat','Rozliczam VAT miesięcznie (do 25.)')),
+  T().prop?h('div',{style:{marginTop:'10px',maxWidth:'260px'}},field('tx_prop','Roczny podatek od nieruchomości (zł, opcjonalnie)',num('tx_prop','propAmt',{ph:'np. 480'}))):null,
+  h('div',{class:'row wrap',style:{gap:'12px',marginTop:'12px',alignItems:'flex-end'}},field('tx_rem','Przypomnij z wyprzedzeniem',sel('tx_rem','remind',[['1','1 dzień'],['3','3 dni'],['7','7 dni'],['14','14 dni'],['30','30 dni']],()=>{T().remind=+T().remind})),chk('off','Wyłącz przypomnienia o terminach podatkowych')),
+  note('Przypomnienia pojawiają się w powiadomieniach (rodzaj „Płatności”) i w pliku .ics z Import i eksport → Eksport do kalendarza.')),host);
+ draw()}
+
+/* --- 4. VAT --- */
+function secVat(el){const s=ui.vat||(ui.vat={a:100,r:23,m:'net'}),res=h('div',{style:{marginTop:'12px'}});
+ draw=()=>{res.innerHTML='';const v=s.m==='net'?VAT.fromNet(+s.a||0,+s.r):VAT.fromGross(+s.a||0,+s.r);
+  res.append(kg(kpi('Netto',pln(v.net)),kpi('VAT '+s.r+'%',pln(v.vat)),kpi('Brutto',pln(v.gross),'','good')))};
+ const inp=h('input',{id:'tx_vat_a',type:'number',inputmode:'decimal',min:0,step:'any',value:s.a,oninput:e=>{s.a=e.target.value===''?0:+e.target.value;draw()}});
+ const rs=h('select',{id:'tx_vat_r',onchange:e=>{s.r=+e.target.value;draw()}},[23,8,5,0].map(x=>h('option',{value:x},x+'%')));rs.value=String(s.r);
+ el.append(h('div',{class:'card'},h('h3',null,'Kalkulator VAT'),h('div',{class:'row wrap',style:{gap:'12px',alignItems:'flex-end'}},
+  seg([['net','Mam netto'],['gross','Mam brutto']],s.m,v=>{s.m=v;ui.sec='vat';App.render()}),field('tx_vat_a','Kwota (zł)',inp),field('tx_vat_r','Stawka VAT',rs)),
+  res,note('Podstawowe stawki VAT w Polsce: 23%, 8%, 5% i 0%. Zwolnienia i stawki szczególne sprawdź w przepisach.')));
+ draw()}
+
+/* --- 5. zapłacone podatki --- */
+const RX=/podatek|podatku|podatki|\bPIT\b|\bVAT\b|\bZUS\b|urz[aą]d skarbowy|skarbow/i;
+const isTaxEntry=e=>e.type==='cost'&&((T().cats||[]).includes(e.catId)||RX.test([e.title,e.party,e.sub].join(' ')));
+function secPaid(el){const t=T(),es=Budget.B().entries.filter(isTaxEntry),ys=[...new Set([String(curY()),...es.map(e=>e.date.slice(0,4))])].sort().reverse();
+ if(!ys.includes(ui.py))ui.py=ys[0];const y=ui.py,list=es.filter(e=>e.date.startsWith(y)).sort((a,b)=>a.date.localeCompare(b.date)),bs=e=>Budget.toBase(e.amount,e.cur);
+ const {res}=(()=>{try{return resOf()}catch(e){return{res:null}}})(),adv=res&&+y===yOf()?res.t.adv:null;
+ const tabs=h('div',{class:'row wrap',style:{gap:'6px',marginBottom:'10px'}},ys.map(v=>btn(v,()=>{ui.py=v;App.render()},'sm'+(v===y?' primary':''))));
+ const hasCat=Budget.B().costCats.some(c=>c.id==='k_podatki');
+ const by={};list.forEach(e=>{const k=(Budget.catName(e.catId)||'')+(e.sub?' · '+e.sub:'');by[k]=(by[k]||0)+bs(e)});
+ el.append(h('div',{class:'card'},h('h3',null,'Zapłacone podatki i składki'),tabs,
+  kg(kpi('Z wpisów w Finansach',money(sum(list,bs)),list.length+' wpisów w '+y),adv!=null?kpi('Zaliczki PIT z pensji (szacunek)',pln(adv),'z kalkulatora, rok '+y):null),
+  Object.keys(by).length?h('div',{style:{marginTop:'12px'}},Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>h('div',{class:'li small'},h('span',{class:'sp'},k),h('span',{class:'num'},money(v))))):h('div',{style:{marginTop:'12px'}},empty('Brak wpisów','Wpisy z kategorii podatkowej lub z „podatek”, „PIT”, „VAT”, „ZUS” w nazwie pojawią się tutaj.')),
+  list.length?h('div',{style:{marginTop:'12px'}},tbl(['Data','Wydarzenie','Kwota'],list.map(e=>[e.date,e.title+(e.party?' · '+e.party:''),money(e.amount,e.cur)]),[2])):null,
+  h('div',{class:'row wrap',style:{marginTop:'12px'}},btn('Wybierz kategorie podatkowe',()=>formModal({title:'Kategorie podatkowe',fields:[{k:'cats',label:'Kategorie wydatków liczone jako podatki',type:'multi',options:Budget.B().costCats.map(c=>({v:c.id,l:c.name}))}],values:{cats:t.cats||[]},submit:'Zapisz',onSubmit:o=>{t.cats=o.cats||[];App.commit();App.render()}}),'sm'),
+   hasCat?null:btn('Dodaj kategorię „Podatki”',()=>{Budget.B().costCats.push({id:'k_podatki',name:'Podatki',group:'fixed'});t.cats=[...new Set([...(t.cats||[]),'k_podatki'])];Budget.changed('dodano kategorię Podatki');App.render();toast('Dodano kategorię „Podatki”')},'sm')),
+  note('Liczą się wydatki z wybranych kategorii oraz wpisy z „podatek”, „PIT”, „VAT”, „ZUS” lub „urząd skarbowy” w nazwie, odbiorcy albo podkategorii.')))}
+
+function render(el){
+ const t=T(),M=[['pay','Pensja'],['pit','Roczny PIT'],['dl','Terminy'],['vat','VAT'],['paid','Zapłacone']];
+ el.append(h('div',{class:'card',style:{marginBottom:'14px'}},h('div',{class:'small muted'},'Szacunki pomocnicze według przepisów na '+LAST+' r. (Ministerstwo Finansów, ZUS). To nie jest porada podatkowa, a ostateczne rozliczenie zależy od Twojej sytuacji.')));
+ el.append(h('div',{class:'row wrap',style:{margin:'0 0 14px'}},seg(M,ui.sec,v=>{ui.sec=v;svU();App.render()})));
+ const body=h('div');el.append(body);
+ ({pay:secPay,pit:secPit,dl:secDl,vat:secVat,paid:secPaid})[ui.sec](body)}
+
+/* przypomnienia i eksport do kalendarza */
+App.notifiers.push(()=>{const t=T();if(t.off)return[];const today=todayStr(),rem=+t.remind||7,out=[];
+ deadlines(today,addDays(today,rem)).forEach(d=>{if(isDone(d))return;const n=diffDays(today,d.date);out.push({lvl:n<=3?'warn':'info',text:'Termin podatkowy: '+d.title+' ('+(n===0?'dziś':n===1?'jutro':'za '+n+' dni')+', '+dShort(d.date)+').',go:()=>Budget.goTab('tax')})});return out});
+(App.icsSources=App.icsSources||[]).push({id:'tax',label:'Terminy podatkowe',get(from,to){const t=T();if(t.off)return[];const rem=+t.remind||7;
+ return deadlines(from,to).filter(d=>!isDone(d)).map(d=>({uid:'tax-'+d.key.replace(/[^a-z0-9]/gi,'-'),title:'Podatki: '+d.title,date:d.date,allDay:true,desc:d.note+(d.amt?' Rata: '+pln(d.amt)+'.':''),al:[rem*1440-540,-540]}))}});
+return{render,calc,grossFromNet,annual,VAT,deadlines,workday,easter,paramsFor,isTaxEntry,ui}})();
+App._nm='';
 /* GENEROWANE z pwa/ZMIANY.txt przez mk_whatsnew.py – nie edytować ręcznie */
-const WHATS_NEW=[{"v": "8.64", "items": ["Instrukcja podzielona: krótka INSTRUKCJA.txt (instalacja, OneDrive, aktualizacje, funkcje w skrócie) i osobny rejestr zmian ZMIANY.txt (źródło okna „Co nowego”)."]}, {"v": "8.63", "items": ["Szybsze i stabilniejsze testy: czekanie na warunki zamiast stałych pauz (test urządzeń i e2e ok. 2× szybsze, biometria i „Co nowego” kilka razy szybsze).", "Opóźnienie okienek startowych można skrócić na potrzeby testów (mylife.popupDelay)."]}, {"v": "8.62", "items": ["Testy można uruchomić przy ustawionym zegarze (niedziela wieczorem, poniedziałek rano, pierwszy i ostatni dzień miesiąca, koniec i początek roku, rok przestępny); sprawdzone wszystkie scenariusze, w aplikacji nie wykryto błędów dat", "Naprawiony test kredytów zależny od bieżącej daty"]}, {"v": "8.61", "items": ["Powiadomienia: wybierasz, o czym przypominać (zadania, płatności i raty, wydarzenia, zdrowie, samochód i dom, pozostałe)", "Ciche godziny (np. 22–7): w tym czasie aplikacja nie wysyła powiadomień, a poranne podsumowanie przychodzi po zakończeniu ciszy", "Stare ustawienie „Dołącz terminy z modułów” jest przeniesione automatycznie"]}, {"v": "8.60", "items": ["Widok dwupanelowy na szerokim ekranie (od 1280 px): lista po lewej, szczegóły po prawej, w kolejnych modułach: Kalendarz (Agenda), Baza wiedzy, Zdrowie (leki, wizyty), Samochód (tankowania, serwis i koszty, terminy)", "W panelu są pełne szczegóły i akcje (edycja, usuwanie, Odnów, oznaczanie wizyty jako odbytej); na węższych ekranach wszystko działa jak dotąd"]}, {"v": "8.59", "items": ["Majątek netto: prognoza – średnia zmiana z ostatnich 3, 6 lub 12 pełnych miesięcy, cel kwotowy i wyliczenie, kiedy go osiągniesz, własne tempo oraz wykres z linią prognozy", "Pozycje ręczne (aktywa i długi) można podać w innej walucie, przeliczanej po kursach z Ustawień", "Nowo dodane pozycje i kredyty nie zawyżają tempa wzrostu"]}, {"v": "8.58", "items": ["Na ekranie Dziś dwie nowe karty: Majątek netto (kwota, zmiana w tym miesiącu, mini-wykres) i Do odliczenia (suma i rodzaje w tym roku, skrót do zestawienia)", "Karty pojawiają się tylko, gdy masz dane finansowe lub oznaczone wydatki; można je ukryć lub przesunąć w trybie Układ"]}, {"v": "8.57", "items": ["Eksport .ics z alarmami: wydarzenia (według przypomnień), zadania z terminem, rachunki i subskrypcje oraz terminy samochodu; telefon przypomni także przy zamkniętej aplikacji", "Eksport wybierasz po rodzajach, alarmy można wyłączyć; usunięte i przesunięte wystąpienia powtarzanych wydarzeń są już uwzględniane", "Import .ics wczytuje przypomnienia z pliku i nie nadpisuje już opisu wydarzenia opisem alarmu"]}, {"v": "8.56", "items": ["Biometria: opcja „Pytaj o biometrię od razu po otwarciu ekranu blokady” (Ustawienia → Bezpieczeństwo); anulowanie pytania nie pokazuje błędu, a przycisk zostaje", "Szybszy start: dwa przeglądy interfejsu przy uruchomieniu nie wymuszają już kosztownego przeliczania układu"]}, {"v": "8.55", "items": ["Powiadomienia: aplikacja sama pyta o zgodę (okno w aplikacji → systemowe okienko telefonu), bez szukania ustawień. Pyta najwyżej 3 razy, co tydzień, można wybrać „Nie pytaj więcej”; w demo i po odmowie w systemie nie nagabuje", "Po włączeniu przychodzi powiadomienie potwierdzające; po odmowie w Ustawieniach są kroki odblokowania dla Androida, iPhone’a i komputera", "Okna wyskakujące (Co nowego, podsumowanie tygodnia) nie zakłócają automatycznych testów"]}, {"v": "8.54", "items": ["„Sprawdź plik kopii” (Ustawienia → Kopia zapasowa lub Ctrl+K): nic nie zmienia w koncie, a teraz pokazuje też liczbę zdjęć i załączników, datę kopii z ostrzeżeniem o starej kopii, informację o szyfrowaniu i ostrzega przed pustym plikiem"]}, {"v": "8.53", "items": ["Kosz: sprawdzone testem, że zdjęcia paragonów i załączniki wracają razem z przywróconym wpisem (także po przeładowaniu i po „Wyczyść nieużywane zdjęcia”); poprawiony opis w Koszu"]}, {"v": "8.52", "items": ["Widok dwupanelowy (ekrany od 1280 px) także w: Zadania (lista), Inwentarz (tabela i kafelki – pełne szczegóły przedmiotu w panelu), Dom → Dokumenty; notatki w Notatniku już tak działały", "Przy zmianie rozmiaru okna widok sam się dostosowuje; na telefonie bez zmian"]}, {"v": "8.51", "items": ["Budżet → Raporty → „Do odliczenia”: wpis możesz oznaczyć jako Darowiznę, Leczenie, Edukację, Koszty pracy lub Inne (pole „Do rozliczenia rocznego”); zestawienie roczne z sumami, informacją o paragonach, eksportem CSV i PDF", "Transakcje: filtr i zbiorcze oznaczanie wpisów „do rozliczenia”"]}, {"v": "8.50", "items": ["„Co nowego”: po aktualizacji aplikacja pokazuje listę zmian od ostatnio widzianej wersji (raz); listę można też otworzyć w Ustawieniach lub przez Ctrl+K → „Co nowego”"]}, {"v": "8.49", "items": ["Majątek netto (Budżet → Majątek netto): konta + ręczne aktywa − kredyty − inne długi, zmiana w miesiącu i wykres z historią 12/24 miesięcy", "Fundusze nie są liczone drugi raz (to część pieniędzy z kont)"]}, {"v": "8.48", "items": ["Widok dwupanelowy na szerokich ekranach (od 1280 px): Budżet → Transakcje pokazuje listę i szczegóły wybranej transakcji obok siebie (edycja, podział, usuwanie, paragon, podobne wpisy)", "Na telefonie i wąskich oknach nic się nie zmienia"]}, {"v": "8.47", "items": ["Lista skrótów klawiszowych: klawisz ? albo Ctrl+K → „Skróty klawiszowe”"]}, {"v": "8.46", "items": ["Szybkie odblokowanie biometrią (opcjonalne, domyślnie wyłączone): odcisk palca / twarz zamiast wpisywania hasła, oparte na WebAuthn PRF – hasło nie jest zapisane jawnie", "Zmiana hasła i nieaktualny zapis automatycznie wyłączają biometrię"]}, {"v": "8.45", "items": ["Kosz: usunięte wpisy, zadania, notatki i inne elementy można przywrócić przez 30 dni (Ustawienia → Kosz)", "Operacje masowe (np. czyszczenie danych) nie trafiają do kosza"]}, {"v": "8.44", "items": ["Kalendarz: zmiana długości wydarzenia przeciągnięciem uchwytu na dole bloku w widoku Dzień i Tydzień (co 15 minut), drugie przypomnienie do wydarzenia.", "Nawyki: przycisk „Wolne” (dzień wolny od nawyku) nie zrywa serii i nie liczy się do statystyk; w karcie „Dzień wolny dziś” można to cofnąć."]}, {"v": "8.43", "items": ["Samochód → Przegląd: wykres „Koszt kilometra” w czasie (z odczytów przebiegu) ze średnią.", "Samochód: jesienią i wiosną podpowiedź o wymianie opon z przyciskiem „Dodaj termin wymiany opon” oraz powiadomieniem."]}, {"v": "8.42", "items": ["Budżet → Konta: „Nowy przelew” przenosi pieniądze między gotówką a kartami (np. wypłata z bankomatu, także między walutami). Przelew zmienia tylko salda kont, nie jest wydatkiem ani przychodem."]}, {"v": "8.41", "items": ["Budżet → Kredyty: lista kredytów i rat z harmonogramem (raty równe i malejące), pozostałą kwotą, końcem spłaty, sumą odsetek, nadpłatami i symulacją „co jeśli nadpłacę co miesiąc”. Rata może trafić do Rachunków i subskrypcji, a przypomnienie o racie pojawia się 3 dni wcześniej."]}, {"v": "8.40", "items": ["Budżet → Transakcje: przycisk „Podziel na kategorie” rozdziela jeden wydatek (np. zakupy z paragonu) na kilka kategorii, suma musi się zgadzać; możliwe cofnięcie z historii."]}];
+const WHATS_NEW=[{"v": "8.65", "items": ["Finanse → Podatki: kalkulator wynagrodzenia (umowa o pracę, 2026: ZUS, PIT-2, ulga dla młodych, PPK, koszt pracodawcy; także netto → brutto), szacunek rocznego PIT z odliczeniami (darowizny z Finansów, IKZE, ulga internetowa, rehabilitacyjna, na dzieci), terminy podatkowe z przypomnieniami i eksportem do .ics (PIT 30.04, IKZE, podatek od nieruchomości, ZUS/PIT/VAT działalności), kalkulator VAT i zestawienie zapłaconych podatków.", "To szacunki pomocnicze, nie porada podatkowa."]}, {"v": "8.64", "items": ["Instrukcja podzielona: krótka INSTRUKCJA.txt (instalacja, OneDrive, aktualizacje, funkcje w skrócie) i osobny rejestr zmian ZMIANY.txt (źródło okna „Co nowego”)."]}, {"v": "8.63", "items": ["Szybsze i stabilniejsze testy: czekanie na warunki zamiast stałych pauz (test urządzeń i e2e ok. 2× szybsze, biometria i „Co nowego” kilka razy szybsze).", "Opóźnienie okienek startowych można skrócić na potrzeby testów (mylife.popupDelay)."]}, {"v": "8.62", "items": ["Testy można uruchomić przy ustawionym zegarze (niedziela wieczorem, poniedziałek rano, pierwszy i ostatni dzień miesiąca, koniec i początek roku, rok przestępny); sprawdzone wszystkie scenariusze, w aplikacji nie wykryto błędów dat", "Naprawiony test kredytów zależny od bieżącej daty"]}, {"v": "8.61", "items": ["Powiadomienia: wybierasz, o czym przypominać (zadania, płatności i raty, wydarzenia, zdrowie, samochód i dom, pozostałe)", "Ciche godziny (np. 22–7): w tym czasie aplikacja nie wysyła powiadomień, a poranne podsumowanie przychodzi po zakończeniu ciszy", "Stare ustawienie „Dołącz terminy z modułów” jest przeniesione automatycznie"]}, {"v": "8.60", "items": ["Widok dwupanelowy na szerokim ekranie (od 1280 px): lista po lewej, szczegóły po prawej, w kolejnych modułach: Kalendarz (Agenda), Baza wiedzy, Zdrowie (leki, wizyty), Samochód (tankowania, serwis i koszty, terminy)", "W panelu są pełne szczegóły i akcje (edycja, usuwanie, Odnów, oznaczanie wizyty jako odbytej); na węższych ekranach wszystko działa jak dotąd"]}, {"v": "8.59", "items": ["Majątek netto: prognoza – średnia zmiana z ostatnich 3, 6 lub 12 pełnych miesięcy, cel kwotowy i wyliczenie, kiedy go osiągniesz, własne tempo oraz wykres z linią prognozy", "Pozycje ręczne (aktywa i długi) można podać w innej walucie, przeliczanej po kursach z Ustawień", "Nowo dodane pozycje i kredyty nie zawyżają tempa wzrostu"]}, {"v": "8.58", "items": ["Na ekranie Dziś dwie nowe karty: Majątek netto (kwota, zmiana w tym miesiącu, mini-wykres) i Do odliczenia (suma i rodzaje w tym roku, skrót do zestawienia)", "Karty pojawiają się tylko, gdy masz dane finansowe lub oznaczone wydatki; można je ukryć lub przesunąć w trybie Układ"]}, {"v": "8.57", "items": ["Eksport .ics z alarmami: wydarzenia (według przypomnień), zadania z terminem, rachunki i subskrypcje oraz terminy samochodu; telefon przypomni także przy zamkniętej aplikacji", "Eksport wybierasz po rodzajach, alarmy można wyłączyć; usunięte i przesunięte wystąpienia powtarzanych wydarzeń są już uwzględniane", "Import .ics wczytuje przypomnienia z pliku i nie nadpisuje już opisu wydarzenia opisem alarmu"]}, {"v": "8.56", "items": ["Biometria: opcja „Pytaj o biometrię od razu po otwarciu ekranu blokady” (Ustawienia → Bezpieczeństwo); anulowanie pytania nie pokazuje błędu, a przycisk zostaje", "Szybszy start: dwa przeglądy interfejsu przy uruchomieniu nie wymuszają już kosztownego przeliczania układu"]}, {"v": "8.55", "items": ["Powiadomienia: aplikacja sama pyta o zgodę (okno w aplikacji → systemowe okienko telefonu), bez szukania ustawień. Pyta najwyżej 3 razy, co tydzień, można wybrać „Nie pytaj więcej”; w demo i po odmowie w systemie nie nagabuje", "Po włączeniu przychodzi powiadomienie potwierdzające; po odmowie w Ustawieniach są kroki odblokowania dla Androida, iPhone’a i komputera", "Okna wyskakujące (Co nowego, podsumowanie tygodnia) nie zakłócają automatycznych testów"]}, {"v": "8.54", "items": ["„Sprawdź plik kopii” (Ustawienia → Kopia zapasowa lub Ctrl+K): nic nie zmienia w koncie, a teraz pokazuje też liczbę zdjęć i załączników, datę kopii z ostrzeżeniem o starej kopii, informację o szyfrowaniu i ostrzega przed pustym plikiem"]}, {"v": "8.53", "items": ["Kosz: sprawdzone testem, że zdjęcia paragonów i załączniki wracają razem z przywróconym wpisem (także po przeładowaniu i po „Wyczyść nieużywane zdjęcia”); poprawiony opis w Koszu"]}, {"v": "8.52", "items": ["Widok dwupanelowy (ekrany od 1280 px) także w: Zadania (lista), Inwentarz (tabela i kafelki – pełne szczegóły przedmiotu w panelu), Dom → Dokumenty; notatki w Notatniku już tak działały", "Przy zmianie rozmiaru okna widok sam się dostosowuje; na telefonie bez zmian"]}, {"v": "8.51", "items": ["Budżet → Raporty → „Do odliczenia”: wpis możesz oznaczyć jako Darowiznę, Leczenie, Edukację, Koszty pracy lub Inne (pole „Do rozliczenia rocznego”); zestawienie roczne z sumami, informacją o paragonach, eksportem CSV i PDF", "Transakcje: filtr i zbiorcze oznaczanie wpisów „do rozliczenia”"]}, {"v": "8.50", "items": ["„Co nowego”: po aktualizacji aplikacja pokazuje listę zmian od ostatnio widzianej wersji (raz); listę można też otworzyć w Ustawieniach lub przez Ctrl+K → „Co nowego”"]}, {"v": "8.49", "items": ["Majątek netto (Budżet → Majątek netto): konta + ręczne aktywa − kredyty − inne długi, zmiana w miesiącu i wykres z historią 12/24 miesięcy", "Fundusze nie są liczone drugi raz (to część pieniędzy z kont)"]}, {"v": "8.48", "items": ["Widok dwupanelowy na szerokich ekranach (od 1280 px): Budżet → Transakcje pokazuje listę i szczegóły wybranej transakcji obok siebie (edycja, podział, usuwanie, paragon, podobne wpisy)", "Na telefonie i wąskich oknach nic się nie zmienia"]}, {"v": "8.47", "items": ["Lista skrótów klawiszowych: klawisz ? albo Ctrl+K → „Skróty klawiszowe”"]}, {"v": "8.46", "items": ["Szybkie odblokowanie biometrią (opcjonalne, domyślnie wyłączone): odcisk palca / twarz zamiast wpisywania hasła, oparte na WebAuthn PRF – hasło nie jest zapisane jawnie", "Zmiana hasła i nieaktualny zapis automatycznie wyłączają biometrię"]}, {"v": "8.45", "items": ["Kosz: usunięte wpisy, zadania, notatki i inne elementy można przywrócić przez 30 dni (Ustawienia → Kosz)", "Operacje masowe (np. czyszczenie danych) nie trafiają do kosza"]}, {"v": "8.44", "items": ["Kalendarz: zmiana długości wydarzenia przeciągnięciem uchwytu na dole bloku w widoku Dzień i Tydzień (co 15 minut), drugie przypomnienie do wydarzenia.", "Nawyki: przycisk „Wolne” (dzień wolny od nawyku) nie zrywa serii i nie liczy się do statystyk; w karcie „Dzień wolny dziś” można to cofnąć."]}, {"v": "8.43", "items": ["Samochód → Przegląd: wykres „Koszt kilometra” w czasie (z odczytów przebiegu) ze średnią.", "Samochód: jesienią i wiosną podpowiedź o wymianie opon z przyciskiem „Dodaj termin wymiany opon” oraz powiadomieniem."]}, {"v": "8.42", "items": ["Budżet → Konta: „Nowy przelew” przenosi pieniądze między gotówką a kartami (np. wypłata z bankomatu, także między walutami). Przelew zmienia tylko salda kont, nie jest wydatkiem ani przychodem."]}, {"v": "8.41", "items": ["Budżet → Kredyty: lista kredytów i rat z harmonogramem (raty równe i malejące), pozostałą kwotą, końcem spłaty, sumą odsetek, nadpłatami i symulacją „co jeśli nadpłacę co miesiąc”. Rata może trafić do Rachunków i subskrypcji, a przypomnienie o racie pojawia się 3 dni wcześniej."]}];
 /* ===== „Co nowego”: po aktualizacji pokazuje zmiany od ostatnio widzianej wersji (lista z ZMIANY.txt) ===== */
 (()=>{
 const SK='mylife.seenVer';
