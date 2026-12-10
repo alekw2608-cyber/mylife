@@ -533,3 +533,9 @@ CZĘŚĆ 115 (8.68)
 - Sejf: 600 tys. iteracji PBKDF2 z automatycznym podniesieniem starszych sejfów
 - Prywatność i zgodność z prawem: strona w Ustawieniach, mapa online dopiero po zgodzie, pobranie kopii danych
 - Układ: przycisk + nie zasłania końca treści, zwarty tryb poziomy telefonu
+
+
+CZĘŚĆ 116 (8.69)
+- Kalendarz → Statystyki: cele tygodniowe dla aktywności (np. nauka 5 h) z postępem oraz eksport tabeli czasu (CSV, Excel, PDF)
+- Eksport (CSV, Excel, PDF): harmonogram kredytu, historia majątku netto, fiszki i terminy podatkowe
+- Nowy test eksportów i celów w zestawie testów
