@@ -60,6 +60,7 @@ Ustawienia → „Historia wersji i kosz”. Aplikacja sama zapisuje zaszyfrowan
 CZĘŚĆ 8. NAJWAŻNIEJSZE FUNKCJE W SKRÓCIE
 Przy każdym panelu jest przycisk „Jak to działa?” z krótkim samouczkiem (lista w Ustawieniach → Samouczki).
 • Dziś – cel dnia, zadania, nawyki, posiłki, płatności i kafelki: majątek netto oraz „Do odliczenia” (darowizny i ulgi).
+• Kalendarz → Statystyki – ile czasu i ile razy w tygodniu poświęcasz na daną aktywność (np. Nauka, Trening), w tygodniu, miesiącu, kwartale lub roku, z porównaniem do poprzedniego okresu i wykresem tydzień po tygodniu.
 • Finanse – budżet miesięczny, transakcje, konta i karty, rachunki, subskrypcje, cele oszczędnościowe, majątek netto
   z prognozą (także pozycje w innych walutach) i oznaczanie wydatków „Do odliczenia” przy rozliczeniu PIT.
 • Podatki (Finanse → Podatki): netto z brutto dla umowy o pracę (także odwrotnie, z PIT-2, ulgą dla młodych i PPK),
@@ -80,3 +81,6 @@ Przy każdym panelu jest przycisk „Jak to działa?” z krótkim samouczkiem (
 CZĘŚĆ 9. HISTORIA ZMIAN
 Szczegółowy rejestr wszystkich wersji (co dodano i poprawiono) jest w osobnym pliku ZMIANY.txt, obok tej instrukcji.
 Najnowsze zmiany zobaczysz też w aplikacji: Ustawienia → Co nowego.
+
+PRYWATNOŚĆ I BEZPIECZEŃSTWO
+Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.

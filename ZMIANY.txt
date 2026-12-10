@@ -524,3 +524,12 @@ CZĘŚĆ 113 (8.66)
 CZĘŚĆ 114 (8.67)
 - Kolory ikon w menu spójne (np. Mapa i Notatnik mają ten sam odcień co ich grupa)
 - Napisy: nic już nie nachodzi i nie jest ucięte — etykiety wykresów przy krawędziach, tytuły w górnym pasku (zmniejszają czcionkę zamiast się ucinać, na wąskich ekranach znika zielona kropka online), bloki w kalendarzu dzień/3 dni/tydzień, kwoty w siatce miesiąca budżetu, radar nawyków, mapa relacji, nagłówki kart na telefonie
+
+
+CZĘŚĆ 115 (8.68)
+- Strzałki przewijania w zakładkach modułów są okrągłe i wyśrodkowane; wyrównane ikony w przyciskach i kółka wyboru kolorów
+- Kalendarz → Statystyki: nowa sekcja „Czas i aktywności” (godziny i liczba razy na tydzień, miesiąc, kwartał i rok, trend)
+- Bezpieczeństwo: CSP z hashem skryptu (blokuje wstrzyknięty kod), blokada osadzania w ramce, ochrona przed zatruciem JSON i formułami CSV, filtr niebezpiecznych linków, strona 404, SECURITY.md
+- Sejf: 600 tys. iteracji PBKDF2 z automatycznym podniesieniem starszych sejfów
+- Prywatność i zgodność z prawem: strona w Ustawieniach, mapa online dopiero po zgodzie, pobranie kopii danych
+- Układ: przycisk + nie zasłania końca treści, zwarty tryb poziomy telefonu
