@@ -539,3 +539,9 @@ CZĘŚĆ 116 (8.69)
 - Kalendarz → Statystyki: cele tygodniowe dla aktywności (np. nauka 5 h) z postępem oraz eksport tabeli czasu (CSV, Excel, PDF)
 - Eksport (CSV, Excel, PDF): harmonogram kredytu, historia majątku netto, fiszki i terminy podatkowe
 - Nowy test eksportów i celów w zestawie testów
+
+
+CZĘŚĆ 117 (8.70)
+- Pasek boczny: po wybraniu modułu strona otwiera się od góry, pasek zachowuje swoje przewinięcie i pokazuje aktywną pozycję, a na telefonie otwarty pasek blokuje przewijanie tła
+- Naprawa: wysunięty pasek boczny nie ucieka poza ekran po zjechaniu na dół strony (animacja startu zostawiała transformację na kontenerze aplikacji)
+- Nowy test przewijania paska bocznego
