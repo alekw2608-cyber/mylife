@@ -545,3 +545,15 @@ CZĘŚĆ 117 (8.70)
 - Pasek boczny: po wybraniu modułu strona otwiera się od góry, pasek zachowuje swoje przewinięcie i pokazuje aktywną pozycję, a na telefonie otwarty pasek blokuje przewijanie tła
 - Naprawa: wysunięty pasek boczny nie ucieka poza ekran po zjechaniu na dół strony (animacja startu zostawiała transformację na kontenerze aplikacji)
 - Nowy test przewijania paska bocznego
+
+
+CZĘŚĆ 118 (8.71)
+- Kopia zapasowa: pasek „Zrób pierwszą kopię” po założeniu konta, karta „Ostatnia kopia: X dni temu” na ekranie Dziś
+- Tygodniowa zaszyfrowana kopia w OneDrive z datą (8 ostatnich), pobieranie kopii, komunikat z „Spróbuj ponownie” przy błędzie
+- Moje skróty: wybór do 3 akcji (Dziś, okno „+”, linki do ekranu głównego)
+- Powtórz ostatni wpis w modułach: Budżet, Zadania, Trening, Zdrowie, Jedzenie, Nauka, Hobby, Samochód
+- Tydzień a plan: nawyki, zadania z terminem i cele godzin z kalendarza w jednym widoku
+- Powiązania w danych (sen, nastrój, wydatki, treningi, nawyki) w Przeglądzie tygodnia
+- Szukaj: filtr modułu łączy się z filtrem daty, zakres od–do
+- Cofnij po każdym usunięciu wpisu, podpowiedzi w pustych ekranach
+- Strona prywatności uzupełniona o kopie tygodniowe w OneDrive; nowe testy

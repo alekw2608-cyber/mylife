@@ -84,3 +84,13 @@ Najnowsze zmiany zobaczysz też w aplikacji: Ustawienia → Co nowego.
 
 PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
+
+
+NOWE W 8.71
+- Kopia zapasowa: po założeniu konta pojawia się pasek „Zrób pierwszą kopię". Na ekranie Dziś jest karta „Ostatnia kopia: X dni temu". Po połączeniu z OneDrive aplikacja co tydzień zapisuje zaszyfrowaną kopię z datą (zostaje 8 ostatnich); kopie widzisz i pobierasz w Ustawieniach → Kopia zapasowa → „Pokaż kopie". Gdy zapis się nie uda, dostajesz komunikat z przyciskiem „Spróbuj ponownie".
+- Moje skróty: w Ustawieniach wybierasz do 3 najczęstszych akcji. Pojawiają się na górze ekranu Dziś i na początku okna „+". Link każdego skrótu można dodać do ekranu głównego telefonu (otwórz w Chrome → ⋮ → Dodaj do ekranu głównego).
+- Powtórz ostatni wpis: przycisk na górze modułów Budżet, Zadania, Trening, Zdrowie (aktywność), Jedzenie, Nauka, Hobby i Samochód. Kopia dostaje dzisiejszą datę, a „Cofnij" ją usuwa.
+- Tydzień a plan: karta na Dziś i w Przeglądzie tygodnia łączy nawyki, zadania z terminem i cele godzin z kalendarza (ustawiasz je w Kalendarz → Statystyki).
+- Powiązania w Twoich danych: w Przeglądzie tygodnia aplikacja szuka zależności (np. sen a nastrój lub wydatki) z ostatnich 16 tygodni. To zależności, nie dowód przyczyny.
+- Szukaj (Ctrl+K): filtr modułu łączy się z filtrem daty, jest też zakres „od–do".
+- Cofnij po każdym usunięciu wpisu, w każdym module.
