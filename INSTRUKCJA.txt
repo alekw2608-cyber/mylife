@@ -86,6 +86,15 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.72
+- Wygląd: przyciski wyglądają na klikalne (cień, kolor akcentu, główny przycisk z wypełnieniem), a elementy tylko informacyjne są płaskie. W oknach jest jeden wyraźny przycisk główny, reszta to tekst w kolorze akcentu.
+- Saldo w Budżecie jest największą liczbą na ekranie, etykiety są małe i stonowane. Wszystkie liczby mają cyfry równej szerokości, więc kolumny, ceny i liczniki się nie „tańczą".
+- Formularze: pola jednej grupy są ciasno obok siebie, grupy rozdziela większy odstęp. Formularz wydatku pokazuje najpierw potrzebne pola, a opis, podkategorię, ocenę potrzeby, rozliczenie roczne, kartę i walutę znajdziesz w „Więcej opcji" (otwiera się samo, gdy edytujesz wpis z takimi danymi lub gdy tam jest błąd).
+- Ruch: sprężyste przeciąganie i przełączanie, cyfry salda „toczą się" po zmianie, przyciski z operacją w tle zmieniają się w kółko ze spinnerem, potem w ptaszek, okna znikają z lekkim zmniejszeniem, lista płynnie przesuwa pozostałe wiersze po usunięciu, wiersze wchodzą co 40 ms, a miniatura zdjęcia rośnie w podgląd.
+- Gdy w systemie włączone jest „Ogranicz ruch", przesuwanie i powiększanie zastępuje proste, krótkie pojawienie się.
+- Ładowanie bez spinnera: szkielet o tym samym układzie co lista (np. kopie w OneDrive, pogoda), puste ekrany mówią, co się tu pojawi, i mają jeden następny krok.
+- Ikona play w Pomodoro jest optycznie wyśrodkowana.
+
 NOWE W 8.71
 - Kopia zapasowa: po założeniu konta pojawia się pasek „Zrób pierwszą kopię". Na ekranie Dziś jest karta „Ostatnia kopia: X dni temu". Po połączeniu z OneDrive aplikacja co tydzień zapisuje zaszyfrowaną kopię z datą (zostaje 8 ostatnich); kopie widzisz i pobierasz w Ustawieniach → Kopia zapasowa → „Pokaż kopie". Gdy zapis się nie uda, dostajesz komunikat z przyciskiem „Spróbuj ponownie".
 - Moje skróty: w Ustawieniach wybierasz do 3 najczęstszych akcji. Pojawiają się na górze ekranu Dziś i na początku okna „+". Link każdego skrótu można dodać do ekranu głównego telefonu (otwórz w Chrome → ⋮ → Dodaj do ekranu głównego).

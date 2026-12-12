@@ -2,7 +2,7 @@
 <html lang="pl" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-stvJfuF6/iBgq0bRVcTBF0ybbCrWJlwu2VvOZad85yI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://login.microsoftonline.com https://graph.microsoft.com https://*.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.1drv.ms https://*.onedrive.com https://*.live.com https://*.office.com https://*.microsoftpersonalcontent.com https://nominatim.openstreetmap.org https://api.open-meteo.com https://geocoding-api.open-meteo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ANLpggHLxUHdkRFqnUDkfJshQRqNMxYobTHwO8hoLak='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://login.microsoftonline.com https://graph.microsoft.com https://*.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.1drv.ms https://*.onedrive.com https://*.live.com https://*.office.com https://*.microsoftpersonalcontent.com https://nominatim.openstreetmap.org https://api.open-meteo.com https://geocoding-api.open-meteo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="theme-color" content="#0a84ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -166,7 +166,7 @@ body.nav-lock{overflow:hidden}
 @keyframes shine{to{background-position:200% center}}
 @keyframes leave{to{opacity:0;transform:scale(1.06)}}
 @keyframes appIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* reduced motion: patrz blok 8.72 na końcu arkusza (zamiast ruchu: proste pojawienie się) */
 /* przewijanie: suwak, a na telefonie przesuwanie palcem */
 .card{max-width:100%;overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .tw,.seg,pre{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-x pan-y}
@@ -259,7 +259,7 @@ input[type=checkbox]:checked{animation:tick .28s cubic-bezier(.3,1.6,.5,1)}
 .toast{animation:toastIn .45s cubic-bezier(.2,1.2,.3,1) both}
 @keyframes toastIn{from{opacity:0;transform:translateY(20px) scale(.92)}to{opacity:1;transform:none}}
 .li{transition:background .2s}
-@media (prefers-reduced-motion:reduce){#view.enter>*,#view.enter .bar>i{animation:none!important}}
+
 
 /* --- 5.7: wygląd --- */
 html[data-contrast=high]{--muted:#3a3a3c;--line:rgba(0,0,0,.4);--accent-soft:rgba(10,132,255,.22)}
@@ -285,6 +285,100 @@ html[data-hand] .modal footer .btn{flex:1}
 .confetti i{position:absolute;width:8px;height:12px;border-radius:2px;opacity:0;animation:confFall 1.1s ease-out forwards}
 @keyframes confFall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){.tour-art{animation:none}.confetti{display:none}}
+
+/* ===== 8.72: dopracowanie interfejsu ===== */
+:root{--spring:cubic-bezier(.3,1.4,.5,1);--spring-d:.42s;--line2:rgba(0,0,0,.17);--btn-sh:0 1px 1px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.08)}
+html[data-theme=dark]{--line2:rgba(255,255,255,.22);--btn-sh:inset 0 1px 0 rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.45)}
+/* 1. liczby tabelaryczne: cyfry mają równą szerokość, kolumny i liczniki się nie "tańczą" */
+body{font-variant-numeric:tabular-nums}
+button,input,select,textarea{font-variant-numeric:inherit}
+/* 2. hierarchia: saldo jako punkt ciężkości, etykiety małe i stonowane */
+html .kpi .l{font-size:12.5px;font-weight:500;color:var(--muted);letter-spacing:0}
+html .kpi .s{font-size:12px}
+html .kpi.hero{grid-column:1/-1;padding:24px 22px}
+html .kpi.hero .v{font-size:clamp(36px,9vw,48px);font-weight:700;letter-spacing:-.04em;line-height:1.1;margin:6px 0 4px}
+html .kpi.hero .l{font-size:13px;text-transform:none}
+/* 3. grupowanie w formularzach: ciasno wewnątrz pola, więcej luzu między polami */
+html .field{gap:4px;margin-bottom:18px}
+html .field:last-child{margin-bottom:0}
+html .field>.tiny.muted{margin-top:1px;line-height:1.35}
+html .field .err:empty{display:none}
+html .modal>footer{margin-top:4px;padding-top:14px}
+form>.field+.field.fgap{margin-top:6px}
+/* 4. postępujące ujawnianie: rzadziej używane pola w zwiniętej sekcji */
+details.adv{margin:0 0 18px;border-top:1px solid var(--line)}
+details.adv>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 2px;font-size:13.5px;font-weight:600;color:var(--accent-ink,var(--accent));-webkit-user-select:none;user-select:none}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin:0 3px 0 1px;transition:transform var(--spring-d) var(--spring)}
+details.adv[open]>summary::before{transform:rotate(45deg)}
+details.adv>summary .advn{font-weight:500;color:var(--muted);font-size:12px}
+details.adv>.advbody{padding-top:8px}
+/* 5. przyciski, które widać, że można nacisnąć */
+html .btn{border-color:var(--line2);box-shadow:var(--btn-sh);cursor:pointer;-webkit-tap-highlight-color:transparent}
+html .btn:not(.primary):not(.danger):not(.ghost){color:var(--accent-ink,var(--accent))}
+html .btn.icon:not(.ghost){color:var(--text)}
+html .btn.primary{font-weight:600;border-color:transparent;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0)),var(--accent-btn,var(--accent));box-shadow:0 1px 0 rgba(255,255,255,.24) inset,0 3px 10px color-mix(in srgb,var(--accent-btn,var(--accent)) 40%,transparent)}
+html .btn.danger{border-color:color-mix(in srgb,var(--bad) 40%,transparent);color:var(--bad-ink,var(--bad))}
+html .btn.ghost{border-color:transparent;box-shadow:none;background:color-mix(in srgb,var(--text) 5.5%,transparent)}
+html .btn.ghost:not(.icon){color:var(--accent-ink,var(--accent))}
+html .btn.ghost.icon{color:var(--muted)}
+html .btn.ghost:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+html .btn.ghost.icon:hover{color:var(--text)}
+html .btn:active{box-shadow:none}
+html .btn[disabled]{box-shadow:none;cursor:not-allowed;filter:grayscale(.5)}
+html .modal>footer .btn:not(.primary):not(.danger){background:transparent;border-color:transparent;box-shadow:none;color:var(--accent-ink,var(--accent))}
+html .modal>footer .btn:not(.primary):not(.danger):hover{background:var(--accent-soft)}
+html .chip.pill{border-color:var(--line2);box-shadow:var(--btn-sh);font-weight:500}
+html .chip:not(.pill){cursor:default}
+html .card.click,html .li.click,html [role=button]:not(.btn){cursor:pointer}
+html .card.click{border-color:var(--line2)}
+html .card.click:active{transform:scale(.985)}
+@media(hover:hover){.card.click:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line2))}}
+html .seg{box-shadow:inset 0 0 0 1px var(--line)}
+html .seg button:not(.on):hover{color:var(--text)}
+/* 6. sprężyna (sztywność 400, tłumienie 28) dla przeciągania i przełączników */
+input[type=checkbox]:checked{animation-duration:var(--spring-d);animation-timing-function:var(--spring)}
+.modal.snap{transition:transform var(--spring-d) var(--spring)}
+#tabbar .tbind{transition-timing-function:var(--spring)}
+/* 7. toczące się cyfry (saldo) */
+.roll{position:relative;display:inline-flex;vertical-align:top;white-space:pre;overflow:hidden}
+.roll .rtxt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:pre}
+.roll .rd{display:inline-block;overflow:hidden;vertical-align:top}
+.roll .rs{display:flex;flex-direction:column;will-change:transform}
+.roll .rs i{display:block;font-style:normal}
+.roll .rs i::before{content:attr(data-d)}
+.roll .rc{display:inline-block;white-space:pre}
+.roll .rc::before{content:attr(data-c)}
+/* 8. przycisk, który zmienia się w kółko ze spinnerem, potem w ptaszek */
+html .btn.mph{transition:width var(--spring-d) var(--spring),padding var(--spring-d) var(--spring),background .2s,border-color .2s,color .2s,transform .15s,box-shadow .2s;overflow:hidden;pointer-events:none}
+html .btn.mph.busy{padding-left:0;padding-right:0}
+html .btn.mph .mspin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:mspin .7s linear infinite;display:block}
+html .btn.mph.done{background:var(--good);border-color:var(--good);color:#fff;padding-left:0;padding-right:0}
+html .btn.mph.err{background:var(--bad);border-color:var(--bad);color:#fff;padding-left:0;padding-right:0}
+html .btn.mph.done svg,html .btn.mph.err svg{width:18px;height:18px;stroke-width:2.6}
+@keyframes mspin{to{transform:rotate(360deg)}}
+/* 9. szkielety ładowania (bez spinnera, ta sama wysokość co docelowa treść) */
+.skel{position:relative;overflow:hidden;color:transparent!important;background:var(--card2);border-radius:8px;-webkit-user-select:none;user-select:none;pointer-events:none}
+.skel *{visibility:hidden}
+.skel::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:shimmer 1.3s ease-in-out infinite}
+html[data-theme=dark] .skel::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent)}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.skel-row{pointer-events:none}
+.skel-row .t.skel{width:55%}.skel-row .d.skel{width:35%}.skel-row .a.skel{width:64px;height:20px}
+.skel-box{height:var(--h,96px);border-radius:14px}
+/* 10. wyjście okna: znika i lekko się zmniejsza (kopia „ducha”, sama oryginalna już usunięta) */
+.gx-ovl{pointer-events:none!important;animation:none!important}
+.gx-modal{animation:none!important}
+/* 11. reduced motion: zamiast przesuwania i powiększania zwykłe, krótkie pojawienie się */
+@keyframes rmfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:opacity .16s,background-color .16s,color .16s,border-color .16s,box-shadow .16s!important;scroll-behavior:auto!important}
+ #view.enter>*,#view.vt,#app.in,.ovl,.modal,.toast,details[open]>*:not(summary),.sheet{animation:rmfade .16s ease both!important;animation-delay:0s!important}
+ .btn:active,.chip.pill:active,.card.click:active,#tabbar .tb:active,.seg button:active{transform:none!important}
+ .skel::after{display:none}
+ .skel{animation:none!important;opacity:.7}
+ .btn.mph .mspin{animation:mspin 1.4s linear infinite!important}
+}
 </style>
 </head>
 <body>
@@ -372,6 +466,7 @@ dashboard:'<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" wid
 wallet:'<path d="M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/><path d="M3 7l12-4v4"/><circle cx="17" cy="13.5" r="1"/>',
 heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>',
 check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+play:'<path class="play-tri" d="M6.5 5v14l11-7z" transform="translate(1.5 0)" fill="currentColor"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',
 calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
 box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4V7z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
 utensils:'<path d="M7 3v7M4 3v5a3 3 0 006 0V3M7 11v10"/><path d="M17 21V3c-2.5 1.5-3.5 4-3.5 7 0 2 1 3 3.5 3"/>',
@@ -618,7 +713,7 @@ function modal({title,body,actions,wide,onClose}){
   const m=h('div',{class:'modal'+(wide?' wide':''),role:'dialog','aria-modal':'true','aria-label':title},h('header',null,h('h2',null,title),h('button',{class:'btn icon ghost sm',html:ico('x'),'aria-label':'Zamknij',onclick:()=>close()})),h('div',{class:'body'},body),foot);
   ovl.append(m);document.body.append(ovl);
   const kd=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',kd);
-  function close(){document.removeEventListener('keydown',kd);ovl.remove();onClose&&onClose()}
+  function close(){document.removeEventListener('keydown',kd);if(ovl.isConnected&&App.exitModal)App.exitModal(ovl);else ovl.remove();onClose&&onClose()}
   setTimeout(()=>{if(m.contains(document.activeElement)&&document.activeElement!==m)return;const f=$('input:not([type=checkbox]),select,textarea',m);f&&f.focus()},30);
   return close}
 function confirmBox(text,onYes,{yes='Usuń',danger=true}={}){
@@ -632,6 +727,8 @@ function histSave(fields,out,hist){if(!App.db||!App.db.settings||App.db.settings
 function formModal({title,fields,values={},submit='Zapisz',onSubmit,extra,wide,hist}){
   const vals={};fields.forEach(f=>{vals[f.k]=values[f.k]!==undefined?values[f.k]:(f.def!==undefined?f.def:(f.type==='checkbox'?false:''))});
   const ctl={},wrap={},errs={};const body=h('form',{novalidate:true,onsubmit:e=>{e.preventDefault();go()}});
+  let advD=null,advB=null;const advBox=()=>{if(!advD){advB=h('div',{class:'advbody'});advD=h('details',{class:'adv'},h('summary',null,'Więcej opcji'),advB);
+   const open=fields.some(g=>g.adv&&values[g.k]!==undefined&&values[g.k]!==''&&values[g.k]!==false&&values[g.k]!==null&&!(g.advDefault!==undefined&&String(values[g.k])===String(g.advDefault)));if(open)advD.open=true}return advB};
   const optsOf=f=>{let o=typeof f.options==='function'?f.options(vals):(f.options||[]);return o.map(x=>typeof x==='object'?x:{v:x,l:x})};
   function fill(f){const sel=ctl[f.k];const o=optsOf(f);sel.innerHTML='';o.forEach(x=>sel.append(h('option',{value:x.v},x.l)));
    if(!o.some(x=>String(x.v)===String(vals[f.k])))vals[f.k]=o[0]?o[0].v:'';sel.value=vals[f.k]}
@@ -644,13 +741,15 @@ function formModal({title,fields,values={},submit='Zapisz',onSubmit,extra,wide,h
    ctl[f.k]=c;errs[f.k]=h('div',{class:'err'});
    const lab=f.type==='checkbox'?h('label',{class:'chk',for:'f_'+f.k},c,f.label):h('label',{for:'f_'+f.k},f.label+(f.req?' *':''));
    wrap[f.k]=h('div',{class:'field'},f.type==='checkbox'?lab:[lab,c],(f.suggest||histOn(f,hist))?h('datalist',{id:'dl_'+f.k}):null,f.hint?h('div',{class:'tiny muted'},f.hint):null,f.meter?(()=>{const m=h('div',{class:'tiny',id:'pwmeter','aria-live':'polite',style:{marginTop:'4px'}});c.addEventListener('input',()=>{const p=c.value;if(!p){m.textContent='';return}const s=Crypt.strength(p);const wk=Crypt.weak(p);m.textContent=wk?'⚠ '+wk.replace('wybierz inne','możesz je zostawić, ale lepiej wybrać inne').replace('Hasło jest zbyt słabe.','Hasło jest słabe i łatwiej je odgadnąć (możesz je zostawić).'):'Siła hasła: '+s.label+(s.lvl<=2?' – dodaj cyfry, duże litery lub znaki albo wydłuż hasło.':'');m.style.color=s.lvl<=1?'var(--bad-ink,#c00)':s.lvl===2?'var(--warn-ink,#b60)':'var(--good-ink,#1a7f37)'});return m})():null,errs[f.k]);
-   body.append(wrap[f.k])});
+   (f.adv?advBox():body).append(wrap[f.k])});
+  if(advD)body.append(advD);
   function read(){fields.forEach(f=>{const c=ctl[f.k];vals[f.k]=f.type==='checkbox'?c.checked:f.type==='multi'?$$('input:checked',c).map(i=>i.value):f.type==='number'?(c.value.trim()===''?'':num(c.value)):c.value})}
   function refresh(){fields.forEach(f=>{wrap[f.k].hidden=f.showIf?!f.showIf(vals):false;
     if(f.type==='select'&&typeof f.options==='function'){const cur=vals[f.k];fill(f);if(String(cur)!==String(vals[f.k])){}}
     if(f.suggest||histOn(f,hist)){const dl=$('#dl_'+f.k,body);const s0=f.suggest?(typeof f.suggest==='function'?f.suggest(vals):f.suggest):[];const s=[...new Set([...s0,...(histOn(f,hist)?histGet(f):[])])];dl.innerHTML='';s.forEach(x=>dl.append(h('option',{value:x})))}})}
   body.addEventListener('input',()=>{read();refresh()});body.addEventListener('change',()=>{read();refresh()});
   read();refresh();
+  if(advD){const sm=$('summary',advD);const syncAdv=()=>{const ws=fields.filter(g=>g.adv).map(g=>wrap[g.k]);advD.hidden=ws.every(w=>w.hidden)};syncAdv();body.addEventListener('input',syncAdv);body.addEventListener('change',syncAdv)}
   if(extra)body.append(extra);
   function go(){read();let ok=true;
    fields.forEach(f=>{errs[f.k].textContent='';if(wrap[f.k].hidden)return;const v=vals[f.k];
@@ -658,19 +757,20 @@ function formModal({title,fields,values={},submit='Zapisz',onSubmit,extra,wide,h
     if(f.type==='number'&&v!==''&&f.min!=null&&v<f.min){errs[f.k].textContent='Minimalna wartość: '+f.min;ok=false}
     if(f.type==='number'&&v!==''&&f.max!=null&&v>f.max){errs[f.k].textContent='Maksymalna wartość: '+f.max;ok=false}
     if(f.validate){const m=f.validate(v,vals);if(m){errs[f.k].textContent=m;ok=false}}});
-   if(!ok){const bad=fields.find(f=>errs[f.k].textContent);bad&&ctl[bad.k].focus();return}
+   if(!ok){const bad=fields.find(f=>errs[f.k].textContent);if(bad&&bad.adv&&advD)advD.open=true;bad&&ctl[bad.k].focus();return}
    const out={};fields.forEach(f=>{if(!wrap[f.k].hidden)out[f.k]=vals[f.k]});
-   if(onSubmit(out)!==false){histSave(fields,out,hist);close()}}
+   if(onSubmit(out)!==false){histSave(fields,out,hist);App._exitOk=true;try{close()}finally{App._exitOk=false}}}
   const close=modal({title,body,wide,actions:[h('button',{class:'btn',type:'button',onclick:()=>close()},'Anuluj'),h('button',{class:'btn primary',type:'button',onclick:go},submit)]});
   return close}
 /* puste stany: gdy ekran wymaga pierwszego wpisu, a nie podano przycisku ani wskazówki, dodajemy krótką podpowiedź i przycisk „Dodaj” */
 const EMPTY_NEEDS=/^(Brak (nawyków|ubrań|przedmiotów|pomysłów|pomiarów|dokumentów|prezentów|wpisów|napraw|rezerwacji|celów|zadań|kart|terminów|planowanych wydatków)|Pusto$|.* (jest|są) pust(y|a|e|o)$|Lista jest pusta)/i;
 const ACT_RE=/Dodaj|Wpisz|Utwórz|Kliknij|Zacznij|Ustaw|Wybierz|Zaimportuj|Naciśnij|przycisk|Zapisz|Zaplanuj|Połącz|Włącz|Oznacz|Oceń|Przechowuj|Zapisuj/i;
 function emptyHint(t,s,btn){if(btn||!EMPTY_NEEDS.test(t)||(typeof s==='string'&&ACT_RE.test(s)))return null;
- return h('div',{style:{marginTop:'10px'}},h('div',{class:'tiny muted'},'Zacznij od pierwszego wpisu.'),h('div',{style:{marginTop:'8px'}},btn2()))}
-function btn2(){return h('button',{type:'button',class:'btn sm',onclick:()=>{const b=[...document.querySelectorAll('#view button.primary,#view .btn.primary')].find(x=>/Dodaj|Nowy|Nowa|\+|Zapisz wpis/i.test(x.textContent)&&!x.closest('.empty'));if(b){b.click();return}if(typeof Quick!=='undefined')Quick.open()}},'Dodaj')}
+ const NOM={'nawyków':'nawyki','ubrań':'ubrania','przedmiotów':'przedmioty','pomysłów':'pomysły','pomiarów':'pomiary','dokumentów':'dokumenty','prezentów':'prezenty','wpisów':'wpisy','napraw':'naprawy','rezerwacji':'rezerwacje','celów':'cele','zadań':'zadania','kart':'karty','terminów':'terminy','planowanych wydatków':'planowane wydatki'};const mm=/^Brak (.+)$/i.exec(t),what=mm&&NOM[mm[1].toLowerCase()];
+ return h('div',{style:{marginTop:'10px'}},h('div',{class:'tiny muted'},(what?'Tu pojawią się '+what+'. ':'Tu pojawią się Twoje wpisy. ')+'Zacznij od pierwszego.'),h('div',{style:{marginTop:'8px'}},btn2()))}
+function btn2(){return h('button',{type:'button',class:'btn sm',onclick:()=>{const b=[...document.querySelectorAll('#view button.primary,#view .btn.primary')].find(x=>/Dodaj|Nowy|Nowa|\+|Zapisz wpis/i.test(x.textContent)&&!x.closest('.empty'));if(b){b.click();return}if(typeof Quick!=='undefined')Quick.open()}},'Dodaj pierwszy wpis')}
 const empty=(t,s,btn)=>h('div',{class:'empty'},h('div',{class:'eart-w',html:window.emptyArt?window.emptyArt(t):''}),h('b',null,t),s||'',btn?h('div',{style:{marginTop:'12px'}},btn):emptyHint(t,s,btn));
-const btn=(label,fn,cls='',icon)=>h('button',{class:'btn '+cls,type:'button',onclick:fn},icon?h('span',{html:ico(icon,'sm')}):null,label);
+const btn=(label,fn,cls='',icon)=>{const b=h('button',{class:'btn '+cls,type:'button',onclick:e=>{const r=fn&&fn(e);if(r&&typeof r.then==='function'&&App.morph)App.morph(b,r);return r}},icon?h('span',{html:ico(icon,'sm')}):null,label);return b};
 const ibtn=(icon,title,fn,cls='')=>h('button',{class:'btn icon sm ghost '+cls,type:'button','aria-label':title,title,onclick:fn,html:ico(icon,'sm')});
 function seg(opts,cur,fn){return h('div',{class:'seg',role:'tablist'},opts.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return h('button',{class:v===cur?'on':'',role:'tab','aria-selected':v===cur,onclick:()=>fn(v)},l)}))}
 
@@ -885,7 +985,7 @@ const svB=App.keep('budget',ui,['tab'],{tab:TABS.map(t=>t[0])}),svT=App.keep('bu
 Budget.openTab=t=>{ui.tab=t;ui.sel=null;svB();App.go('budget');App.render()};
 Budget.openTx=f=>{Object.assign(ui.tx,{q:'',type:'',cat:'',method:'',need:''},f||{});ui.tab='tx';ui.sel=null;svB();svT();App.render()};
 const catColor=id=>{const i=[...B().costCats,...B().incomeCats].findIndex(c=>c.id===id);return PAL[(i<0?0:i)%PAL.length]};
-const kpi=(l,v,s,cls='')=>h('div',{class:'card kpi'},h('div',{class:'l'},l),h('div',{class:'v num '+cls},v),h('div',{class:'s'},s||''));
+const kpi=(l,v,s,cls='')=>h('div',{class:'card kpi'+(/\bhero\b/.test(cls)?' hero':'')},h('div',{class:'l'},l),h('div',{class:'v num '+cls},v),h('div',{class:'s'},s||''));
 const monthNav=()=>h('div',{class:'row wrap',style:{justifyContent:'center'}},ibtn('chevL','Poprzedni miesiąc',()=>{ui.mk=addMonths(ui.mk,-1);App.render()}),h('b',{style:{minWidth:'130px',textAlign:'center'}},mkLabel(ui.mk)),ibtn('chevR','Następny miesiąc',()=>{ui.mk=addMonths(ui.mk,1);App.render()}),ui.mk!==curMk()?btn('Dziś',()=>{ui.mk=curMk();App.render()},'sm ghost'):null);
 const subsOf=(catId)=>{const s=new Set();B().entries.filter(e=>e.catId===catId&&e.sub).forEach(e=>s.add(e.sub));Object.values(B().months).forEach(m=>[...m.income,...m.costs].forEach(i=>{if(i.catId===catId&&i.sub)s.add(i.sub)}));return[...s]};
 const cellAmt=n=>innerWidth>=900?money(n).replace(/\s?zł/,''):(n>=1000?(Math.round(n/100)/10).toString().replace('.',',')+'k':String(Math.round(n)));/* w wąskich komórkach kalendarza kwota bez groszy */
@@ -906,14 +1006,14 @@ function entryForm(e,presetDate){
    {k:'type',label:'Rodzaj',type:'select',options:[{v:'cost',l:'Koszt (wydatek)'},{v:'income',l:'Przychód'}]},
    {k:'party',label:'Od kogo / dla kogo',req:true,suggest:()=>[...new Set(B().entries.map(x=>x.party).filter(Boolean))]},
    {k:'title',label:'Wydarzenie',req:true,placeholder:'np. Zakupy spożywcze'},
-   {k:'desc',label:'Opis szczegółowy',type:'textarea'},
+   {k:'desc',label:'Opis szczegółowy',type:'textarea',adv:true},
    {k:'catId',label:'Kategoria',type:'select',options:v=>v.type==='income'?M.B().incomeCats.map(c=>({v:c.id,l:c.name})):costCatOpts()},
-   {k:'sub',label:'Podkategoria (opcjonalnie)',suggest:v=>subsOf(v.catId),hint:'Np. konkretna praca lub darczyńca. Wpisz nową, aby ją utworzyć.'},
-   {k:'need',label:'Czy ten wydatek był potrzebny?',type:'select',options:[{v:'',l:'Jeszcze nie oceniam'},{v:'need',l:'Potrzebny'},{v:'want',l:'Zbędny'}],showIf:v=>v.type!=='income',hint:'Ocena trafia do zakładki „Cięcie kosztów”, gdzie zobaczysz, na co wydajesz bez potrzeby.'},
-   {k:'ded',label:'Do rozliczenia rocznego',type:'select',options:[{v:'',l:'Nie dotyczy'},...DED.map(x=>({v:x[0],l:x[1]}))],showIf:v=>v.type!=='income',hint:'Oznacz wydatek (np. darowiznę), aby znalazł się w zestawieniu „Do odliczenia” w Raportach, razem z informacją o paragonie.'},
+   {k:'sub',label:'Podkategoria (opcjonalnie)',adv:true,suggest:v=>subsOf(v.catId),hint:'Np. konkretna praca lub darczyńca. Wpisz nową, aby ją utworzyć.'},
+   {k:'need',label:'Czy ten wydatek był potrzebny?',type:'select',adv:true,options:[{v:'',l:'Jeszcze nie oceniam'},{v:'need',l:'Potrzebny'},{v:'want',l:'Zbędny'}],showIf:v=>v.type!=='income',hint:'Ocena trafia do zakładki „Cięcie kosztów”, gdzie zobaczysz, na co wydajesz bez potrzeby.'},
+   {k:'ded',label:'Do rozliczenia rocznego',type:'select',adv:true,options:[{v:'',l:'Nie dotyczy'},...DED.map(x=>({v:x[0],l:x[1]}))],showIf:v=>v.type!=='income',hint:'Oznacz wydatek (np. darowiznę), aby znalazł się w zestawieniu „Do odliczenia” w Raportach, razem z informacją o paragonie.'},
    {k:'method',label:'Forma płatności',type:'select',options:[{v:'card',l:'Karta / konto'},{v:'cash',l:'Gotówka'}]},
-   {k:'cardId',label:'Karta',type:'select',options:cardOpts,showIf:v=>v.method==='card'},
-   {k:'cur',label:'Waluta',type:'select',options:M.curs},
+   {k:'cardId',label:'Karta',type:'select',adv:true,options:cardOpts,showIf:v=>v.method==='card'},
+   {k:'cur',label:'Waluta',type:'select',adv:true,advDefault:M.base(),options:M.curs},
    {k:'amount',label:'Kwota',type:'number',req:true,min:0.01}],
   onSubmit:o=>{o.sub=(o.sub||'').trim();o.receipt=rcpt;let ne;if(isNew)ne=M.addEntry(o);else Object.assign(e,o);changed((isNew?'dodano':'zmieniono')+' wpis: '+o.title);if(isNew&&typeof Savings!=='undefined')Savings.limitToast(ne)}})}
 /* podział jednego wydatku na kilka kategorii (np. paragon z hipermarketu) */
@@ -959,7 +1059,7 @@ function catManager(kind){
 function vOverview(el){
  const r=M.calc(ui.mk),acc=M.accounts(),cm=ui.mk;
  el.append(h('div',{class:'grid'},
-  kpi('Saldo wszystkich środków',money(acc.total),'gotówka i karty, stan na dziś'),
+  kpi('Saldo wszystkich środków',money(acc.total),'gotówka i karty, stan na dziś','hero'),
   kpi('Przychody',money(r.incEff),'plan '+money(r.incPl)+' · rzeczywiste '+money(r.incAct),'good'),
   kpi('Wydatki',money(r.costEff),'plan '+money(r.costPl)+' · rzeczywiste '+money(r.costAct)),
   kpi('Różnica przychody − wydatki',money(r.incEff-r.costEff),r.incEff-r.costEff>=0?'nadwyżka w miesiącu':'deficyt w miesiącu',r.incEff-r.costEff>=0?'good':'bad')));
@@ -3280,7 +3380,7 @@ function wxCard(){const c=wxCfg(),k=wxCache(),w=c&&k&&k.name===c.name&&k.date===
  if(c&&!w)wxLoad().then(x=>{if(x)App.render()});
  const adv=w?(w.rain>=50?'Możliwy deszcz, przyda się okrycie. ':'')+(w.tmin<=5?'Zimno rano, ubierz się warstwowo. ':w.tmax>=25?'Gorąco, lekkie rzeczy. ':''):'';
  return h('div',{class:'card',style:{marginBottom:'12px'}},h('div',{class:'row wrap',style:{gap:'8px',alignItems:'center'}},
-  c?(w?h('div',{class:'sp'},h('b',null,c.name+': '+w.tmin+'° – '+w.tmax+'°'),h('span',{class:'muted small'},' · '+WXN(w.code)+(w.rain?', deszcz '+w.rain+'%':'')),h('div',{class:'tiny muted'},adv+'Pasują sezony: '+wxSeasons(wxAvg(w)).map(s=>(SEAS.find(z=>z[0]===s)||[0,s])[1]).join(', ')+'.')):h('div',{class:'sp small muted'},'Pobieram pogodę dla: '+c.name+'…')):h('div',{class:'sp small muted'},'Ustaw miasto, a pokażę ubrania i stylizacje pasujące do dzisiejszej pogody.'),
+  c?(w?h('div',{class:'sp'},h('b',null,c.name+': '+w.tmin+'° – '+w.tmax+'°'),h('span',{class:'muted small'},' · '+WXN(w.code)+(w.rain?', deszcz '+w.rain+'%':'')),h('div',{class:'tiny muted'},adv+'Pasują sezony: '+wxSeasons(wxAvg(w)).map(s=>(SEAS.find(z=>z[0]===s)||[0,s])[1]).join(', ')+'.')):h('div',{class:'sp',role:'status','aria-label':'Pobieram pogodę dla: '+c.name},App.skel('line',55),h('div',{class:'skel',style:{height:'13px',width:'80%',marginTop:'6px'}},'\u00a0'))):h('div',{class:'sp small muted'},'Ustaw miasto, a pokażę ubrania i stylizacje pasujące do dzisiejszej pogody.'),
   c&&w?h('label',{class:'chk small'},h('input',{type:'checkbox',checked:!!ui.wx,onchange:e=>{ui.wx=e.target.checked;App.render()}}),'Pasuje do pogody dziś'):null,
   btn(c?'Zmień miasto':'Ustaw miasto',()=>wxPlace(),'sm ghost','mappin')))}
 const wxNow=()=>{if(!ui.wx)return null;const c=wxCfg(),k=wxCache();return c&&k&&k.name===c.name&&k.date===todayStr()?k.w:null};
@@ -3635,7 +3735,7 @@ function vTasks(el){const T=Sd().tasks.slice().sort((a,b)=>(a.done?1:0)-(b.done?
  if(!T.length){el.append(h('div',{class:'card'},empty('Brak zadań','Dodaj pierwsze zadanie z terminem.')));return}
  el.append(h('div',{class:'card'},T.map(x=>h('div',{class:'li'},ui.selT?App.bulkBox(ui.selT,x.id,x.title):null,h('input',{type:'checkbox',checked:x.done,'aria-label':'Zrobione: '+x.title,onchange:e=>{x.done=e.target.checked;changed(x.done?'zrobiono '+x.title:'przywrócono '+x.title)}}),h('div',{class:'sp'},h('div',{class:'t',style:x.done?{textDecoration:'line-through',opacity:.6}:null},x.title),h('div',{class:'d'},course(x.courseId).name+' · '+x.type+(x.est?' · ~'+x.est+' min':''))),h('span',{class:'chip '+(!x.done&&daysTo(x.due)<0?'bad':!x.done&&daysTo(x.due)<=2?'warn':'')},dShort(x.due)),ibtn('edit','Edytuj',()=>taskForm(x)),ibtn('trash','Usuń',()=>{Sd().tasks=Sd().tasks.filter(z=>z!==x);changed('usunięto zadanie')})))))}
 function vLearn(el){const S=Sd().sessions.slice().sort((a,b)=>b.date.localeCompare(a.date));const t=t0(),ws=addDays(t,-dow(t));const weeks=[...Array(8)].map((_,k)=>addDays(ws,-(7-k)*7));const by={};Sd().sessions.filter(s=>s.date>=addDays(t,-30)).forEach(s=>by[s.courseId]=(by[s.courseId]||0)+s.min);
- const pom=h('div',{class:'card',style:{marginBottom:'14px'}},h('h3',null,'Pomodoro'),h('div',{class:'row wrap'},h('b',{id:'pomT',class:'num',style:{fontSize:'28px',minWidth:'90px'}},'25:00'),(()=>{const s=h('select',{id:'pomC','aria-label':'Przedmiot',style:{width:'auto'}},h('option',{value:''},'— bez przedmiotu —'),Sd().courses.map(c=>h('option',{value:c.id},c.name)));return s})(),btn('Start 25 min',()=>pomStart(25),'sm primary'),btn('Start 50 min',()=>pomStart(50),'sm'),btn('Stop',()=>pomStop(false),'sm ghost')),h('div',{class:'tiny muted'},'Po zakończeniu sesja zapisuje się automatycznie (gdy wybrano przedmiot). Działa, gdy aplikacja jest otwarta.'));
+ const pom=h('div',{class:'card',style:{marginBottom:'14px'}},h('h3',null,'Pomodoro'),h('div',{class:'row wrap'},h('b',{id:'pomT',class:'num',style:{fontSize:'28px',minWidth:'90px'}},'25:00'),(()=>{const s=h('select',{id:'pomC','aria-label':'Przedmiot',style:{width:'auto'}},h('option',{value:''},'— bez przedmiotu —'),Sd().courses.map(c=>h('option',{value:c.id},c.name)));return s})(),btn('Start 25 min',()=>pomStart(25),'sm primary','play'),btn('Start 50 min',()=>pomStart(50),'sm','play'),btn('Stop',()=>pomStop(false),'sm ghost','stop')),h('div',{class:'tiny muted'},'Po zakończeniu sesja zapisuje się automatycznie (gdy wybrano przedmiot). Działa, gdy aplikacja jest otwarta.'));
  el.append(pom,h('div',{class:'grid g2',style:{marginBottom:'14px'}},h('div',{class:'card'},h('h3',null,'Godziny nauki – tygodnie'),h('div',{html:Chart.bars(weeks.map(d=>dShort(d)),[{name:'Godziny',color:'var(--accent)',values:weeks.map(d=>Math.round(sum(Sd().sessions.filter(s=>s.date>=d&&s.date<=addDays(d,6)),s=>s.min)/6)/10)}],{fmt:v=>v+' h'})})),h('div',{class:'card'},h('h3',null,'Podział nauki – 30 dni'),Object.keys(by).length?h('div',{html:Chart.donut(Object.entries(by).map(([k,v])=>({label:course(k).name,value:v,color:course(k).color})),{fmt:v=>Math.round(v/6)/10+' h'})}):h('div',{class:'small muted'},'Brak danych.'))));
  el.append(h('div',{class:'card'},h('div',{class:'row'},h('h3',{class:'sp',style:{margin:0}},'Sesje nauki'),btn('Zapisz naukę',()=>sessForm(),'sm primary','plus')),S.length?S.slice(0,40).map(s=>h('div',{class:'li small'},h('span',{class:'muted',style:{width:'84px'}},dShort(s.date)),h('span',{class:'sp'},course(s.courseId).name+(s.note?' · '+s.note:'')),h('b',null,s.min+' min'),ibtn('trash','Usuń',()=>{Sd().sessions=Sd().sessions.filter(z=>z!==s);if(s.planId){const p=Sd().plan.find(z=>z.id===s.planId);if(p)p.done=false}changed('usunięto sesję')}))):h('div',{class:'small muted'},'Brak zapisanych sesji.')))}
 let pom=null;function pomStart(min){pomStop(true);const c=$('#pomC')?$('#pomC').value:'';pom={end:Date.now()+min*60000,min,c};pomTick()}
@@ -4729,7 +4829,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.71';App.ver=VER;let reg=null,upd=false;
+const VER='8.72';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -6295,13 +6395,13 @@ App._stale=()=>stale();function stale(){const a=App,s=a.db&&a.db.settings;if(!s|
 function odSnapBlock(){let st=null;try{st=OD.snap.state()}catch(e){}if(!st||!st.ok)return h('div',{class:'tiny muted',style:{marginBottom:'8px'}},'Połącz konto z OneDrive (poniżej w Ustawieniach), a aplikacja będzie co tydzień zapisywać tam zaszyfrowaną kopię z datą (zostaje 8 ostatnich).');
  const s=App.db.settings,box=h('div',{style:{margin:'4px 0 10px',padding:'10px 12px',borderRadius:'12px',background:'var(--card2)'}});
  const when=st.at?new Date(st.at).toLocaleDateString('pl-PL',{day:'numeric',month:'long'}):'jeszcze nie zapisano';
- box.append(h('label',{class:'row',style:{gap:'8px',margin:'0 0 4px',alignItems:'center'}},h('input',{type:'checkbox',checked:s.cloudSnap!==false,onchange:e=>{s.cloudSnap=e.target.checked;App.save();App.render()}}),h('b',{class:'small'},'Tygodniowa kopia w OneDrive')),
+ box.append(h('label',{class:'row',style:{gap:'8px',margin:'0 0 4px',alignItems:'center'}},h('input',{type:'checkbox',checked:s.cloudSnap!==false,onchange:e=>{const v=e.target.checked;App.optimistic(()=>{s.cloudSnap=v;App.save();App.render()},()=>v?OD.snap.run(false).then(()=>true):true,()=>{s.cloudSnap=!v;App.save();App.render()},'Nie udało się włączyć kopii w OneDrive. Cofnięto zmianę.')}}),h('b',{class:'small'},'Tygodniowa kopia w OneDrive')),
   h('div',{class:'tiny muted',style:{marginBottom:'6px'}},'Osobny, zaszyfrowany plik z datą (zostaje 8 ostatnich). Ostatnia: '+when+'.'+(st.err?' Ostatnia próba nieudana: '+st.err.m+'.':'')),
   h('div',{class:'row wrap',style:{gap:'8px'}},btn('Zapisz kopię w OneDrive teraz',async e=>{const ok=await OD.snap.run(true);if(ok)App.render()},'sm','download'),btn('Pokaż kopie',()=>showSnaps(),'sm ghost')));
  return box}
-async function showSnaps(){let L=[];try{L=await OD.snap.list()}catch(e){toast('Nie udało się pobrać listy: '+e.message);return}
+async function showSnaps(){const holder=h('div',null,App.skel('rows',3));let c=modal({title:'Kopie tygodniowe w OneDrive',body:holder,actions:[btn('Zamknij',()=>c())]});let L=[];try{L=await OD.snap.list()}catch(e){c();toast('Nie udało się pobrać listy: '+e.message);return}
  const body=L.length?h('div',{class:'col',style:{gap:'6px'}},h('div',{class:'small muted'},'Pobierz plik, a potem wczytaj go przyciskiem „Wczytaj plik kopii” na ekranie wyboru konta. Bieżące dane się nie zmieniają.'),...L.map(x=>h('div',{class:'row',style:{gap:'8px',justifyContent:'space-between',alignItems:'center'}},h('span',null,dLabel(x.day)+' · '+Math.max(1,Math.round(x.size/1024))+' KB'),btn('Pobierz',async()=>{try{const t=await OD.snap.get(x.name);download('zycie-kopia-zaszyfrowana-'+x.day+'.json',t,'application/json');toast('Pobrano kopię z '+dLabel(x.day))}catch(e){toast('Błąd pobierania: '+e.message)}},'sm','download')))):h('p',{class:'muted'},'Nie ma jeszcze żadnej kopii tygodniowej w OneDrive.');
- let c;c=modal({title:'Kopie tygodniowe w OneDrive',body,actions:[btn('Zamknij',()=>c())]})}
+ holder.replaceChildren(body)}
 App.backupCard=function(){const s=App.db.settings;let nm='';
  const card=h('div',{class:'card'},h('h3',null,'Kopia zapasowa do pliku'),
   h('div',{class:'small muted',style:{marginTop:0,marginBottom:'8px'}},'Raz w tygodniu aplikacja zapisze (lub przypomni o) kopii konta w pliku. Na komputerze z Chrome/Edge możesz wskazać folder, a wtedy zapis dzieje się sam, bez pytania.'),
@@ -6524,13 +6624,28 @@ window.Export={csv:(i,o)=>csv(i,o),pdf:(i,o)=>pdf(i,o)};
 /* ============ PODGLĄD ZDJĘĆ NA PEŁNYM EKRANIE (powiększanie: kółko, szczypanie, dwuklik, przeciąganie) ============ */
 (()=>{
 let ov=null;
-function open(src,alt){if(ov)return;
+const RMq=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}};
+const SPR=()=>window.App&&App.spring?App.spring.ease:'cubic-bezier(.3,1.4,.5,1)',SPD=()=>window.App&&App.spring?App.spring.ms:420;
+function open(src,alt,from){if(ov)return;
  let sc=1,tx=0,ty=0;const pts=new Map();let d0=0,s0=1,moved=false;
  const img=h('img',{src,alt:alt||'Zdjęcie',draggable:false,style:{maxWidth:'96vw',maxHeight:'92vh',objectFit:'contain',transform:'translate(0,0) scale(1)',transition:'transform .15s',touchAction:'none',userSelect:'none',cursor:'zoom-in',borderRadius:'6px'}});
  const apply=(anim)=>{img.style.transition=anim?'transform .18s':'none';img.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;img.style.cursor=sc>1?'grab':'zoom-in'};
  const clamp=()=>{if(sc<=1){tx=ty=0;sc=1}else{const w=img.clientWidth*sc,hh=img.clientHeight*sc,mx=Math.max(0,(w-innerWidth)/2+60),my=Math.max(0,(hh-innerHeight)/2+60);tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty))}};
  const zoomTo=(ns,cx,cy)=>{ns=Math.max(1,Math.min(6,ns));const r=ns/sc;const ox=cx-innerWidth/2,oy=cy-innerHeight/2;tx=ox-(ox-tx)*r;ty=oy-(oy-ty)*r;sc=ns;clamp();apply(true)};
- const close=()=>{document.removeEventListener('keydown',key,true);ov&&ov.remove();ov=null;history.state&&history.state.lb&&0};
+ /* przejście wspólnego elementu: miniatura rośnie w podgląd, a przy zamknięciu wraca na swoje miejsce */
+ const flip=(rev)=>{try{if(!from||!from.isConnected||!img.animate)return null;const a=from.getBoundingClientRect(),b=img.getBoundingClientRect();if(!a.width||!b.width||!b.height)return null;
+  const s=Math.max(a.width/b.width,a.height/b.height),dx=a.left+a.width/2-(b.left+b.width/2),dy=a.top+a.height/2-(b.top+b.height/2),ix=Math.max(0,(b.width-a.width/s)/2),iy=Math.max(0,(b.height-a.height/s)/2);
+  const f0={transform:`translate(${dx}px,${dy}px) scale(${s})`,clipPath:`inset(${iy}px ${ix}px round ${6/s}px)`},f1={transform:'translate(0px,0px) scale(1)',clipPath:'inset(0px 0px round 6px)'};
+  return img.animate(rev?[f1,f0]:[f0,f1],{duration:rev?260:SPD(),easing:rev?'cubic-bezier(.4,0,.2,1)':SPR(),fill:rev?'forwards':'none'})}catch(e){return null}};
+ const intro=()=>{if(RMq()){ov.animate([{opacity:0},{opacity:1}],{duration:160,easing:'ease'});return}
+  ov.animate([{backgroundColor:'rgba(0,0,0,0)'},{backgroundColor:'rgba(0,0,0,.92)'}],{duration:240,easing:'ease-out'});
+  const go=()=>{if(!flip(false))img.animate&&img.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'scale(1)'}],{duration:220,easing:'ease-out'})};
+  if(img.complete&&img.naturalWidth)go();else if(img.decode)img.decode().then(go,()=>{});else img.addEventListener('load',go,{once:true})};
+ const close=()=>{document.removeEventListener('keydown',key,true);const o=ov;ov=null;if(!o)return;
+  try{o.style.pointerEvents='none';o.inert=true;if(RMq()||!o.animate){o.animate&&o.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'});setTimeout(()=>o.remove(),130);return}
+   const f=sc===1?flip(true):null;o.animate([{backgroundColor:'rgba(0,0,0,.92)'},{backgroundColor:'rgba(0,0,0,0)'}],{duration:240,easing:'ease-in',fill:'forwards'});
+   if(!f)img.animate([{opacity:1,transform:img.style.transform},{opacity:0,transform:img.style.transform+' scale(.94)'}],{duration:180,fill:'forwards'});
+   setTimeout(()=>o.remove(),270)}catch(e){o.remove()}};
  const key=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close()}else if(e.key==='+'||e.key==='=')zoomTo(sc*1.4,innerWidth/2,innerHeight/2);else if(e.key==='-')zoomTo(sc/1.4,innerWidth/2,innerHeight/2)};
  ov=h('div',{role:'dialog','aria-modal':'true','aria-label':'Podgląd zdjęcia',style:{position:'fixed',inset:0,zIndex:20000,background:'rgba(0,0,0,.92)',display:'grid',placeItems:'center',overflow:'hidden',touchAction:'none'}},img,
   h('button',{type:'button','aria-label':'Zamknij podgląd',style:{position:'fixed',top:'calc(12px + env(safe-area-inset-top,0px))',right:'14px',width:'44px',height:'44px',borderRadius:'22px',border:0,background:'rgba(255,255,255,.18)',color:'#fff',fontSize:'22px',cursor:'pointer',zIndex:2},onclick:e=>{e.stopPropagation();close()}},'✕'),
@@ -6543,10 +6658,10 @@ function open(src,alt){if(ov)return;
   else if(sc>1){moved=true;tx+=dx;ty+=dy;clamp();apply(false)}else if(Math.abs(dx)+Math.abs(dy)>3)moved=true});
  const up=e=>{const had=pts.delete(e.pointerId);if(pts.size<2)d0=0;if(had&&!pts.size&&!moved&&sc===1&&e.target===ov)close();if(sc<1.02){sc=1;tx=ty=0;apply(true)}};
  ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);
- document.addEventListener('keydown',key,true);document.body.append(ov)}
+ document.addEventListener('keydown',key,true);document.body.append(ov);intro()}
 document.addEventListener('click',e=>{const im=e.target&&e.target.closest?e.target.closest('img'):null;if(!im||ov)return;const s=im.getAttribute('src')||'';if(!/^(data:image|blob:)/.test(s))return;
  if(!im.closest('.modal')||im.closest('button,a,[data-nolb]'))return;if(im.closest('.modal-bg')&&!im.closest('.modal'))return;
- if(im.width<60)return;e.preventDefault();e.stopPropagation();open(s,im.alt)},true);
+ if(im.width<60)return;e.preventDefault();e.stopPropagation();open(s,im.alt,im)},true);
 const st=document.createElement('style');st.textContent='.modal img[src^="data:image"]{cursor:zoom-in}';document.head.append(st);
 
 /* ---- znaczek ⤢ na miniaturach zdjęć w listach i siatkach + przytrzymanie palcem ---- */
@@ -6555,13 +6670,13 @@ function decorate(){const v=document.getElementById('view');if(!v)return;v.query
  if(im.offsetWidth<44||im.offsetHeight<44)return;const p=im.offsetParent||im.parentElement;if(!p)return;
  const b=document.createElement('span');b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-label','Pokaż zdjęcie na pełnym ekranie');b.className='lb-badge';b.innerHTML=GL;
  b.style.cssText='position:absolute;left:'+(im.offsetLeft+im.offsetWidth-26)+'px;top:'+(im.offsetTop+im.offsetHeight-26)+'px;width:22px;height:22px;border-radius:11px;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;z-index:30;cursor:zoom-in;opacity:.85';
- const go=e=>{e.preventDefault();e.stopPropagation();open(im.getAttribute('src'),im.alt)};b.addEventListener('click',go);b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)});b.addEventListener('pointerdown',e=>e.stopPropagation());
+ const go=e=>{e.preventDefault();e.stopPropagation();open(im.getAttribute('src'),im.alt,im)};b.addEventListener('click',go);b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)});b.addEventListener('pointerdown',e=>e.stopPropagation());
  if(getComputedStyle(p).position==='static')p.style.position='relative';p.append(b)})}
 let dt=0;const sched=()=>{clearTimeout(dt);dt=setTimeout(()=>{try{decorate()}catch(e){}},150)};
 new MutationObserver(sched).observe(document.documentElement,{childList:true,subtree:true});
 /* przytrzymanie miniatury (500 ms) = podgląd, bez otwierania szczegółów */
 let lp=null,lpFired=false;
-document.addEventListener('pointerdown',e=>{lpFired=false;const im=e.target&&e.target.closest?e.target.closest('#view img[src^="data:image"]'):null;if(!im||e.pointerType==='mouse'||im.closest('.modal'))return;clearTimeout(lp);lp=setTimeout(()=>{lpFired=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}open(im.getAttribute('src'),im.alt)},500)},true);
+document.addEventListener('pointerdown',e=>{lpFired=false;const im=e.target&&e.target.closest?e.target.closest('#view img[src^="data:image"]'):null;if(!im||e.pointerType==='mouse'||im.closest('.modal'))return;clearTimeout(lp);lp=setTimeout(()=>{lpFired=true;try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}open(im.getAttribute('src'),im.alt,im)},500)},true);
 ['pointerup','pointercancel','pointermove'].forEach(t=>document.addEventListener(t,e=>{if(t==='pointermove'&&Math.abs(e.movementX||0)+Math.abs(e.movementY||0)<3)return;clearTimeout(lp)},true));
 document.addEventListener('click',e=>{if(lpFired){lpFired=false;e.preventDefault();e.stopPropagation()}},true);
 window.Lightbox={open};
@@ -7119,8 +7234,10 @@ const v0=document.getElementById('view');if(v0){v0.setAttribute('role','main');v
 
 /* okna: fokus wraca na element, który je otworzył; Tab krąży wewnątrz; Esc zamyka tylko górne okno */
 const prev=new WeakMap();
+const restoreFocus=n=>{const a=prev.get(n);if(a&&a.isConnected&&!document.querySelector('.ovl')){try{a.focus({preventScroll:true})}catch(e){}}};
+App.restoreFocus=restoreFocus;
 new MutationObserver(ms=>{ms.forEach(m=>{m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList&&n.classList.contains('ovl')){const a=document.activeElement;if(a&&a!==document.body)prev.set(n,a);setTimeout(()=>{try{const md=n.querySelector('.modal');if(!md||md.contains(document.activeElement))return;const f=md.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=file]),textarea,select')||md.querySelector('footer .primary')||md.querySelector('footer button')||md.querySelector('button,a[href]');if(f)f.focus({preventScroll:true});else{md.tabIndex=-1;md.focus({preventScroll:true})}}catch(e){}},60)}});
- m.removedNodes.forEach(n=>{if(n.nodeType===1&&n.classList&&n.classList.contains('ovl')){const a=prev.get(n);if(a&&a.isConnected&&!document.querySelector('.ovl')){try{a.focus({preventScroll:true})}catch(e){}}}})})}).observe(document.body,{childList:true});
+ m.removedNodes.forEach(n=>{if(n.nodeType===1&&n.classList&&n.classList.contains('ovl'))restoreFocus(n)})})}).observe(document.body,{childList:true});
 const FOC='a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 document.addEventListener('keydown',e=>{const all=document.querySelectorAll('.ovl');if(!all.length)return;const top=all[all.length-1],m=top.querySelector('.modal');
  if(e.key==='Escape'&&all.length>1){e.stopImmediatePropagation();e.preventDefault();const c=top.querySelector('header button[aria-label="Zamknij"]');if(c)c.click();else top.remove();return}
@@ -8299,8 +8416,142 @@ confirmBox=function(text,onYes,o){o=o||{};const yes=o.yes||'Usuń';
   return r};
  return cb0.call(this,text,wrapped,o)};
 })();
+/* ===== 8.72: ruch i dopracowanie: sprężyna, toczące się cyfry, morfing przycisków, wyjście okien,
+   animacja list (FLIP + kolejkowanie co 40 ms), szkielety ładowania, aktualizacje „optymistyczne” ===== */
+(()=>{
+const RM=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}};
+
+/* ---------- 1. sprężyna: sztywność 400, tłumienie 28 (masa 1) ---------- */
+function spring(k,c,m){m=m||1;const w0=Math.sqrt(k/m),z=c/(2*Math.sqrt(k*m)),wd=w0*Math.sqrt(1-z*z);
+ const pos=t=>1-Math.exp(-z*w0*t)*(Math.cos(wd*t)+(z*w0/wd)*Math.sin(wd*t));
+ let T=0;for(let t=0;t<3;t+=.005)if(Math.abs(1-pos(t))>.002)T=t;T+=.01;
+ const n=Math.min(48,Math.max(12,Math.round(T*100))),pts=[];for(let i=0;i<=n;i++)pts.push(+pos(T*i/n).toFixed(4));pts[n]=1;
+ return{k,c,m,w0,zeta:z,ms:Math.round(T*1000),pos,points:pts,linear:'linear('+pts.join(', ')+')',overshoot:+(Math.max(...pts)-1).toFixed(4)}}
+const SP=spring(400,28,1);
+let LIN=false;try{LIN=!!(window.CSS&&CSS.supports&&CSS.supports('animation-timing-function','linear(0, 1)'))}catch(e){}
+SP.ease=LIN?SP.linear:'cubic-bezier(.3,1.4,.5,1)';SP.native=LIN;
+try{const rs=document.documentElement.style;if(LIN)rs.setProperty('--spring',SP.linear);rs.setProperty('--spring-d',SP.ms+'ms')}catch(e){}
+App.spring=SP;
+
+/* ---------- 2. szkielet ładowania (ta sama wysokość i układ co docelowa lista) ---------- */
+App.skel=function(kind,n){
+ if(kind==='box')return h('div',{class:'skel skel-box',role:'status','aria-busy':'true','aria-label':'Ładowanie…',style:{'--h':(n||96)+'px'}});
+ if(kind==='line')return h('div',{class:'skel',role:'status','aria-busy':'true','aria-label':'Ładowanie…',style:{height:'17px',width:(n||60)+'%'}},' ');
+ const rows=[];for(let i=0;i<(n||3);i++)rows.push(h('div',{class:'li skel-row','aria-hidden':'true'},h('div',{class:'sp'},h('div',{class:'t skel'},' '),h('div',{class:'d skel'},' ')),h('div',{class:'a skel'},' ')));
+ return h('div',{class:'skel-wrap',role:'status','aria-busy':'true','aria-label':'Ładowanie…'},rows)};
+
+/* ---------- 3. aktualizacja optymistyczna: najpierw zmiana w interfejsie, cofnięcie tylko gdy żądanie zawiedzie ---------- */
+App.optimistic=async function(apply,request,rollback,msg){
+ apply();
+ try{const r=request?await request():true;if(r===false)throw new Error('odrzucono');return true}
+ catch(e){try{rollback&&rollback()}catch(_){}try{toast(msg||'Nie udało się zapisać zmiany. Cofnięto.')}catch(_){}return false}};
+
+/* ---------- 4. przycisk: kurczy się do kółka ze spinnerem → ptaszek → wraca do etykiety ---------- */
+const CK='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',XX='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+App.morph=function(b,p){
+ if(!b||b._mph||!b.isConnected)return;b._mph=1;
+ const w=b.offsetWidth,hh=b.offsetHeight,html=b.innerHTML,lab=(b.textContent||'').trim(),t0=Date.now();
+ b.style.width=w+'px';b.style.height=hh+'px';b.classList.add('mph','busy');b.setAttribute('aria-busy','true');if(lab)b.setAttribute('aria-label',lab);
+ b.innerHTML='<span class="mspin"></span>';void b.offsetWidth;b.style.width=hh+'px';
+ const clean=()=>{b.classList.remove('mph','busy','done','err');['width','height'].forEach(k=>b.style.removeProperty(k));b.removeAttribute('aria-busy');b.removeAttribute('aria-label');b._mph=0};
+ const fin=ok=>{setTimeout(()=>{
+   if(!b.isConnected)return;
+   b.classList.remove('busy');b.classList.add(ok?'done':'err');b.innerHTML=ok?CK:XX;
+   if(!ok&&b.animate&&!RM())b.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:320,easing:'ease-out'});
+   setTimeout(()=>{if(!b.isConnected)return;b.style.width=w+'px';b.classList.remove('done','err');
+    setTimeout(()=>{if(!b.isConnected)return;b.innerHTML=html;setTimeout(()=>{if(b.isConnected)clean()},SP.ms)},140)},ok?620:900)},Math.max(0,320-(Date.now()-t0)))};
+ Promise.resolve(p).then(()=>fin(true),e=>{fin(false);Promise.reject(e)})};
+/* ptaszek w przycisku zatwierdzającym (zamykające się okno) */
+function morphDone(b){const w=b.offsetWidth,hh=b.offsetHeight;if(!w)return;b.style.width=w+'px';b.classList.add('mph');void b.offsetWidth;b.classList.add('done');b.innerHTML=CK;b.style.width=hh+'px'}
+
+/* ---------- 5. wyjście okna: ~150 ms zanik + lekkie zmniejszenie; prawdziwe okno znika od razu ---------- */
+let gxDone=false;
+function gxRules(){if(gxDone)return;gxDone=true;
+ try{const test=/\.(modal|ovl)(?![\w-])/,conv=s=>s.replace(/\.modal(?![\w-])/g,'.gx-modal').replace(/\.ovl(?![\w-])/g,'.gx-ovl');
+  const dup=rules=>{let o='';for(const r of rules){
+    if(r.type===1&&test.test(r.selectorText))o+=conv(r.selectorText)+'{'+r.style.cssText+'}\n';
+    else if(r.type===4||r.type===12){const i=dup(r.cssRules);if(i)o+=(r.type===4?'@media ':'@supports ')+r.conditionText+'{'+i+'}\n'}}return o};
+  let out='';for(const ss of document.styleSheets){let rs;try{rs=ss.cssRules}catch(e){continue}out+=dup(rs)}
+  const st=document.createElement('style');st.id='gxcss';st.textContent=out+'.gx-ovl{pointer-events:none!important;animation:none!important}.gx-modal{animation:none!important}';document.head.append(st)}catch(e){}}
+App.exitModal=function(ovl){
+ if(!ovl||!ovl.isConnected)return;
+ try{
+  if(!ovl.animate||document.hidden){ovl.remove();return}
+  gxRules();
+  const m=ovl.querySelector('.modal'),ok=!!App._exitOk;
+  const tok=(n,a,b)=>{n.className=n.className.split(/\s+/).map(c=>c===a?b:c).join(' ')};
+  /* kopia „ducha”: bez id, bez klas .ovl/.modal, bez przycisków i roli okna, żeby nic w aplikacji ani w testach jej nie widziało */
+  ovl.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+  ovl.querySelectorAll('button').forEach(bt=>{const sp=document.createElement('span');[...bt.attributes].forEach(a=>{if(!/^(type|disabled|aria-label|title|on.*)$/i.test(a.name))sp.setAttribute(a.name,a.value)});sp.innerHTML=bt.innerHTML;bt.replaceWith(sp)});
+  ovl.querySelectorAll('input,select,textarea').forEach(n=>{n.tabIndex=-1;n.setAttribute('aria-hidden','true')});
+  tok(ovl,'ovl','gx-ovl');if(m){tok(m,'modal','gx-modal');['role','aria-modal','aria-label'].forEach(a=>m.removeAttribute(a))}
+  ovl.dataset.x='1';ovl.setAttribute('aria-hidden','true');try{ovl.inert=true}catch(e){}
+  if(App.restoreFocus)App.restoreFocus(ovl);
+  const mob=innerWidth<=640,dur=150,rm=RM();
+  const run=()=>{if(!ovl.isConnected)return;
+   ovl.animate([{opacity:1},{opacity:0}],{duration:dur,easing:'ease-out',fill:'forwards'});
+   if(m&&m.animate)m.animate([{opacity:1,transform:'none'},{opacity:0,transform:rm?'none':(mob?'translateY(28px)':'scale(.96)')}],{duration:dur,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).finished.then(()=>ovl.remove(),()=>ovl.remove());
+   else setTimeout(()=>ovl.remove(),dur)};
+  const pb=ok&&!rm?ovl.querySelector('footer .btn.primary'):null;
+  if(pb){morphDone(pb);setTimeout(run,240)}else run();
+  setTimeout(()=>{if(ovl.isConnected)ovl.remove()},1400);
+ }catch(e){try{ovl.remove()}catch(_){}}};
+
+/* ---------- 6. toczące się cyfry + animacja układu listy (FLIP) + kolejkowanie wierszy co 40 ms ---------- */
+const isD=c=>c>='0'&&c<='9';
+function roll(el,a,b){
+ if(![...b].some((c,i)=>{const oc=a[a.length-(b.length-i)];return isD(c)&&oc!==c}))return;
+ const cs=getComputedStyle(el);let lh=parseFloat(cs.lineHeight);if(!lh||isNaN(lh))lh=el.getBoundingClientRect().height||24;
+ const wrap=document.createElement('span');wrap.className='roll';wrap.style.height=lh+'px';
+ const t=document.createElement('span');t.className='rtxt';t.textContent=b;
+ const nodes=[],anims=[];let delay=0;
+ for(let i=b.length-1;i>=0;i--){const ch=b[i],oi=a.length-(b.length-i),oc=oi>=0?a[oi]:'';let n;
+  if(isD(ch)){const to=+ch,from=isD(oc)?+oc:0;n=document.createElement('span');n.className='rd';n.style.height=lh+'px';n.setAttribute('aria-hidden','true');
+   const st=document.createElement('span');st.className='rs';
+   for(let d=0;d<10;d++){const it=document.createElement('i');it.dataset.d=d;it.style.height=lh+'px';it.style.lineHeight=lh+'px';st.append(it)}
+   st.style.transform='translateY('+(-to*lh)+'px)';n.append(st);if(from!==to){anims.push([st,from,to,delay]);delay+=30}}
+  else{n=document.createElement('span');n.className='rc';n.dataset.c=ch;n.setAttribute('aria-hidden','true')}
+  nodes.unshift(n)}
+ wrap.append(t,...nodes);el.textContent='';el.append(wrap);el._roll=wrap;
+ anims.forEach(([st,from,to,d])=>{if(st.animate)st.animate([{transform:'translateY('+(-from*lh)+'px)'},{transform:'translateY('+(-to*lh)+'px)'}],{duration:SP.ms+80,delay:d,easing:SP.ease,fill:'backwards'})});
+ setTimeout(()=>{if(el._roll===wrap){el.textContent=b;el._roll=null}},SP.ms+delay+200)}
+
+const RP=Object.create(null);let lastSig=null;
+const sigNow=()=>{const m=App.curMod&&App.curMod.id||'';return m+'#'+[...document.querySelectorAll('#view .seg button.on,#view [role=tab][aria-selected=true]')].map(x=>x.textContent).join('|')};
+const rowKey=(r,seen)=>{const k=r.textContent.replace(/\s+/g,' ').trim().slice(0,90);if(!k)return null;seen[k]=(seen[k]||0)+1;return k+'#'+seen[k]};
+const sTop=()=>document.body.scrollTop||window.scrollY||0;
+function snap(){const v=document.getElementById('view');if(!v||RM())return null;
+ const rows=[...v.querySelectorAll('.li')].slice(0,150),seen=Object.create(null),map=new Map(),top=sTop();
+ rows.forEach(r=>{const k=rowKey(r,seen);if(k)map.set(k,r.getBoundingClientRect().top+top)});return{map,n:rows.length}}
+function after(pre){
+ const v=document.getElementById('view');if(!v)return;
+ const sig=sigNow(),same=!!pre&&lastSig===sig,prevSig=lastSig;lastSig=sig;
+ /* cyfry: gdy ta sama zakładka pokazuje inną liczbę, cyfry się „toczą” */
+ const rm=RM();let nk=0;
+ [...v.querySelectorAll('.v')].forEach((el,i)=>{if(el.children.length)return;const txt=el.textContent;if(txt.length>24||!/\d/.test(txt))return;
+  const lab=el.previousElementSibling,key=sig+'|'+i+'|'+(lab?lab.textContent.slice(0,30):''),prev=RP[key];RP[key]=txt;nk++;
+  if(!rm&&same&&prev!==undefined&&prev!==txt&&/\d/.test(prev)&&!/\d[-:/]\d/.test(txt)){try{roll(el,prev,txt)}catch(e){}}});
+ if(Object.keys(RP).length>600)for(const k in RP)delete RP[k];
+ if(rm)return;
+ const rows=[...v.querySelectorAll('.li')];if(!rows.length)return;
+ if(same&&pre&&pre.map.size){
+  /* ta sama zakładka: przesuwamy pozostałe wiersze na nowe miejsce, nowe delikatnie wjeżdżają */
+  const seen=Object.create(null),top=sTop();let moved=0,matched=0,fresh=[];
+  rows.slice(0,150).forEach(r=>{const k=rowKey(r,seen);if(!k)return;const o=pre.map.get(k);
+   if(o===undefined){fresh.push(r);return}matched++;
+   const d=o-(r.getBoundingClientRect().top+top);
+   if(Math.abs(d)>2&&Math.abs(d)<1200&&moved<60&&r.animate){moved++;r.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:SP.ms,easing:SP.ease})}});
+  if(matched&&fresh.length&&fresh.length<=6)fresh.forEach(r=>{if(r.animate)r.animate([{opacity:0,transform:'translateY(-8px) scale(.98)'},{opacity:1,transform:'none'}],{duration:SP.ms,easing:SP.ease})});
+ }else if(!same){
+  /* wejście do modułu lub zakładki: wiersze pojawiają się co 40 ms */
+  rows.slice(0,12).forEach((r,i)=>{if(r.animate)r.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:360,delay:i*40,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})})}}
+const r1=App.render;
+App.render=function(){let pre=null;try{pre=snap()}catch(e){}
+ const r=r1.apply(this,arguments);try{after(pre)}catch(e){}return r};
+App.motion3={spring:SP,roll,morphDone,snap,after};
+})();
 /* GENEROWANE z pwa/ZMIANY.txt przez mk_whatsnew.py – nie edytować ręcznie */
-const WHATS_NEW=[{"v": "8.71", "items": ["Kopia zapasowa: pasek „Zrób pierwszą kopię” po założeniu konta, karta „Ostatnia kopia: X dni temu” na ekranie Dziś", "Tygodniowa zaszyfrowana kopia w OneDrive z datą (8 ostatnich), pobieranie kopii, komunikat z „Spróbuj ponownie” przy błędzie", "Moje skróty: wybór do 3 akcji (Dziś, okno „+”, linki do ekranu głównego)", "Powtórz ostatni wpis w modułach: Budżet, Zadania, Trening, Zdrowie, Jedzenie, Nauka, Hobby, Samochód", "Tydzień a plan: nawyki, zadania z terminem i cele godzin z kalendarza w jednym widoku", "Powiązania w danych (sen, nastrój, wydatki, treningi, nawyki) w Przeglądzie tygodnia", "Szukaj: filtr modułu łączy się z filtrem daty, zakres od–do", "Cofnij po każdym usunięciu wpisu, podpowiedzi w pustych ekranach", "Strona prywatności uzupełniona o kopie tygodniowe w OneDrive; nowe testy"]}, {"v": "8.70", "items": ["Pasek boczny: po wybraniu modułu strona otwiera się od góry, pasek zachowuje swoje przewinięcie i pokazuje aktywną pozycję, a na telefonie otwarty pasek blokuje przewijanie tła", "Naprawa: wysunięty pasek boczny nie ucieka poza ekran po zjechaniu na dół strony (animacja startu zostawiała transformację na kontenerze aplikacji)", "Nowy test przewijania paska bocznego"]}, {"v": "8.69", "items": ["Kalendarz → Statystyki: cele tygodniowe dla aktywności (np. nauka 5 h) z postępem oraz eksport tabeli czasu (CSV, Excel, PDF)", "Eksport (CSV, Excel, PDF): harmonogram kredytu, historia majątku netto, fiszki i terminy podatkowe", "Nowy test eksportów i celów w zestawie testów"]}, {"v": "8.68", "items": ["Strzałki przewijania w zakładkach modułów są okrągłe i wyśrodkowane; wyrównane ikony w przyciskach i kółka wyboru kolorów", "Kalendarz → Statystyki: nowa sekcja „Czas i aktywności” (godziny i liczba razy na tydzień, miesiąc, kwartał i rok, trend)", "Bezpieczeństwo: CSP z hashem skryptu (blokuje wstrzyknięty kod), blokada osadzania w ramce, ochrona przed zatruciem JSON i formułami CSV, filtr niebezpiecznych linków, strona 404, SECURITY.md", "Sejf: 600 tys. iteracji PBKDF2 z automatycznym podniesieniem starszych sejfów", "Prywatność i zgodność z prawem: strona w Ustawieniach, mapa online dopiero po zgodzie, pobranie kopii danych", "Układ: przycisk + nie zasłania końca treści, zwarty tryb poziomy telefonu"]}, {"v": "8.67", "items": ["Kolory ikon w menu spójne (np. Mapa i Notatnik mają ten sam odcień co ich grupa)", "Napisy: nic już nie nachodzi i nie jest ucięte — etykiety wykresów przy krawędziach, tytuły w górnym pasku (zmniejszają czcionkę zamiast się ucinać, na wąskich ekranach znika zielona kropka online), bloki w kalendarzu dzień/3 dni/tydzień, kwoty w siatce miesiąca budżetu, radar nawyków, mapa relacji, nagłówki kart na telefonie"]}, {"v": "8.66", "items": ["Podatki tylko dla osoby fizycznej: usunięto wątki firmowe (działalność, ZUS i PIT do 20., VAT i JPK, kalkulator VAT, limit IKZE dla działalności).", "Nowa zakładka Kapitał: podatek 19% od dywidendy lub wypłaty zysku (wspólnik, udziałowiec, akcjonariusz), sprzedaży udziałów, akcji, ETF i kryptowalut (z kosztami i stratą z lat ubiegłych) oraz odsetek; termin PIT-38 w przypomnieniach.", "Stabilniejszy test biometrii przy dużym obciążeniu komputera; poprawiona nieistniejąca zmienna kolorów w ostrzeżeniu o roku."]}, {"v": "8.65", "items": ["Finanse → Podatki: kalkulator wynagrodzenia (umowa o pracę, 2026: ZUS, PIT-2, ulga dla młodych, PPK, koszt pracodawcy; także netto → brutto), szacunek rocznego PIT z odliczeniami (darowizny z Finansów, IKZE, ulga internetowa, rehabilitacyjna, na dzieci), terminy podatkowe z przypomnieniami i eksportem do .ics (PIT 30.04, IKZE, podatek od nieruchomości, ZUS/PIT/VAT działalności), kalkulator VAT i zestawienie zapłaconych podatków.", "To szacunki pomocnicze, nie porada podatkowa."]}, {"v": "8.64", "items": ["Instrukcja podzielona: krótka INSTRUKCJA.txt (instalacja, OneDrive, aktualizacje, funkcje w skrócie) i osobny rejestr zmian ZMIANY.txt (źródło okna „Co nowego”)."]}, {"v": "8.63", "items": ["Szybsze i stabilniejsze testy: czekanie na warunki zamiast stałych pauz (test urządzeń i e2e ok. 2× szybsze, biometria i „Co nowego” kilka razy szybsze).", "Opóźnienie okienek startowych można skrócić na potrzeby testów (mylife.popupDelay)."]}, {"v": "8.62", "items": ["Testy można uruchomić przy ustawionym zegarze (niedziela wieczorem, poniedziałek rano, pierwszy i ostatni dzień miesiąca, koniec i początek roku, rok przestępny); sprawdzone wszystkie scenariusze, w aplikacji nie wykryto błędów dat", "Naprawiony test kredytów zależny od bieżącej daty"]}, {"v": "8.61", "items": ["Powiadomienia: wybierasz, o czym przypominać (zadania, płatności i raty, wydarzenia, zdrowie, samochód i dom, pozostałe)", "Ciche godziny (np. 22–7): w tym czasie aplikacja nie wysyła powiadomień, a poranne podsumowanie przychodzi po zakończeniu ciszy", "Stare ustawienie „Dołącz terminy z modułów” jest przeniesione automatycznie"]}, {"v": "8.60", "items": ["Widok dwupanelowy na szerokim ekranie (od 1280 px): lista po lewej, szczegóły po prawej, w kolejnych modułach: Kalendarz (Agenda), Baza wiedzy, Zdrowie (leki, wizyty), Samochód (tankowania, serwis i koszty, terminy)", "W panelu są pełne szczegóły i akcje (edycja, usuwanie, Odnów, oznaczanie wizyty jako odbytej); na węższych ekranach wszystko działa jak dotąd"]}, {"v": "8.59", "items": ["Majątek netto: prognoza – średnia zmiana z ostatnich 3, 6 lub 12 pełnych miesięcy, cel kwotowy i wyliczenie, kiedy go osiągniesz, własne tempo oraz wykres z linią prognozy", "Pozycje ręczne (aktywa i długi) można podać w innej walucie, przeliczanej po kursach z Ustawień", "Nowo dodane pozycje i kredyty nie zawyżają tempa wzrostu"]}, {"v": "8.58", "items": ["Na ekranie Dziś dwie nowe karty: Majątek netto (kwota, zmiana w tym miesiącu, mini-wykres) i Do odliczenia (suma i rodzaje w tym roku, skrót do zestawienia)", "Karty pojawiają się tylko, gdy masz dane finansowe lub oznaczone wydatki; można je ukryć lub przesunąć w trybie Układ"]}, {"v": "8.57", "items": ["Eksport .ics z alarmami: wydarzenia (według przypomnień), zadania z terminem, rachunki i subskrypcje oraz terminy samochodu; telefon przypomni także przy zamkniętej aplikacji", "Eksport wybierasz po rodzajach, alarmy można wyłączyć; usunięte i przesunięte wystąpienia powtarzanych wydarzeń są już uwzględniane", "Import .ics wczytuje przypomnienia z pliku i nie nadpisuje już opisu wydarzenia opisem alarmu"]}, {"v": "8.56", "items": ["Biometria: opcja „Pytaj o biometrię od razu po otwarciu ekranu blokady” (Ustawienia → Bezpieczeństwo); anulowanie pytania nie pokazuje błędu, a przycisk zostaje", "Szybszy start: dwa przeglądy interfejsu przy uruchomieniu nie wymuszają już kosztownego przeliczania układu"]}, {"v": "8.55", "items": ["Powiadomienia: aplikacja sama pyta o zgodę (okno w aplikacji → systemowe okienko telefonu), bez szukania ustawień. Pyta najwyżej 3 razy, co tydzień, można wybrać „Nie pytaj więcej”; w demo i po odmowie w systemie nie nagabuje", "Po włączeniu przychodzi powiadomienie potwierdzające; po odmowie w Ustawieniach są kroki odblokowania dla Androida, iPhone’a i komputera", "Okna wyskakujące (Co nowego, podsumowanie tygodnia) nie zakłócają automatycznych testów"]}, {"v": "8.54", "items": ["„Sprawdź plik kopii” (Ustawienia → Kopia zapasowa lub Ctrl+K): nic nie zmienia w koncie, a teraz pokazuje też liczbę zdjęć i załączników, datę kopii z ostrzeżeniem o starej kopii, informację o szyfrowaniu i ostrzega przed pustym plikiem"]}, {"v": "8.53", "items": ["Kosz: sprawdzone testem, że zdjęcia paragonów i załączniki wracają razem z przywróconym wpisem (także po przeładowaniu i po „Wyczyść nieużywane zdjęcia”); poprawiony opis w Koszu"]}, {"v": "8.52", "items": ["Widok dwupanelowy (ekrany od 1280 px) także w: Zadania (lista), Inwentarz (tabela i kafelki – pełne szczegóły przedmiotu w panelu), Dom → Dokumenty; notatki w Notatniku już tak działały", "Przy zmianie rozmiaru okna widok sam się dostosowuje; na telefonie bez zmian"]}, {"v": "8.51", "items": ["Budżet → Raporty → „Do odliczenia”: wpis możesz oznaczyć jako Darowiznę, Leczenie, Edukację, Koszty pracy lub Inne (pole „Do rozliczenia rocznego”); zestawienie roczne z sumami, informacją o paragonach, eksportem CSV i PDF", "Transakcje: filtr i zbiorcze oznaczanie wpisów „do rozliczenia”"]}, {"v": "8.50", "items": ["„Co nowego”: po aktualizacji aplikacja pokazuje listę zmian od ostatnio widzianej wersji (raz); listę można też otworzyć w Ustawieniach lub przez Ctrl+K → „Co nowego”"]}, {"v": "8.49", "items": ["Majątek netto (Budżet → Majątek netto): konta + ręczne aktywa − kredyty − inne długi, zmiana w miesiącu i wykres z historią 12/24 miesięcy", "Fundusze nie są liczone drugi raz (to część pieniędzy z kont)"]}, {"v": "8.48", "items": ["Widok dwupanelowy na szerokich ekranach (od 1280 px): Budżet → Transakcje pokazuje listę i szczegóły wybranej transakcji obok siebie (edycja, podział, usuwanie, paragon, podobne wpisy)", "Na telefonie i wąskich oknach nic się nie zmienia"]}, {"v": "8.47", "items": ["Lista skrótów klawiszowych: klawisz ? albo Ctrl+K → „Skróty klawiszowe”"]}];
+const WHATS_NEW=[{"v": "8.72", "items": ["Przyciski wyglądają na klikalne (cień, kolor akcentu, główny przycisk z wypełnieniem), elementy informacyjne są płaskie", "Wyraźna hierarchia: duże saldo w Budżecie, małe stonowane etykiety, jeden główny przycisk w oknie", "Liczby tabelaryczne (równa szerokość cyfr) w tekście, polach, cenach i licznikach", "Formularze: ciasno w grupie, luźno między grupami; formularz wydatku z sekcją „Więcej opcji”", "Ruch: sprężyna 400/28, toczące się cyfry salda, przyciski zmieniają się w spinner i ptaszek, wyjście okien ~150 ms, animacja układu listy, wiersze co 40 ms, miniatura rośnie w podgląd zdjęcia", "Reduced motion: zamiast przesuwania i powiększania proste pojawienie się", "Szkielety ładowania bez spinnera, puste stany z podpowiedzią, ikona play wyśrodkowana optycznie"]}, {"v": "8.71", "items": ["Kopia zapasowa: pasek „Zrób pierwszą kopię” po założeniu konta, karta „Ostatnia kopia: X dni temu” na ekranie Dziś", "Tygodniowa zaszyfrowana kopia w OneDrive z datą (8 ostatnich), pobieranie kopii, komunikat z „Spróbuj ponownie” przy błędzie", "Moje skróty: wybór do 3 akcji (Dziś, okno „+”, linki do ekranu głównego)", "Powtórz ostatni wpis w modułach: Budżet, Zadania, Trening, Zdrowie, Jedzenie, Nauka, Hobby, Samochód", "Tydzień a plan: nawyki, zadania z terminem i cele godzin z kalendarza w jednym widoku", "Powiązania w danych (sen, nastrój, wydatki, treningi, nawyki) w Przeglądzie tygodnia", "Szukaj: filtr modułu łączy się z filtrem daty, zakres od–do", "Cofnij po każdym usunięciu wpisu, podpowiedzi w pustych ekranach", "Strona prywatności uzupełniona o kopie tygodniowe w OneDrive; nowe testy"]}, {"v": "8.70", "items": ["Pasek boczny: po wybraniu modułu strona otwiera się od góry, pasek zachowuje swoje przewinięcie i pokazuje aktywną pozycję, a na telefonie otwarty pasek blokuje przewijanie tła", "Naprawa: wysunięty pasek boczny nie ucieka poza ekran po zjechaniu na dół strony (animacja startu zostawiała transformację na kontenerze aplikacji)", "Nowy test przewijania paska bocznego"]}, {"v": "8.69", "items": ["Kalendarz → Statystyki: cele tygodniowe dla aktywności (np. nauka 5 h) z postępem oraz eksport tabeli czasu (CSV, Excel, PDF)", "Eksport (CSV, Excel, PDF): harmonogram kredytu, historia majątku netto, fiszki i terminy podatkowe", "Nowy test eksportów i celów w zestawie testów"]}, {"v": "8.68", "items": ["Strzałki przewijania w zakładkach modułów są okrągłe i wyśrodkowane; wyrównane ikony w przyciskach i kółka wyboru kolorów", "Kalendarz → Statystyki: nowa sekcja „Czas i aktywności” (godziny i liczba razy na tydzień, miesiąc, kwartał i rok, trend)", "Bezpieczeństwo: CSP z hashem skryptu (blokuje wstrzyknięty kod), blokada osadzania w ramce, ochrona przed zatruciem JSON i formułami CSV, filtr niebezpiecznych linków, strona 404, SECURITY.md", "Sejf: 600 tys. iteracji PBKDF2 z automatycznym podniesieniem starszych sejfów", "Prywatność i zgodność z prawem: strona w Ustawieniach, mapa online dopiero po zgodzie, pobranie kopii danych", "Układ: przycisk + nie zasłania końca treści, zwarty tryb poziomy telefonu"]}, {"v": "8.67", "items": ["Kolory ikon w menu spójne (np. Mapa i Notatnik mają ten sam odcień co ich grupa)", "Napisy: nic już nie nachodzi i nie jest ucięte — etykiety wykresów przy krawędziach, tytuły w górnym pasku (zmniejszają czcionkę zamiast się ucinać, na wąskich ekranach znika zielona kropka online), bloki w kalendarzu dzień/3 dni/tydzień, kwoty w siatce miesiąca budżetu, radar nawyków, mapa relacji, nagłówki kart na telefonie"]}, {"v": "8.66", "items": ["Podatki tylko dla osoby fizycznej: usunięto wątki firmowe (działalność, ZUS i PIT do 20., VAT i JPK, kalkulator VAT, limit IKZE dla działalności).", "Nowa zakładka Kapitał: podatek 19% od dywidendy lub wypłaty zysku (wspólnik, udziałowiec, akcjonariusz), sprzedaży udziałów, akcji, ETF i kryptowalut (z kosztami i stratą z lat ubiegłych) oraz odsetek; termin PIT-38 w przypomnieniach.", "Stabilniejszy test biometrii przy dużym obciążeniu komputera; poprawiona nieistniejąca zmienna kolorów w ostrzeżeniu o roku."]}, {"v": "8.65", "items": ["Finanse → Podatki: kalkulator wynagrodzenia (umowa o pracę, 2026: ZUS, PIT-2, ulga dla młodych, PPK, koszt pracodawcy; także netto → brutto), szacunek rocznego PIT z odliczeniami (darowizny z Finansów, IKZE, ulga internetowa, rehabilitacyjna, na dzieci), terminy podatkowe z przypomnieniami i eksportem do .ics (PIT 30.04, IKZE, podatek od nieruchomości, ZUS/PIT/VAT działalności), kalkulator VAT i zestawienie zapłaconych podatków.", "To szacunki pomocnicze, nie porada podatkowa."]}, {"v": "8.64", "items": ["Instrukcja podzielona: krótka INSTRUKCJA.txt (instalacja, OneDrive, aktualizacje, funkcje w skrócie) i osobny rejestr zmian ZMIANY.txt (źródło okna „Co nowego”)."]}, {"v": "8.63", "items": ["Szybsze i stabilniejsze testy: czekanie na warunki zamiast stałych pauz (test urządzeń i e2e ok. 2× szybsze, biometria i „Co nowego” kilka razy szybsze).", "Opóźnienie okienek startowych można skrócić na potrzeby testów (mylife.popupDelay)."]}, {"v": "8.62", "items": ["Testy można uruchomić przy ustawionym zegarze (niedziela wieczorem, poniedziałek rano, pierwszy i ostatni dzień miesiąca, koniec i początek roku, rok przestępny); sprawdzone wszystkie scenariusze, w aplikacji nie wykryto błędów dat", "Naprawiony test kredytów zależny od bieżącej daty"]}, {"v": "8.61", "items": ["Powiadomienia: wybierasz, o czym przypominać (zadania, płatności i raty, wydarzenia, zdrowie, samochód i dom, pozostałe)", "Ciche godziny (np. 22–7): w tym czasie aplikacja nie wysyła powiadomień, a poranne podsumowanie przychodzi po zakończeniu ciszy", "Stare ustawienie „Dołącz terminy z modułów” jest przeniesione automatycznie"]}, {"v": "8.60", "items": ["Widok dwupanelowy na szerokim ekranie (od 1280 px): lista po lewej, szczegóły po prawej, w kolejnych modułach: Kalendarz (Agenda), Baza wiedzy, Zdrowie (leki, wizyty), Samochód (tankowania, serwis i koszty, terminy)", "W panelu są pełne szczegóły i akcje (edycja, usuwanie, Odnów, oznaczanie wizyty jako odbytej); na węższych ekranach wszystko działa jak dotąd"]}, {"v": "8.59", "items": ["Majątek netto: prognoza – średnia zmiana z ostatnich 3, 6 lub 12 pełnych miesięcy, cel kwotowy i wyliczenie, kiedy go osiągniesz, własne tempo oraz wykres z linią prognozy", "Pozycje ręczne (aktywa i długi) można podać w innej walucie, przeliczanej po kursach z Ustawień", "Nowo dodane pozycje i kredyty nie zawyżają tempa wzrostu"]}, {"v": "8.58", "items": ["Na ekranie Dziś dwie nowe karty: Majątek netto (kwota, zmiana w tym miesiącu, mini-wykres) i Do odliczenia (suma i rodzaje w tym roku, skrót do zestawienia)", "Karty pojawiają się tylko, gdy masz dane finansowe lub oznaczone wydatki; można je ukryć lub przesunąć w trybie Układ"]}, {"v": "8.57", "items": ["Eksport .ics z alarmami: wydarzenia (według przypomnień), zadania z terminem, rachunki i subskrypcje oraz terminy samochodu; telefon przypomni także przy zamkniętej aplikacji", "Eksport wybierasz po rodzajach, alarmy można wyłączyć; usunięte i przesunięte wystąpienia powtarzanych wydarzeń są już uwzględniane", "Import .ics wczytuje przypomnienia z pliku i nie nadpisuje już opisu wydarzenia opisem alarmu"]}, {"v": "8.56", "items": ["Biometria: opcja „Pytaj o biometrię od razu po otwarciu ekranu blokady” (Ustawienia → Bezpieczeństwo); anulowanie pytania nie pokazuje błędu, a przycisk zostaje", "Szybszy start: dwa przeglądy interfejsu przy uruchomieniu nie wymuszają już kosztownego przeliczania układu"]}, {"v": "8.55", "items": ["Powiadomienia: aplikacja sama pyta o zgodę (okno w aplikacji → systemowe okienko telefonu), bez szukania ustawień. Pyta najwyżej 3 razy, co tydzień, można wybrać „Nie pytaj więcej”; w demo i po odmowie w systemie nie nagabuje", "Po włączeniu przychodzi powiadomienie potwierdzające; po odmowie w Ustawieniach są kroki odblokowania dla Androida, iPhone’a i komputera", "Okna wyskakujące (Co nowego, podsumowanie tygodnia) nie zakłócają automatycznych testów"]}, {"v": "8.54", "items": ["„Sprawdź plik kopii” (Ustawienia → Kopia zapasowa lub Ctrl+K): nic nie zmienia w koncie, a teraz pokazuje też liczbę zdjęć i załączników, datę kopii z ostrzeżeniem o starej kopii, informację o szyfrowaniu i ostrzega przed pustym plikiem"]}, {"v": "8.53", "items": ["Kosz: sprawdzone testem, że zdjęcia paragonów i załączniki wracają razem z przywróconym wpisem (także po przeładowaniu i po „Wyczyść nieużywane zdjęcia”); poprawiony opis w Koszu"]}, {"v": "8.52", "items": ["Widok dwupanelowy (ekrany od 1280 px) także w: Zadania (lista), Inwentarz (tabela i kafelki – pełne szczegóły przedmiotu w panelu), Dom → Dokumenty; notatki w Notatniku już tak działały", "Przy zmianie rozmiaru okna widok sam się dostosowuje; na telefonie bez zmian"]}, {"v": "8.51", "items": ["Budżet → Raporty → „Do odliczenia”: wpis możesz oznaczyć jako Darowiznę, Leczenie, Edukację, Koszty pracy lub Inne (pole „Do rozliczenia rocznego”); zestawienie roczne z sumami, informacją o paragonach, eksportem CSV i PDF", "Transakcje: filtr i zbiorcze oznaczanie wpisów „do rozliczenia”"]}, {"v": "8.50", "items": ["„Co nowego”: po aktualizacji aplikacja pokazuje listę zmian od ostatnio widzianej wersji (raz); listę można też otworzyć w Ustawieniach lub przez Ctrl+K → „Co nowego”"]}, {"v": "8.49", "items": ["Majątek netto (Budżet → Majątek netto): konta + ręczne aktywa − kredyty − inne długi, zmiana w miesiącu i wykres z historią 12/24 miesięcy", "Fundusze nie są liczone drugi raz (to część pieniędzy z kont)"]}, {"v": "8.48", "items": ["Widok dwupanelowy na szerokich ekranach (od 1280 px): Budżet → Transakcje pokazuje listę i szczegóły wybranej transakcji obok siebie (edycja, podział, usuwanie, paragon, podobne wpisy)", "Na telefonie i wąskich oknach nic się nie zmienia"]}];
 /* ===== „Co nowego”: po aktualizacji pokazuje zmiany od ostatnio widzianej wersji (lista z ZMIANY.txt) ===== */
 (()=>{
 const SK='mylife.seenVer';

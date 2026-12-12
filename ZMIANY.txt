@@ -557,3 +557,13 @@ CZĘŚĆ 118 (8.71)
 - Szukaj: filtr modułu łączy się z filtrem daty, zakres od–do
 - Cofnij po każdym usunięciu wpisu, podpowiedzi w pustych ekranach
 - Strona prywatności uzupełniona o kopie tygodniowe w OneDrive; nowe testy
+
+
+CZĘŚĆ 119 (8.72)
+- Przyciski wyglądają na klikalne (cień, kolor akcentu, główny przycisk z wypełnieniem), elementy informacyjne są płaskie
+- Wyraźna hierarchia: duże saldo w Budżecie, małe stonowane etykiety, jeden główny przycisk w oknie
+- Liczby tabelaryczne (równa szerokość cyfr) w tekście, polach, cenach i licznikach
+- Formularze: ciasno w grupie, luźno między grupami; formularz wydatku z sekcją „Więcej opcji”
+- Ruch: sprężyna 400/28, toczące się cyfry salda, przyciski zmieniają się w spinner i ptaszek, wyjście okien ~150 ms, animacja układu listy, wiersze co 40 ms, miniatura rośnie w podgląd zdjęcia
+- Reduced motion: zamiast przesuwania i powiększania proste pojawienie się
+- Szkielety ładowania bez spinnera, puste stany z podpowiedzią, ikona play wyśrodkowana optycznie
