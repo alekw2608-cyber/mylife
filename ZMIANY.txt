@@ -576,3 +576,10 @@ CZĘŚĆ 120 (8.73)
 - Spinner i ptaszek na przyciskach oraz szkielety ładowania wszędzie, wibracja przy ptaszku i przeciąganiu, komunikaty dla czytników ekranu
 - Enter zatwierdza formularz, poprawki klawiatury
 - Powiadomienia: opis, co działa przy zamkniętej aplikacji, i pasek Na dziś po otwarciu
+
+
+CZĘŚĆ 121 (8.74)
+- Ustawienia: informacja u góry, ile kart schowano w widoku Podstawowe, i przycisk Pokaż wszystkie
+- Bezpieczeństwo: odrzucanie kopii z nieprawidłowymi parametrami szyfrowania (ochrona przed zawieszeniem aplikacji)
+- Bezpieczeństwo: limity rozmiaru wczytywanych plików, wyłączony referrer, noreferrer w linkach do map
+- Nowy test wstrzyknięć obejmujący także pola kolor, ikona i rodzaj

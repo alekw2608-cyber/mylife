@@ -86,6 +86,12 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.74
+- Ustawienia: gdy widzisz tylko „Podstawowe”, u góry pojawia się informacja, ile kart schowano (np. Kosz, Co nowego, Historia wersji) i przycisk „Pokaż wszystkie”. Wybór jest pamiętany.
+- Bezpieczeństwo: plik kopii z obcymi lub uszkodzonymi parametrami szyfrowania jest odrzucany, zamiast zawieszać aplikację.
+- Bezpieczeństwo: zbyt duże pliki kopii (ponad 250 MB) i plików CSV lub list (ponad 20 MB) są odrzucane z komunikatem.
+- Bezpieczeństwo: aplikacja nie przekazuje adresu strony do witryn, do których prowadzą linki (OpenStreetMap itp.).
+
 NOWE W 8.73
 - Bezpieczeństwo danych: przed wczytaniem kopii (z pliku albo z Historii wersji) aplikacja pokazuje podgląd: datę kopii, ile wpisów jest w każdym module teraz i w kopii oraz różnicę. Gdy kopia ma mniej wpisów niż Twoje dane albo jest pusta, widać ostrzeżenie. Zaszyfrowaną kopię można obejrzeć po podaniu hasła albo wczytać bez podglądu. Nic nie zmienia się, dopóki nie klikniesz „Wczytaj".
 - „Cofnij" pojawia się też po edycji wpisu (nie tylko po usunięciu). Zapis bez żadnej zmiany nie proponuje cofania.
