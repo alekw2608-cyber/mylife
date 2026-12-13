@@ -583,3 +583,8 @@ CZĘŚĆ 121 (8.74)
 - Bezpieczeństwo: odrzucanie kopii z nieprawidłowymi parametrami szyfrowania (ochrona przed zawieszeniem aplikacji)
 - Bezpieczeństwo: limity rozmiaru wczytywanych plików, wyłączony referrer, noreferrer w linkach do map
 - Nowy test wstrzyknięć obejmujący także pola kolor, ikona i rodzaj
+
+
+CZĘŚĆ 122 (8.75)
+- Górny pasek: wszystkie przyciski są identycznymi kwadratami (wcześniej prostokątne, różnej szerokości)
+- Nowy test paska na 4 szerokościach ekranu
