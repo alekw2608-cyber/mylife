@@ -2,7 +2,7 @@
 <html lang="pl" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ANLpggHLxUHdkRFqnUDkfJshQRqNMxYobTHwO8hoLak='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://login.microsoftonline.com https://graph.microsoft.com https://*.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.1drv.ms https://*.onedrive.com https://*.live.com https://*.office.com https://*.microsoftpersonalcontent.com https://nominatim.openstreetmap.org https://api.open-meteo.com https://geocoding-api.open-meteo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uyB/wJmER3i614XY0IqTO4tUqZ8i8dvehE1t1BVVH/Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://login.microsoftonline.com https://graph.microsoft.com https://*.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.1drv.ms https://*.onedrive.com https://*.live.com https://*.office.com https://*.microsoftpersonalcontent.com https://nominatim.openstreetmap.org https://api.open-meteo.com https://geocoding-api.open-meteo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="theme-color" content="#0a84ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -87,6 +87,7 @@ html,body{overflow-x:hidden}#view{overflow-x:clip;max-width:100%}
 .field label{font-size:12.5px;font-weight:600;color:var(--muted)}
 .field .err{color:var(--bad);font-size:12px;min-height:0}
 input[type=text],input[type=number],input[type=date],input[type=time],input[type=month],input[type=password],input[type=email],input[type=url],select,textarea{width:100%;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--card2);outline:none;transition:border .15s,box-shadow .15s;min-height:38px}
+input[type=search]{padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--card2);outline:none;transition:border .15s,box-shadow .15s;min-height:38px}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 textarea{min-height:76px;resize:vertical}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
@@ -298,6 +299,28 @@ html .kpi .s{font-size:12px}
 html .kpi.hero{grid-column:1/-1;padding:24px 22px}
 html .kpi.hero .v{font-size:clamp(36px,9vw,48px);font-weight:700;letter-spacing:-.04em;line-height:1.1;margin:6px 0 4px}
 html .kpi.hero .l{font-size:13px;text-transform:none}
+.nh{margin-top:14px;border-top:1px solid var(--line,rgba(128,128,128,.25));padding-top:10px}
+.nh>summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;align-items:center;gap:6px}
+.nh>summary::-webkit-details-marker{display:none}
+.nh>summary::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-left:auto;transition:transform .2s;opacity:.6}
+.nh[open]>summary::after{transform:rotate(-135deg)}
+.nh-body{margin-top:10px;display:grid;gap:8px}
+.nh-row{display:flex;gap:10px;align-items:flex-start}
+.nh-m{flex:0 0 20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.nh-m.good{background:var(--good,#30d158)}.nh-m.bad{background:var(--bad,#ff453a)}
+.nh-note{padding:10px 12px;border-radius:12px;background:var(--card2)}
+.set-hid{display:none!important}
+.setbar{margin:0 0 14px}.setbar-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.setbar input[type=search]{flex:1 1 220px;min-width:0}
+@media(max-width:640px){.setbar .seg{width:100%;display:flex}.setbar .seg button{flex:1 1 0;padding:6px 4px;font-size:13px;min-width:0}}
+#set-info:not(:empty){margin-top:8px}
+.setmore{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:14px 2px 0;padding:12px 14px;border-radius:14px;background:var(--card2)}
+.setmore[hidden],#set-none[hidden]{display:none!important}
+.setmore .tiny{flex:1 1 220px}
+.card.set-flash{animation:setflash 1.6s ease-out}
+@keyframes setflash{0%,35%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 3px transparent}}
+@media(prefers-reduced-motion:reduce){.card.set-flash{animation:none;box-shadow:0 0 0 3px var(--accent)}}
+.herol{margin:2px 0 14px}.herol .l{font-size:12.5px;font-weight:500;color:var(--muted)}.herol .v{font-size:clamp(34px,9vw,44px);font-weight:700;letter-spacing:-.04em;line-height:1.1;margin-top:4px}.herol .v.bad{color:var(--bad-ink,var(--bad))}
 /* 3. grupowanie w formularzach: ciasno wewnątrz pola, więcej luzu między polami */
 html .field{gap:4px;margin-bottom:18px}
 html .field:last-child{margin-bottom:0}
@@ -352,7 +375,9 @@ input[type=checkbox]:checked{animation-duration:var(--spring-d);animation-timing
 /* 8. przycisk, który zmienia się w kółko ze spinnerem, potem w ptaszek */
 html .btn.mph{transition:width var(--spring-d) var(--spring),padding var(--spring-d) var(--spring),background .2s,border-color .2s,color .2s,transform .15s,box-shadow .2s;overflow:hidden;pointer-events:none}
 html .btn.mph.busy{padding-left:0;padding-right:0}
-html .btn.mph .mspin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:mspin .7s linear infinite;display:block}
+html .toast.work{display:flex;align-items:center;gap:10px}
+.mspin.sm{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:mspin .7s linear infinite;display:inline-block;flex:none}
+.btn.mph .mspin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:mspin .7s linear infinite;display:block}
 html .btn.mph.done{background:var(--good);border-color:var(--good);color:#fff;padding-left:0;padding-right:0}
 html .btn.mph.err{background:var(--bad);border-color:var(--bad);color:#fff;padding-left:0;padding-right:0}
 html .btn.mph.done svg,html .btn.mph.err svg{width:18px;height:18px;stroke-width:2.6}
@@ -366,6 +391,10 @@ html[data-theme=dark] .skel::after{background:linear-gradient(90deg,transparent,
 .skel-row{pointer-events:none}
 .skel-row .t.skel{width:55%}.skel-row .d.skel{width:35%}.skel-row .a.skel{width:64px;height:20px}
 .skel-box{height:var(--h,96px);border-radius:14px}
+.rp-tab{border:1px solid var(--line);border-radius:12px;overflow:hidden auto;max-height:240px}
+.rp-r{display:grid;grid-template-columns:1fr 62px 62px 62px;gap:6px;padding:7px 12px;font-size:13px;border-top:1px solid var(--line);align-items:center}
+.rp-r:first-child{border-top:0}.rp-h{font-size:12px;color:var(--muted);font-weight:600;background:var(--card2);position:sticky;top:0}
+.rp-r span:not(:first-child){text-align:right}.rp-r .bad{color:var(--bad-ink,var(--bad))}.rp-r .good{color:var(--good)}
 /* 10. wyjście okna: znika i lekko się zmniejsza (kopia „ducha”, sama oryginalna już usunięta) */
 .gx-ovl{pointer-events:none!important;animation:none!important}
 .gx-modal{animation:none!important}
@@ -496,6 +525,7 @@ function h(tag,attrs,...kids){
   if(attrs)for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;
     if(k==='class')e.className=v;
     else if(k==='style'&&typeof v==='object'){for(const sk in v){if(sk.startsWith('--'))e.style.setProperty(sk,v[sk]);else e.style[sk]=v[sk]}}
+    else if(k==='onclick'&&tag==='button'&&typeof v==='function')e.addEventListener('click',function(ev){if(e._mph){ev.preventDefault();return}const r=v.call(this,ev);if(r&&typeof r.then==='function'&&typeof App!=='undefined'&&App.morph&&/(^|\s)btn(\s|$)/.test(e.className)&&!e.closest('.seg,#tabbar,#nav,.toast'))App.morph(e,r);return r});
     else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
     else if(k==='html')e.innerHTML=v;
     else if(k==='value'){after=v}
@@ -683,7 +713,7 @@ const App={
   if(!location.hash||location.hash==='#/')location.hash='#/today';this.render();if(this.db.settings.tour==='pending'){this.db.settings.tour='done';this.save();typeof Tour!=='undefined'&&Tour.startWhenFree()}},
  resetDemo(fromStart){confirmBox('Wszystko, co zmieniłeś w wersji demo (dodane, edytowane i usunięte wpisy), zostanie wycofane. Wrócą dane przykładowe z pierwszego uruchomienia. Twoja wersja „własna” nie jest ruszana.',()=>{localStorage.removeItem('zycie.v1.demo');this.key=null;if(fromStart){toast('Demo przywrócone');this.start()}else{this.enter('demo');toast('Dane demo przywrócone do stanu początkowego')}},{yes:'Przywróć demo',danger:false})},
  pickImport(){const i=h('input',{type:'file',accept:'.json,application/json',onchange:()=>{const f=i.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d||!((d.enc&&d.s&&d.c)||(d.settings&&d.v!=null)))throw 0;
-   const ap=()=>{let m=this.mode;if(!m){m='acc_'+uid();const A=this.accounts();A.push({id:m,name:'Import '+todayStr()});this.saveAccounts(A)}localStorage.setItem('zycie.v1.'+m,JSON.stringify(d));this.key=null;this.enter(m);if(!(d.enc))toast('Kopia wczytana')};Promise.resolve(this.mode&&this.snapshot?this.snapshot('Przed wczytaniem kopii z pliku',true):0).catch(()=>{}).then(ap)}catch(e){toast('To nie jest poprawny plik kopii zapasowej')}})}});i.click()},
+   const ap=()=>{let m=this.mode;if(!m){m='acc_'+uid();const A=this.accounts();A.push({id:m,name:'Import '+todayStr()});this.saveAccounts(A)}localStorage.setItem('zycie.v1.'+m,JSON.stringify(d));this.key=null;this.enter(m);if(!(d.enc))toast('Kopia wczytana')};const go=()=>Promise.resolve(this.mode&&this.snapshot?this.snapshot('Przed wczytaniem kopii z pliku',true):0).catch(()=>{}).then(ap);if(this.restorePreview)this.restorePreview({title:'Wczytać kopię z pliku?',label:'Plik: '+f.name+' ('+Math.max(1,Math.round(f.size/1024))+' KB)',env:d,noCurrent:!this.mode,onConfirm:go});else go()}catch(e){toast('To nie jest poprawny plik kopii zapasowej')}})}});i.click()},
  async fullEnv(){const b=await Crypt.seal(this.key,JSON.stringify(this.db));return JSON.stringify({enc:1,v:1,iter:this.iter,s:this.salt,...b,rec:this.rec||undefined})},
  async exportJSON(){this.db.settings.lastBackup=new Date().toISOString();this.save(true);if(this.key){await this._p;download(`zycie-kopia-zaszyfrowana-${todayStr()}.json`,await this.fullEnv(),'application/json')}else if(this.db.settings.encBackup&&Crypt.ok())this.exportEncrypted();else download(`zycie-kopia-${todayStr()}.json`,JSON.stringify(this.db,null,1),'application/json')},
  exportEncrypted(){formModal({title:'Zaszyfruj kopię hasłem',hint:'Hasła nie da się odzyskać. Bez niego tej kopii nie otworzysz. Przy wczytywaniu aplikacja poprosi o to hasło.',fields:this.pwFields(),submit:'Pobierz zaszyfrowaną kopię',onSubmit:o=>{(async()=>{try{const salt=Crypt.b64(Crypt.rand(16)),iter=Crypt.ITER,key=await Crypt.derive(o.p1,Crypt.unb(salt),iter),b=await Crypt.seal(key,JSON.stringify(this.db));download(`zycie-kopia-zaszyfrowana-${todayStr()}.json`,JSON.stringify({enc:1,v:1,iter,s:salt,...b}),'application/json');toast('Zaszyfrowana kopia pobrana')}catch(e){toast('Nie udało się zaszyfrować kopii')}})()}})},
@@ -728,7 +758,7 @@ function formModal({title,fields,values={},submit='Zapisz',onSubmit,extra,wide,h
   const vals={};fields.forEach(f=>{vals[f.k]=values[f.k]!==undefined?values[f.k]:(f.def!==undefined?f.def:(f.type==='checkbox'?false:''))});
   const ctl={},wrap={},errs={};const body=h('form',{novalidate:true,onsubmit:e=>{e.preventDefault();go()}});
   let advD=null,advB=null;const advBox=()=>{if(!advD){advB=h('div',{class:'advbody'});advD=h('details',{class:'adv'},h('summary',null,'Więcej opcji'),advB);
-   const open=fields.some(g=>g.adv&&values[g.k]!==undefined&&values[g.k]!==''&&values[g.k]!==false&&values[g.k]!==null&&!(g.advDefault!==undefined&&String(values[g.k])===String(g.advDefault)));if(open)advD.open=true}return advB};
+   const emp=x=>x==null||x===''||x===false||(Array.isArray(x)&&!x.length),open=fields.some(g=>g.adv&&!emp(values[g.k])&&!(g.advDefault!==undefined&&String(values[g.k])===String(g.advDefault)));if(open)advD.open=true}return advB};
   const optsOf=f=>{let o=typeof f.options==='function'?f.options(vals):(f.options||[]);return o.map(x=>typeof x==='object'?x:{v:x,l:x})};
   function fill(f){const sel=ctl[f.k];const o=optsOf(f);sel.innerHTML='';o.forEach(x=>sel.append(h('option',{value:x.v},x.l)));
    if(!o.some(x=>String(x.v)===String(vals[f.k])))vals[f.k]=o[0]?o[0].v:'';sel.value=vals[f.k]}
@@ -746,8 +776,12 @@ function formModal({title,fields,values={},submit='Zapisz',onSubmit,extra,wide,h
   function read(){fields.forEach(f=>{const c=ctl[f.k];vals[f.k]=f.type==='checkbox'?c.checked:f.type==='multi'?$$('input:checked',c).map(i=>i.value):f.type==='number'?(c.value.trim()===''?'':num(c.value)):c.value})}
   function refresh(){fields.forEach(f=>{wrap[f.k].hidden=f.showIf?!f.showIf(vals):false;
     if(f.type==='select'&&typeof f.options==='function'){const cur=vals[f.k];fill(f);if(String(cur)!==String(vals[f.k])){}}
-    if(f.suggest||histOn(f,hist)){const dl=$('#dl_'+f.k,body);const s0=f.suggest?(typeof f.suggest==='function'?f.suggest(vals):f.suggest):[];const s=[...new Set([...s0,...(histOn(f,hist)?histGet(f):[])])];dl.innerHTML='';s.forEach(x=>dl.append(h('option',{value:x})))}})}
+    if(f.suggest||histOn(f,hist)){const dl=$('#dl_'+f.k,body);if(!dl)return;const s0=f.suggest?(typeof f.suggest==='function'?f.suggest(vals):f.suggest):[];const s=[...new Set([...s0,...(histOn(f,hist)?histGet(f):[])])];dl.innerHTML='';s.forEach(x=>dl.append(h('option',{value:x})))}})}
   body.addEventListener('input',()=>{read();refresh()});body.addEventListener('change',()=>{read();refresh()});
+  /* klawiatura: Enter w polu zatwierdza formularz (przycisk „Zapisz” jest poza <form>, więc przeglądarka sama tego nie zrobi); Ctrl/Cmd+Enter działa też w polu wielowierszowym i na liście */
+  body.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.altKey||e.shiftKey||e.defaultPrevented)return;const t=e.target,tag=t.tagName,mod=e.ctrlKey||e.metaKey;
+   const plain=tag==='INPUT'&&!/^(button|submit|file|reset|image)$/.test(t.type);
+   if(plain||(mod&&(tag==='TEXTAREA'||tag==='SELECT'))){e.preventDefault();go()}});
   read();refresh();
   if(advD){const sm=$('summary',advD);const syncAdv=()=>{const ws=fields.filter(g=>g.adv).map(g=>wrap[g.k]);advD.hidden=ws.every(w=>w.hidden)};syncAdv();body.addEventListener('input',syncAdv);body.addEventListener('change',syncAdv)}
   if(extra)body.append(extra);
@@ -770,7 +804,7 @@ function emptyHint(t,s,btn){if(btn||!EMPTY_NEEDS.test(t)||(typeof s==='string'&&
  return h('div',{style:{marginTop:'10px'}},h('div',{class:'tiny muted'},(what?'Tu pojawią się '+what+'. ':'Tu pojawią się Twoje wpisy. ')+'Zacznij od pierwszego.'),h('div',{style:{marginTop:'8px'}},btn2()))}
 function btn2(){return h('button',{type:'button',class:'btn sm',onclick:()=>{const b=[...document.querySelectorAll('#view button.primary,#view .btn.primary')].find(x=>/Dodaj|Nowy|Nowa|\+|Zapisz wpis/i.test(x.textContent)&&!x.closest('.empty'));if(b){b.click();return}if(typeof Quick!=='undefined')Quick.open()}},'Dodaj pierwszy wpis')}
 const empty=(t,s,btn)=>h('div',{class:'empty'},h('div',{class:'eart-w',html:window.emptyArt?window.emptyArt(t):''}),h('b',null,t),s||'',btn?h('div',{style:{marginTop:'12px'}},btn):emptyHint(t,s,btn));
-const btn=(label,fn,cls='',icon)=>{const b=h('button',{class:'btn '+cls,type:'button',onclick:e=>{const r=fn&&fn(e);if(r&&typeof r.then==='function'&&App.morph)App.morph(b,r);return r}},icon?h('span',{html:ico(icon,'sm')}):null,label);return b};
+const btn=(label,fn,cls='',icon)=>h('button',{class:'btn '+cls,type:'button',onclick:fn},icon?h('span',{html:ico(icon,'sm')}):null,label);
 const ibtn=(icon,title,fn,cls='')=>h('button',{class:'btn icon sm ghost '+cls,type:'button','aria-label':title,title,onclick:fn,html:ico(icon,'sm')});
 function seg(opts,cur,fn){return h('div',{class:'seg',role:'tablist'},opts.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return h('button',{class:v===cur?'on':'',role:'tab','aria-selected':v===cur,onclick:()=>fn(v)},l)}))}
 
@@ -1263,7 +1297,7 @@ function transferForm(){const b=B(),a=M.accounts();const opts=[...a.cash.map(c=>
   onSubmit:o=>{if(o.from===o.to){toast('Wybierz dwa różne konta');return}const same=curOf(o.from)===curOf(o.to);(b.transfers=b.transfers||[]).push({id:uid(),date:o.date,from:o.from,to:o.to,amount:+o.amount,amountTo:same?+o.amount:(+o.amountTo||+o.amount),note:o.note||''});changed('przelew między kontami')}})}
 function vAccounts(el){
  const a=M.accounts(),b=B();
- el.append(h('div',{class:'grid'},kpi('Razem (w '+M.base()+')',money(a.total),'wszystkie karty i gotówka'),kpi('Gotówka',money(sum(a.cash,c=>M.toBase(c.bal,c.cur))),a.cash.length+' walut(y)'),kpi('Karty i konta',money(sum(a.cards,c=>M.toBase(c.bal,c.cur))),a.cards.length+' szt.')));
+ el.append(h('div',{class:'grid'},kpi('Razem (w '+M.base()+')',money(a.total),'wszystkie karty i gotówka','hero'),kpi('Gotówka',money(sum(a.cash,c=>M.toBase(c.bal,c.cur))),a.cash.length+' walut(y)'),kpi('Karty i konta',money(sum(a.cards,c=>M.toBase(c.bal,c.cur))),a.cards.length+' szt.')));
  const sec=(title,list,kind)=>h('div',{class:'card'},h('h3',null,title,h('span',{class:'sp'}),btn('Dodaj',()=>{kind==='cash'?formModal({title:'Gotówka w nowej walucie',fields:[{k:'cur',label:'Waluta',type:'select',options:M.curs},{k:'start',label:'Stan początkowy',type:'number',def:0}],onSubmit:o=>{if(b.cash.some(c=>(c.cur||M.base())===o.cur)){toast('Masz już gotówkę w tej walucie');return false}b.cash.push({cur:o.cur,start:o.start||0});changed('dodano gotówkę')}}):
     formModal({title:'Nowa karta / konto',fields:[{k:'name',label:'Nazwa',req:true},{k:'cur',label:'Waluta',type:'select',options:M.curs},{k:'start',label:'Stan początkowy',type:'number',def:0}],onSubmit:o=>{b.cards.push({id:'card_'+uid(),name:o.name.trim(),cur:o.cur,start:o.start||0});changed('dodano kartę')}})},'sm primary','plus')),
   list.map(c=>h('div',{class:'li'},h('div',{class:'sp'},h('div',{class:'t'},kind==='cash'?'Gotówka · '+c.cur:c.name),h('div',{class:'d'},'stan początkowy '+money(c.start,c.cur))),h('b',{class:'num '+(c.bal<0?'bad':'')},money(c.bal,c.cur)),
@@ -1461,13 +1495,13 @@ function taskForm(t,preset){
  const isNew=!t;const b=T();
  formModal({title:isNew?'Nowe zadanie':'Edytuj zadanie',wide:true,submit:isNew?'Dodaj':'Zapisz',
   values:t?{...t,rtype:(t.recur||{}).type||'',rn:(t.recur||{}).n||1,subsText:(t.subs||[]).map(s=>s.t).join('\n')}:{cat:'private',prio:2,rtype:'',rn:1,...preset},
-  fields:[{k:'title',label:'Zadanie',req:true},{k:'desc',label:'Opis',type:'textarea'},
+  fields:[{k:'title',label:'Zadanie',req:true},{k:'desc',adv:true,label:'Opis',type:'textarea'},
    {k:'cat',label:'Kategoria',type:'select',options:CATS.map(c=>({v:c[0],l:c[1]}))},{k:'prio',label:'Priorytet',type:'select',options:[{v:1,l:'Wysoki'},{v:2,l:'Średni'},{v:3,l:'Niski'}]},
-   {k:'project',label:'Projekt (opcjonalnie)',suggest:()=>b.projects.map(p=>p.name)},
+   {k:'project',adv:true,label:'Projekt (opcjonalnie)',suggest:()=>b.projects.map(p=>p.name)},
    {k:'due',label:'Termin',type:'date'},{k:'time',label:'Godzina (opcjonalnie)',type:'time',showIf:v=>!!v.due},
-   {k:'rtype',label:'Powtarzanie',type:'select',options:[{v:'',l:'Nie powtarza się'},{v:'daily',l:'Codziennie'},{v:'weekly',l:'Co tydzień'},{v:'monthly',l:'Co miesiąc'},{v:'yearly',l:'Co rok'}],showIf:v=>!!v.due,hint:'Po oznaczeniu jako wykonane powstanie kolejne zadanie.'},
-   {k:'rn',label:'Co ile (jednostek)',type:'number',min:1,showIf:v=>!!v.rtype&&!!v.due},
-   {k:'subsText',label:'Podzadania / checklista (jedno w wierszu)',type:'textarea'}],
+   {k:'rtype',adv:true,label:'Powtarzanie',type:'select',options:[{v:'',l:'Nie powtarza się'},{v:'daily',l:'Codziennie'},{v:'weekly',l:'Co tydzień'},{v:'monthly',l:'Co miesiąc'},{v:'yearly',l:'Co rok'}],showIf:v=>!!v.due,hint:'Po oznaczeniu jako wykonane powstanie kolejne zadanie.'},
+   {k:'rn',adv:true,advDefault:1,label:'Co ile (jednostek)',type:'number',min:1,showIf:v=>!!v.rtype&&!!v.due},
+   {k:'subsText',adv:true,label:'Podzadania / checklista (jedno w wierszu)',type:'textarea'}],
   onSubmit:o=>{const old=(t&&t.subs)||[];const subs=(o.subsText||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const f=old.find(s=>s.t===x);return{id:f?f.id:uid(),t:x,done:f?f.done:false}});
    const rec=o.rtype&&o.due?{type:o.rtype,n:Math.max(1,o.rn||1)}:null;const pn=(o.project||'').trim();if(pn&&!b.projects.some(p=>p.name===pn))b.projects.push({id:uid(),name:pn});
    const d={title:o.title.trim(),desc:o.desc||'',cat:o.cat,prio:+o.prio,project:pn,due:o.due||'',time:o.due?(o.time||''):'',recur:rec,subs};
@@ -1674,13 +1708,13 @@ function eventForm(occ,preset){
     {k:'allDay',label:'Wydarzenie całodniowe',type:'checkbox'},{k:'st',label:'Godzina rozpoczęcia',type:'time',req:true,showIf:v=>!v.allDay},
     {k:'et',label:'Godzina zakończenia',type:'time',showIf:v=>!v.allDay,validate:(v,vals)=>v&&vals.st&&(!vals.endDate||vals.endDate===vals.date)&&v<=vals.st?'Koniec musi być po początku':''},
     {k:'cals',label:'Kalendarze (możesz wybrać kilka)',type:'multi',req:true,options:()=>D().cals.map(c=>({v:c.id,l:c.name}))},
-    {k:'loc',label:'Lokalizacja'},{k:'travel',label:'Czas dojazdu (przed wydarzeniem)',type:'select',options:[0,5,10,15,20,30,45,60,90,120].map(m=>({v:m,l:m?m+' min':'bez dojazdu'})),showIf:v=>!v.allDay},{k:'desc',label:'Opis i notatki',type:'textarea'},
-    {k:'prio',label:'Priorytet',type:'select',options:[{v:1,l:'Wysoki'},{v:2,l:'Normalny'},{v:3,l:'Niski'}]},{k:'remind',label:'Przypomnienie',type:'select',options:REM},{k:'remind2',label:'Drugie przypomnienie (opcjonalnie)',type:'select',options:REM,showIf:v=>v.remind!==''&&v.remind!=null},
-    {k:'rtype',label:'Powtarzanie',type:'select',options:[{v:'',l:'Nie powtarza się'},{v:'daily',l:'Codziennie'},{v:'weekly',l:'Co tydzień'},{v:'monthly',l:'Co miesiąc'},{v:'yearly',l:'Co rok'}],showIf:()=>scope!=='one'},
-    {k:'rn',label:'Co ile (np. 2 = co drugi tydzień)',type:'number',min:1,showIf:v=>!!v.rtype&&scope!=='one'},
-    {k:'rdays',label:'W dni tygodnia',type:'multi',options:DOW.map((d,i)=>({v:String(i),l:d})),showIf:v=>v.rtype==='weekly'&&scope!=='one'},
-    {k:'runtil',label:'Powtarzaj do (opcjonalnie)',type:'date',showIf:v=>!!v.rtype&&scope!=='one'},
-    {k:'att',label:'Załączniki – linki lub nazwy dokumentów (po jednym w wierszu)',type:'textarea'},{k:'done',label:'Oznacz jako zakończone',type:'checkbox'}],
+    {k:'loc',adv:true,label:'Lokalizacja'},{k:'travel',adv:true,advDefault:0,label:'Czas dojazdu (przed wydarzeniem)',type:'select',options:[0,5,10,15,20,30,45,60,90,120].map(m=>({v:m,l:m?m+' min':'bez dojazdu'})),showIf:v=>!v.allDay},{k:'desc',adv:true,label:'Opis i notatki',type:'textarea'},
+    {k:'prio',adv:true,advDefault:2,label:'Priorytet',type:'select',options:[{v:1,l:'Wysoki'},{v:2,l:'Normalny'},{v:3,l:'Niski'}]},{k:'remind',label:'Przypomnienie',type:'select',options:REM},{k:'remind2',adv:true,label:'Drugie przypomnienie (opcjonalnie)',type:'select',options:REM,showIf:v=>v.remind!==''&&v.remind!=null},
+    {k:'rtype',adv:true,label:'Powtarzanie',type:'select',options:[{v:'',l:'Nie powtarza się'},{v:'daily',l:'Codziennie'},{v:'weekly',l:'Co tydzień'},{v:'monthly',l:'Co miesiąc'},{v:'yearly',l:'Co rok'}],showIf:()=>scope!=='one'},
+    {k:'rn',adv:true,advDefault:1,label:'Co ile (np. 2 = co drugi tydzień)',type:'number',min:1,showIf:v=>!!v.rtype&&scope!=='one'},
+    {k:'rdays',adv:true,label:'W dni tygodnia',type:'multi',options:DOW.map((d,i)=>({v:String(i),l:d})),showIf:v=>v.rtype==='weekly'&&scope!=='one'},
+    {k:'runtil',adv:true,label:'Powtarzaj do (opcjonalnie)',type:'date',showIf:v=>!!v.rtype&&scope!=='one'},
+    {k:'att',adv:true,label:'Załączniki – linki lub nazwy dokumentów (po jednym w wierszu)',type:'textarea'},{k:'done',adv:true,label:'Oznacz jako zakończone',type:'checkbox'}],
    onSubmit:o=>{
     const end=o.endDate||o.date,allDay=!!o.allDay,common={title:o.title.trim(),allDay,st:allDay?'':o.st,et:allDay?'':(o.et||''),loc:o.loc||'',travel:allDay?0:(+o.travel||0),desc:o.desc||'',prio:+o.prio,remind:o.remind||'',remind2:o.remind?(o.remind2||''):'',att:o.att||''};
     const recur=o.rtype?{type:o.rtype,n:Math.max(1,o.rn||1),days:o.rtype==='weekly'?(o.rdays||[]):[],until:o.runtil||''}:null;
@@ -2044,11 +2078,11 @@ function daysLeft(m){if(m.stock===''||m.stock==null||m.asNeeded||!(m.times||[]).
 function medForm(m){
  const isNew=!m;
  formModal({title:isNew?'Nowy lek':'Edytuj lek',wide:true,submit:isNew?'Dodaj':'Zapisz',values:m?{...m,timesText:(m.times||[]).join(', ')}:{status:'active',form:'tabletki',start:t0(),units:1,timesText:'08:00'},
-  fields:[{k:'brand',label:'Nazwa handlowa',req:true},{k:'substance',label:'Substancja czynna',hint:'Podanie substancji pozwala wykryć powielanie tych samych składników.'},{k:'form',label:'Postać',type:'select',options:['tabletki','kapsułki','syrop','krople','zastrzyk','maść / żel','plaster','inhalator','inna']},
-   {k:'dose',label:'Dawkowanie wg zaleceń (np. 1 tabl. 2x dziennie)',req:true},{k:'doctor',label:'Kto zalecił (lekarz / farmaceuta)'},
+  fields:[{k:'brand',label:'Nazwa handlowa',req:true},{k:'substance',adv:true,label:'Substancja czynna',hint:'Podanie substancji pozwala wykryć powielanie tych samych składników.'},{k:'form',adv:true,advDefault:'tabletki',label:'Postać',type:'select',options:['tabletki','kapsułki','syrop','krople','zastrzyk','maść / żel','plaster','inhalator','inna']},
+   {k:'dose',label:'Dawkowanie wg zaleceń (np. 1 tabl. 2x dziennie)',req:true},{k:'doctor',adv:true,label:'Kto zalecił (lekarz / farmaceuta)'},
    {k:'asNeeded',label:'Stosowany doraźnie (bez stałych godzin)',type:'checkbox'},{k:'timesText',label:'Godziny przyjmowania (po przecinku, np. 08:00, 20:00)',showIf:v=>!v.asNeeded,validate:(v,vals)=>{if(vals.asNeeded)return '';const p=String(v).split(/[,;\s]+/).filter(Boolean);if(!p.length)return 'Podaj co najmniej jedną godzinę';return p.every(x=>/^([01]?\d|2[0-3]):[0-5]\d$/.test(x))?'':'Użyj formatu GG:MM, np. 08:00'}},
-   {k:'units',label:'Ilość jednostek na dawkę',type:'number',min:0.01,def:1},{k:'stock',label:'Pozostało jednostek (tabletek itp.)',type:'number',min:0,hint:'Ilość zmniejsza się po oznaczeniu dawki jako przyjętej.'},
-   {k:'start',label:'Początek kuracji',type:'date'},{k:'end',label:'Koniec kuracji',type:'date',validate:(v,vals)=>v&&vals.start&&v<vals.start?'Koniec przed początkiem':''},
+   {k:'units',adv:true,advDefault:1,label:'Ilość jednostek na dawkę',type:'number',min:0.01,def:1},{k:'stock',adv:true,label:'Pozostało jednostek (tabletek itp.)',type:'number',min:0,hint:'Ilość zmniejsza się po oznaczeniu dawki jako przyjętej.'},
+   {k:'start',label:'Początek kuracji',type:'date'},{k:'end',adv:true,label:'Koniec kuracji',type:'date',validate:(v,vals)=>v&&vals.start&&v<vals.start?'Koniec przed początkiem':''},
    {k:'status',label:'Status',type:'select',options:[{v:'active',l:'Aktualny'},{v:'ended',l:'Zakończony'},{v:'stopped',l:'Odstawiony'}]},
    {k:'recs',label:'Zalecenia lekarza',type:'textarea'},{k:'warn',label:'Ostrzeżenia, działania niepożądane, przeciwwskazania (własne notatki)',type:'textarea'},{k:'src',label:'Źródło informacji (np. ulotka, lekarz, URPL)'},{k:'info',label:'Data aktualizacji informacji',type:'date'},
    {k:'consult',label:'Wymaga konsultacji z lekarzem / farmaceutą',type:'checkbox'}],
@@ -2155,8 +2189,8 @@ const VK={visit:'Wizyta',exam:'Badanie',control:'Kontrola',referral:'Skierowanie
 function visitForm(v){
  const isNew=!v;formModal({title:isNew?'Nowa wizyta / badanie':'Edytuj',wide:true,submit:isNew?'Dodaj':'Zapisz',values:v?{...v,qText:(v.questions||[]).join('\n')}:{kind:'visit',date:addDays(t0(),7),time:'10:00'},
   fields:[{k:'kind',label:'Rodzaj',type:'select',options:Object.keys(VK).map(k=>({v:k,l:VK[k]}))},{k:'title',label:'Cel / nazwa',req:true,placeholder:'np. Kontrola kardiologiczna'},{k:'date',label:'Data',type:'date',req:true},{k:'time',label:'Godzina',type:'time'},
-   {k:'doctor',label:'Lekarz',suggest:()=>H().profile.doctors.map(d=>d.name)},{k:'spec',label:'Specjalizacja',suggest:()=>[...new Set(H().profile.doctors.map(d=>d.spec).filter(Boolean))]},{k:'place',label:'Placówka / adres'},
-   {k:'qText',label:'Pytania do lekarza (po jednym w wierszu)',type:'textarea'},{k:'notes',label:'Przebieg / notatki',type:'textarea'},{k:'recs',label:'Zalecenia po wizycie',type:'textarea'},{k:'next',label:'Termin kolejnej kontroli',type:'date'},{k:'done',label:'Odbyta',type:'checkbox'}],
+   {k:'doctor',label:'Lekarz',suggest:()=>H().profile.doctors.map(d=>d.name)},{k:'spec',adv:true,label:'Specjalizacja',suggest:()=>[...new Set(H().profile.doctors.map(d=>d.spec).filter(Boolean))]},{k:'place',adv:true,label:'Placówka / adres'},
+   {k:'qText',adv:true,label:'Pytania do lekarza (po jednym w wierszu)',type:'textarea'},{k:'notes',adv:true,label:'Przebieg / notatki',type:'textarea'},{k:'recs',adv:true,label:'Zalecenia po wizycie',type:'textarea'},{k:'next',adv:true,label:'Termin kolejnej kontroli',type:'date'},{k:'done',adv:true,label:'Odbyta',type:'checkbox'}],
   onSubmit:o=>{const q=(o.qText||'').split('\n').map(x=>x.trim()).filter(Boolean);delete o.qText;const d={...o,questions:q};if(isNew)H().visits.push({id:uid(),...d});else Object.assign(v,d);changed('wizyta: '+o.title)}})}
 const delVisit=v=>confirmBox('Usunąć wpis?',()=>{H().visits.splice(H().visits.indexOf(v),1);changed('usunięto wizytę')});
 function visitPane(v){const q=v.questions||[];
@@ -2594,7 +2628,7 @@ function downloadXLSX(name,rows,sheet){const b=xlsxBlob(rows,sheet),a=h('a',{hre
 function csvParse(text){const rows=[];let row=[],cur='',q=false;const smp=text.split(/\r?\n/).filter(x=>x.trim()).slice(0,12).join('\n').replace(/"[^"]*"/g,'');const cn=c=>smp.split(c).length-1;const d=cn(';')>=cn(',')&&cn(';')>=cn('\t')&&cn(';')>0?';':(cn('\t')>cn(',')?'\t':',');
  for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===d){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(x=>x.trim()))rows.push(row);row=[]}else cur+=c}
  row.push(cur);if(row.some(x=>x.trim()))rows.push(row);return rows}
-function readPhoto(file,cb){const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,360/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};img.onerror=()=>toast('Nie udało się wczytać obrazu');img.src=r.result};r.onerror=()=>toast('Nie udało się wczytać pliku');r.readAsDataURL(file)}
+function readPhoto(file,cb){const wk=typeof App!=='undefined'&&App.working?App.working('Przetwarzam zdjęcie…'):null;const fin=(ok,m)=>{try{wk&&wk(ok,m)}catch(e){}};const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,360/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);fin(true,'Zdjęcie gotowe');cb(c.toDataURL('image/jpeg',.72))};img.onerror=()=>{fin(false);toast('Nie udało się wczytać obrazu')};img.src=r.result};r.onerror=()=>{fin(false);toast('Nie udało się wczytać pliku')};r.readAsDataURL(file)}
 function readFile(file,maxKB,cb){if(file.size>maxKB*1024){toast('Plik jest za duży (limit '+maxKB+' KB)');return false}const r=new FileReader();r.onload=()=>cb({name:file.name,type:file.type,data:r.result});r.onerror=()=>toast('Nie udało się wczytać pliku');r.readAsDataURL(file);return true}
 /* pasek eksportu: rows = [naglowek, ...wiersze] */
 function exportBar(title,getRows){const go=k=>{const rows=getRows();if(rows.length<2){toast('Brak danych do eksportu');return}const base=slug(title)+'-'+todayStr();
@@ -4787,6 +4821,7 @@ App.register({id:'today',title:'Dziś',icon:'sun',group:'',order:-1,
    up.sort((a,b)=>String(a.d).localeCompare(String(b.d)));const dl=(a,b)=>!b&&!a?'':a===b?'bez zmian':(a>b?'▲':'▼')+' '+money(Math.abs(a-b));
    const kp=(l,v,s2)=>h('div',null,h('div',{class:'l'},l),h('div',{class:'v'},v),h('div',{class:'l'},s2||'\u00a0'));
    return h('div',{class:'card',style:{gridColumn:'1/-1',borderLeft:'4px solid var(--accent)'}},h('div',{class:'row wrap',style:{gap:'8px',marginBottom:'8px'}},h('b',{class:'sp',style:{flex:'1 1 170px'}},'Twój tydzień w skrócie'),btn(T().compact?'Pokaż wszystkie karty':'Tylko podsumowanie',()=>{T().compact=!T().compact;App.commit()},'sm'),btn('Pełny przegląd',()=>{App.go('timeline')},'sm ghost')),
+    (()=>{try{const a=Budget.accounts();if(!(a.cash||[]).length&&!(a.cards||[]).length&&!a.total)return null;return h('div',{class:'herol'},h('div',{class:'l'},'Saldo wszystkich środków'),h('div',{class:'v num'+(a.total<0?' bad':'')},money(a.total)))}catch(e){return null}})(),
     h('div',{class:'dg'},kp('Wydatki',money(c.spent),dl(c.spent,p.spent)+(p.spent?' vs poprz.':'')),kp('Zadania',c.tasks,'wykonane'),kp('Treningi',c.fit,''),kp('Aktywne dni',c.active+'/7','XP '+c.xp)),
     h('div',{class:'small muted',style:{margin:'10px 0 4px'}},'Przed tobą (7 dni)'),
     up.length?h('div',{class:'col',style:{gap:'4px'}},...up.slice(0,6).map(x=>h('div',{class:'small row',style:{gap:'8px'}},h('span',{class:'dot '+x.k}),h('span',{class:'muted',style:{minWidth:'64px'}},x.d===t?'dziś':x.d===addDays(t,1)?'jutro':dShort(x.d)),h('span',{class:'sp',style:{overflowWrap:'anywhere'}},x.t))),up.length>6?h('div',{class:'tiny muted'},'…i jeszcze '+(up.length-6)+' (zobacz Oś czasu → Co mnie czeka)'):null):h('div',{class:'small'},'Spokojny tydzień: nic pilnego w kalendarzu, zadaniach ani płatnościach.'))};
@@ -4829,7 +4864,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.72';App.ver=VER;let reg=null,upd=false;
+const VER='8.73';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -5405,15 +5440,19 @@ confirmBox=function(text,onYes,o){
   if(snap)setTimeout(()=>{try{if(JSON.stringify(App.db)===snap)return}catch(e){return}
    App.toastAct('Usunięto.','Cofnij',()=>{try{App.db=JSON.parse(snap);App.rev++;App.save(true);App.render();toast('Przywrócono')}catch(e){toast('Nie udało się cofnąć')}})},120);
   return r},o)};
-/* --- cofanie po edycji (formularze z przyciskiem „Zapisz”) --- */
+/* --- cofanie po edycji (formularze z przyciskiem „Zapisz” oraz „Edytuj…/Zmień…/Popraw…”) ---
+   porównanie pomija dziennik zdarzeń i podpowiedzi tagów, żeby zapis bez zmian nie proponował cofania */
+const _undoCanon=(v,top)=>{if(Array.isArray(v))return v.map(x=>_undoCanon(x));if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v).sort()){if(top&&k==='log')continue;if(top&&k==='settings'){const t=Object.assign({},v.settings);delete t.sug;o.settings=_undoCanon(t);continue}o[k]=_undoCanon(v[k])}return o}return v};
+const _undoSer=()=>JSON.stringify(_undoCanon(App.db,true));
 const _fm=formModal;
 formModal=function(o){
- if(!o||typeof o.onSubmit!=='function'||(o.submit||'Zapisz')!=='Zapisz'||/konto|demo|hasł|kopi|import|wczyt|wylog|szyfr/i.test(o.title||''))return _fm.apply(this,arguments);
+ if(!o||typeof o.onSubmit!=='function'||((o.submit||'Zapisz')!=='Zapisz'&&!/^(Edytuj|Zmień|Popraw|Edycja)/.test(o.title||''))||/konto|demo|hasł|kopi|import|wczyt|wylog|szyfr/i.test(o.title||''))return _fm.apply(this,arguments);
  const on=o.onSubmit;
- return _fm.call(this,{...o,onSubmit:function(){let snap=null;try{if(App.db){snap=JSON.stringify(App.db);if(snap.length>6e6)snap=null}}catch(e){}
+ return _fm.call(this,{...o,onSubmit:function(){let snap=null;try{if(App.db){snap=_undoSer();if(snap.length>6e6)snap=null}}catch(e){}
   const r=on.apply(this,arguments);
-  if(snap&&r!==false)setTimeout(()=>{try{if(JSON.stringify(App.db)===snap)return}catch(e){return}
-   App.toastAct('Zapisano zmiany.','Cofnij',()=>{try{App.db=JSON.parse(snap);App.rev++;App.save(true);App.render();toast('Cofnięto zmiany')}catch(e){toast('Nie udało się cofnąć')}})},150);
+  if(snap&&r!==false)setTimeout(()=>{try{if(_undoSer()===snap)return}catch(e){return}
+   if([...document.querySelectorAll('#toasts button')].some(b=>/Cofnij/.test(b.textContent)))return;
+   App.toastAct('Zapisano zmiany.','Cofnij',()=>{try{const x=JSON.parse(snap);x.log=App.db.log;if(x.settings)x.settings.sug=App.db.settings.sug;App.db=x;App.rev++;App.save(true);App.render();toast('Cofnięto zmiany')}catch(e){toast('Nie udało się cofnąć')}})},150);
   return r}})};
 /* nowe wpisy: listy wyboru (kategoria, konto, kierowca…) pamiętają ostatni wybór, o ile formularz nie podaje własnej wartości */
 const _fm2=formModal;
@@ -5804,8 +5843,9 @@ function orphan(m){return new Promise(res=>{let close;const done=fn=>async()=>{c
 async function repairPhotos(){const m=meta();if(!m||!m.sid||!connected()){toast('Najpierw połącz z OneDrive');return}
  if(!navigator.onLine){toast('Brak internetu');return}
  const b0=Blobs.missing();if(!b0){toast('Wszystkie zdjęcia są na miejscu');return}
- toast('Pobieram brakujące zdjęcia ('+b0+')…');
- try{await Blobs.hydrate(App.db,{fetch:bfetch(m)})}catch(e){toast('Nie udało się: '+(e.message||'błąd'));return}
+ const wk=App.working('Pobieram brakujące zdjęcia ('+b0+')…');
+ try{await Blobs.hydrate(App.db,{fetch:bfetch(m)})}catch(e){wk(false);toast('Nie udało się: '+(e.message||'błąd'));return}
+ wk(true);
  const b1=Blobs.missing();App.render();
  toast(b1===0?'Gotowe – pobrano '+b0+' zdjęć':'Pobrano '+(b0-b1)+', nadal brakuje '+b1+'. Otwórz aplikację na urządzeniu, które je ma, i zsynchronizuj.')}
 async function sync(manual){if(st.busy)return;if(!manual&&Date.now()<skipAuto)return;if(manual)skipAuto=0;const m=meta();if(!m||!m.sid)return;
@@ -5838,7 +5878,7 @@ let tries=0,lock=0;
 async function join(){if(!connected()){toast('Najpierw połącz z OneDrive');return}
  let close;const inp=h('input',{type:'text',placeholder:'XXXX-XXXX-XX',autocapitalize:'characters',autocomplete:'off','aria-label':'Kod konta',style:{width:'100%',fontSize:'20px',letterSpacing:'.08em',textAlign:'center'}});const msg=h('div',{class:'small warn'});
  const go=async()=>{const sid=normCode(inp.value);if(sid.length<6){msg.textContent='Wpisz cały kod konta.';return}if(Date.now()<lock){msg.textContent='Zbyt wiele prób. Spróbuj za chwilę.';return}
-  msg.textContent='Szukam…';try{const it=await head('mylife-'+sid+'.json');if(!it){tries++;if(tries>=5){lock=Date.now()+30000;tries=0}msg.textContent='Nie znaleziono konta o tym kodzie.';return}
+  msg.textContent='';msg.append(App.skel('line',40));try{const it=await head('mylife-'+sid+'.json');if(!it){tries++;if(tries>=5){lock=Date.now()+30000;tries=0}msg.textContent='Nie znaleziono konta o tym kodzie.';return}
    const text=await download(it.name);const o=JSON.parse(text);if(!o.enc||!o.c)throw new Error('Plik uszkodzony');close();confirmJoin(sid,it,o,text)}catch(e){msg.textContent=e.message}};
  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
  close=modal({title:'Dodaj konto z innego urządzenia',body:h('div',{class:'col',style:{gap:'10px'}},h('p',{style:{margin:0}},'Na urządzeniu, na którym jesteś zalogowany, wejdź w Ustawienia → Synchronizacja OneDrive i kliknij „Pokaż kod”. Wpisz go tutaj.'),inp,msg,h('p',{class:'small muted',style:{margin:0}},'Dla bezpieczeństwa nie pokazuję listy kont. Po poprawnym kodzie poproszę jeszcze o hasło konta.')),actions:[btn('Dalej',go,'primary'),btn('Anuluj',()=>close(),'ghost')]});setTimeout(()=>inp.focus(),50)}
@@ -6024,7 +6064,7 @@ async function openEntries(x){let sd;
  draw();close=modal({title:'Wpisy z migawki',body,actions:[btn('Wróć do historii',()=>{close();openHistory()},'ghost')]})}
 function openHistory(){let close;const a=rd(App.mode);
  const body=h('div',{class:'col',style:{gap:'8px'}},h('p',{class:'small muted',style:{margin:0}},'Automatyczne kopie tego konta zapisane na tym urządzeniu: co najmniej godzinę odstępu, z ostatnich 15 dni. Są zaszyfrowane tak samo jak dane.'),
-  a.length?a.map(x=>h('div',{class:'card',style:{background:'var(--card2)',boxShadow:'none',padding:'10px 14px'}},h('div',{class:'row wrap',style:{justifyContent:'space-between',gap:'8px',alignItems:'center'}},h('div',null,h('b',null,dt(x.t)),h('div',{class:'tiny muted'},(x.l?x.l+' · ':'')+Math.round(x.s.length/1024)+' KB')),h('div',{class:'row',style:{gap:'6px'}},btn('Wpisy',()=>{close();openEntries(x)},'sm ghost'),btn('Przywróć',()=>confirmBox('Przywrócić dane z '+dt(x.t)+'? Obecny stan zapiszę wcześniej jako osobną migawkę.',async()=>{if(await restore(x))close()},{yes:'Przywróć'}),'sm'))))):h('div',{class:'empty small'},'Brak migawek. Pierwsza pojawi się po kilku zmianach.'));
+  a.length?a.map(x=>h('div',{class:'card',style:{background:'var(--card2)',boxShadow:'none',padding:'10px 14px'}},h('div',{class:'row wrap',style:{justifyContent:'space-between',gap:'8px',alignItems:'center'}},h('div',null,h('b',null,dt(x.t)),h('div',{class:'tiny muted'},(x.l?x.l+' · ':'')+Math.round(x.s.length/1024)+' KB')),h('div',{class:'row',style:{gap:'6px'}},btn('Wpisy',()=>{close();openEntries(x)},'sm ghost'),btn('Przywróć',()=>App.restorePreview?App.restorePreview({title:'Przywrócić wersję z '+dt(x.t)+'?',label:'Wersja z historii'+(x.l?' („'+x.l+'”)':''),when:x.t,yes:'Przywróć',getDb:async()=>{const sd=App.key?await Crypt.open(App.key,JSON.parse(x.s)):JSON.parse(x.s);return sd},onConfirm:async()=>{if(await restore(x))close()}}):confirmBox('Przywrócić dane z '+dt(x.t)+'? Obecny stan zapiszę wcześniej jako osobną migawkę.',async()=>{if(await restore(x))close()},{yes:'Przywróć'}),'sm'))))):h('div',{class:'empty small'},'Brak migawek. Pierwsza pojawi się po kilku zmianach.'));
  close=modal({title:'Historia wersji',body,actions:[btn('Zrób migawkę teraz',async()=>{await snapshot('Ręczna',true);close();openHistory()}),btn('Zamknij',()=>close(),'ghost')]})}
 function openTrash(){let close;const T=(App.db.trash||[]);
  const body=h('div',{class:'col',style:{gap:'8px'}},h('p',{class:'small muted',style:{margin:0}},'Usunięte wpisy przechowuję 30 dni. Możesz je przywrócić w to samo miejsce.'),
@@ -6144,7 +6184,7 @@ function maybeAsk(n){if(!App.db||App.mode==='demo'||!supported()||Notification.p
  askModal()}
 App.notifCard=()=>{if(App.mode==='demo')return null;const c=cfg(),perm=supported()?Notification.permission:'unsupported';
  const hours=h('select',{'aria-label':'Godzina przypomnienia',onchange:e=>{c.hour=+e.target.value;setCfg(c)}},...[6,7,8,9,10,12,18].map(x=>h('option',{value:x,selected:x===c.hour},x+':00')));
- const rows=[h('h3',null,'Powiadomienia'),h('p',{class:'small muted',style:{marginTop:0}},'Poranne podsumowanie w jednym powiadomieniu (zadania na dziś i zaległe, płatności, wydarzenia, terminy z modułów) oraz przypomnienie 15 minut przed wydarzeniem. Treść zostaje na tym urządzeniu. Działają, gdy aplikacja jest otwarta lub działa w tle.')];
+ const rows=[h('h3',null,'Powiadomienia'),h('p',{class:'small muted',style:{marginTop:0}},'Poranne podsumowanie w jednym powiadomieniu (zadania na dziś i zaległe, płatności, wydarzenia, terminy z modułów) oraz przypomnienie 15 minut przed wydarzeniem. Treść zostaje na tym urządzeniu. Pojawiają się, gdy aplikacja jest otwarta albo system pozwala jej działać w tle. Szczegóły są niżej.')];
  if(perm==='unsupported')rows.push(h('p',{class:'small warn'},'To urządzenie nie obsługuje powiadomień. Na iPhonie działają tylko po dodaniu aplikacji do ekranu początkowego (iOS 16.4 lub nowszy).'));
  else{rows.push(h('div',{class:'row wrap',style:{gap:'8px',alignItems:'center'}},h('span',{class:'chip '+(c.on&&perm==='granted'?'good':'warn')},c.on&&perm==='granted'?'Włączone':perm==='denied'?'Zablokowane w systemie':'Wyłączone'),
   c.on&&perm==='granted'?btn('Wyłącz',()=>{c.on=false;setCfg(c);App.render()},'ghost sm'):btn('Włącz powiadomienia',async()=>{if(await enable()){App.render();check(false)}},'primary')));
@@ -6320,7 +6360,7 @@ function memWarn(){if(!App.db||App.mode==='demo'||document.getElementById('bk-me
  const big=Object.entries(i.by).sort((a,b)=>b[1]-a[1])[0];
  bar.append(h('div',{style:{fontWeight:700,marginBottom:'4px'}},urgent?'Pamięć prawie pełna ('+i.pct+'%)':'Pamięć w przeglądarce zapełniona w '+i.pct+'%'),
   h('div',{class:'small muted',style:{marginBottom:'10px'}},'Gdy się skończy, nowe dane nie będą się zapisywać. '+(big?'Najwięcej zajmują zdjęcia w module „'+(App.mods.find(m=>m.id===big[0])||App.mods.find(m=>m.id.indexOf(big[0])===0)||{title:big[0]}).title+'”. ':'')+'Zrób kopię, usuń stare zdjęcia lub nieużywane pliki.'),
-  h('div',{class:'row wrap',style:{gap:'8px'}},btn('Zobacz miejsce',()=>{bar.remove();App.go('settings')},'primary'),btn('Zrób kopię',async()=>{await (App.backupNow&&App.backupNow())},''),btn('Później',()=>{try{localStorage.setItem(k,String(Date.now()+(urgent?1:3)*864e5))}catch(e){}bar.remove()},'ghost')));
+  h('div',{class:'row wrap',style:{gap:'8px'}},btn('Zobacz miejsce',()=>{bar.remove();try{App.settingsReveal&&App.settingsReveal('Miejsce w pamięci')}catch(e){}App.go('settings')},'primary'),btn('Zrób kopię',async()=>{await (App.backupNow&&App.backupNow())},''),btn('Później',()=>{try{localStorage.setItem(k,String(Date.now()+(urgent?1:3)*864e5))}catch(e){}bar.remove()},'ghost')));
  App.bars().append(bar)}
 App._mem=memWarn;
 let warned=false;const r1=App.render;
@@ -6410,8 +6450,8 @@ App.backupCard=function(){const s=App.db.settings;let nm='';
   h('label',{class:'row',style:{gap:'8px',margin:'0 0 6px',alignItems:'center'}},h('input',{type:'checkbox',checked:s.mirror!==false,onchange:e=>{s.mirror=e.target.checked;App.save();if(s.mirror)mirror(true)}}),h('span',{class:'small'},'Zapisuj aktualną kopię w folderze na bieżąco (ok. 30 s po zmianie, jeden plik)')),
   h('div',{class:'tiny muted',id:'mirst',style:{marginBottom:'8px'}},mirTxt()),
   !App.key&&Crypt.ok()?h('div',{style:{marginBottom:'8px'}},h('label',{class:'row',style:{gap:'8px',margin:'0 0 4px',alignItems:'center'}},h('input',{type:'checkbox',checked:!!s.encBackup,onchange:e=>{s.encBackup=e.target.checked;App.save()}}),h('span',{class:'small'},'Szyfruj hasłem pobierane kopie')),h('div',{class:'tiny muted'},'Przy każdym pobraniu zapytam o hasło do pliku. Dotyczy ręcznie pobieranych kopii; kopie zapisywane automatycznie do wybranego folderu zostają bez szyfrowania. Konta z hasłem mają kopie szyfrowane zawsze.')):null,
-  odSnapBlock(),
-  h('div',{class:'row wrap'},btn('Zrób kopię teraz',()=>App.backupNow(),'primary','download'),btn('Sprawdź plik kopii',()=>verifyBackup(),'','check'),
+  odSnapBlock(),vLine(),
+  h('div',{class:'row wrap'},btn('Zrób kopię teraz',()=>App.backupNow(),'primary','download'),btn('Sprawdź kopie',()=>App.verifyBackups(true),'','check'),btn('Sprawdź plik kopii',()=>verifyBackup(),'','check'),
    window.showDirectoryPicker?btn('Wybierz folder',async()=>{try{const d=await window.showDirectoryPicker({mode:'readwrite',id:'mylife'});await idbSet('dir',d);toast('Folder ustawiony: '+d.name);App.render()}catch(e){}},'','folder'):null));
  idbGet('dir').then(d=>{const el=card.querySelector('#bkdir');if(el)el.textContent=d?'Folder kopii: '+d.name:(window.showDirectoryPicker?'Folder nie wybrany – kopia będzie pobierana jako plik.':'Ta przeglądarka pobiera kopię jako plik.')});
  return card};
@@ -6431,6 +6471,34 @@ function report(db,enc){const s=summarize(db),m=media(db),when=db.settings&&db.s
  const mb=m.mb<0.1?'poniżej 0,1':m.mb.toFixed(1).replace('.',',');
  const txt=(enc?'Plik odszyfrowany i da się go odczytać. Kopia jest zaszyfrowana, więc bez hasła nikt jej nie otworzy. ':'Plik da się odczytać. Kopia nie jest zaszyfrowana, więc przechowuj ją w bezpiecznym miejscu. ')+'Zawiera '+s.n+' wpisów'+(m.n?' oraz '+m.n+' zdjęć i załączników (ok. '+mb+' MB)':'')+(when&&days!==null?'. Kopia z '+new Date(when).toLocaleString('pl-PL')+(days>=30?' ('+days+' dni temu, warto zrobić nowszą)':''):'')+'.';
  res(true,txt,s.mods.length?h('div',{class:'small muted'},s.mods.join(' · ')):null)}
+
+/* ---------- Okresowe sprawdzanie, czy zapisane kopie da się odczytać (co 14 dni; ręcznie w karcie kopii) ---------- */
+const VKEY=()=>'zycie.bkv.'+(App.mode||'x');
+const vget=()=>{try{return JSON.parse(localStorage.getItem(VKEY())||'null')}catch(e){return null}};
+const near=(a,b)=>Math.abs(a-b)<=Math.max(2,Math.round(Math.max(a,b)*.03));
+async function openAny(text){const d=JSON.parse(text);if(d&&d.enc&&d.c){if(!App.key)throw new Error('brak klucza');return Crypt.open(App.key,d)}return d}
+async function verifyAll(auto){const a=App;if(!a.db||!a.mode||a.mode==='demo')return null;const items=[];const add=(n,ok,d)=>items.push({n,ok,d});const cur=summarize(a.db).n;
+ try{const raw=localStorage.getItem('zycie.v1.'+a.mode);if(!raw)throw new Error('brak zapisu');const db=await openAny(raw),n=summarize(db).n;add('Dane zapisane na tym urządzeniu',near(n,cur),n+' wpisów'+(near(n,cur)?'':' (w pamięci aplikacji jest '+cur+')'))}catch(e){add('Dane zapisane na tym urządzeniu',false,'nie da się odczytać: '+(e.message||e))}
+ try{if(a.key){const b=await Crypt.seal(a.key,JSON.stringify(a.db)),db=await Crypt.open(a.key,b),n=summarize(db).n;add('Szyfrowanie i odczyt kopii',n===cur,n===cur?'zapis i odczyt zgodne ('+n+' wpisów)':'po odczycie '+n+' z '+cur+' wpisów')}}catch(e){add('Szyfrowanie i odczyt kopii',false,'błąd: '+(e.message||e))}
+ try{const L=JSON.parse(localStorage.getItem('zycie.snap.'+a.mode)||'[]');if(L.length){const db=a.key?await Crypt.open(a.key,JSON.parse(L[0].s)):JSON.parse(L[0].s),n=summarize(db).n;add('Ostatnia wersja w Historii ('+new Date(L[0].t).toLocaleDateString('pl-PL')+')',n>0||cur===0,n+' wpisów')}}catch(e){add('Ostatnia wersja w Historii',false,'nie da się odczytać: '+(e.message||e))}
+ try{const dir=await idbGet('dir');if(dir){let g=false;try{g=(await dir.queryPermission({mode:'read'}))==='granted'}catch(e){}
+   if(!g)add('Folder kopii',null,'wymaga zgody przeglądarki, pominięto (otworzy się po „Zrób kopię teraz”)');
+   else{const fh=await dir.getFileHandle('MyLife-'+safe(a.accName(a.mode))+'-aktualna-kopia.json');const db=await openAny(await (await fh.getFile()).text()),n=summarize(db).n;add('Plik w folderze kopii',n>0||cur===0,n+' wpisów')}}}catch(e){add('Plik w folderze kopii',false,/NotFound/i.test(e.name||'')?'nie znaleziono pliku kopii w folderze':'nie da się odczytać: '+(e.message||e))}
+ try{if(typeof OD!=='undefined'&&OD.snap){const st=OD.snap.state();if(st.ok&&navigator.onLine){const L=await OD.snap.list();if(L.length){const db=await openAny(await OD.snap.get(L[0].name)),n=summarize(db).n;add('Kopia w OneDrive ('+L[0].day+')',n>0||cur===0,n+' wpisów')}else add('Kopia w OneDrive',null,'jeszcze brak tygodniowej kopii')}}}catch(e){add('Kopia w OneDrive',false,'nie da się pobrać lub odczytać: '+(e.message||e))}
+ const bad=items.filter(x=>x.ok===false),res={t:Date.now(),ok:!bad.length,items,auto:!!auto};try{localStorage.setItem(VKEY(),JSON.stringify(res))}catch(e){}return res}
+function showVerify(res){const close=modal({title:res.ok?'Kopie odczytują się poprawnie ✓':'Sprawdzenie kopii wykryło problem',body:h('div',{class:'col',style:{gap:'6px'}},
+  ...res.items.map(x=>h('div',{class:'row',style:{gap:'8px',alignItems:'flex-start'}},h('span',{'aria-hidden':'true',style:{width:'18px',flex:'none',color:x.ok===false?'var(--bad-ink)':x.ok?'var(--good)':'var(--muted)',fontWeight:700}},x.ok===false?'⚠':x.ok?'✓':'–'),h('div',null,h('div',null,x.n),h('div',{class:'tiny muted'},x.d)))),
+  res.ok?null:h('p',{class:'small',style:{margin:'8px 0 0'}},'Zrób teraz nową kopię do pliku i zachowaj ją w bezpiecznym miejscu.')),
+  actions:[res.ok?null:btn('Zrób kopię teraz',async()=>{close();await App.backupNow()},'primary','download'),btn('Zamknij',()=>close(),res.ok?'primary':'ghost')].filter(Boolean)})}
+App.verifyBackups=async function(manual){const r=await verifyAll(!manual);if(!r){if(manual)toast('W trybie demo nie ma zapisanych kopii do sprawdzenia');return null}
+ if(manual){showVerify(r);try{App.render()}catch(e){}}else if(!r.ok)verifyBar(r);return r};
+function verifyBar(r){if(document.getElementById('bk-verr')||!App.bars)return;const k='zycie.bkv.mute.'+App.mode;try{if(Date.now()<+localStorage.getItem(k))return}catch(e){}
+ const bad=r.items.filter(x=>x.ok===false),bar=document.createElement('div');bar.id='bk-verr';bar.setAttribute('role','alert');bar.style.cssText=App.barStyle;
+ bar.append(h('div',{style:{fontWeight:700,marginBottom:'4px'}},'Nie wszystkie kopie da się odczytać'),h('div',{class:'small muted',style:{marginBottom:'10px'}},bad.map(x=>x.n).join('; ')+'. Zrób nową kopię, żeby mieć pewność, że dane są bezpieczne.'),
+  h('div',{class:'row wrap',style:{gap:'8px'}},btn('Zrób kopię teraz',async()=>{bar.remove();await App.backupNow()},'primary'),btn('Szczegóły',()=>showVerify(r),''),btn('Za tydzień',()=>{try{localStorage.setItem(k,String(Date.now()+7*864e5))}catch(e){}bar.remove()},'ghost')));App.bars().append(bar)}
+function vLine(){const r=vget();const d=r?Math.floor((Date.now()-r.t)/864e5):null;return h('div',{class:'small',style:{marginBottom:'8px'},id:'bkverl'},h('b',null,'Sprawdzanie kopii: '),r?(r.ok?'ostatnio '+(d===0?'dziś':d===1?'wczoraj':d+' dni temu')+', wszystko odczytuje się poprawnie.':'ostatnio '+(d===0?'dziś':d+' dni temu')+' wykryto problem – kliknij „Sprawdź kopie”.'):'jeszcze nie sprawdzano. Aplikacja robi to sama co 14 dni.')}
+setTimeout(()=>{const go=()=>{try{const a=App;if(!a.db||!a.mode||a.mode==='demo'||a.db.settings.bkVerify===false)return;const r=vget();if(r&&Date.now()-r.t<14*864e5)return;if(document.querySelector('.ovl'))return setTimeout(go,60000);App.verifyBackups(false).catch(()=>{})}catch(e){}};setTimeout(go,50000);setInterval(go,6*3600*1000)},0);
+
 App.verifyBackup=verifyBackup;
 
 /* ---------- Cofnij ---------- */
@@ -6625,7 +6693,7 @@ window.Export={csv:(i,o)=>csv(i,o),pdf:(i,o)=>pdf(i,o)};
 (()=>{
 let ov=null;
 const RMq=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}};
-const SPR=()=>window.App&&App.spring?App.spring.ease:'cubic-bezier(.3,1.4,.5,1)',SPD=()=>window.App&&App.spring?App.spring.ms:420;
+const SPR=()=>typeof App!=='undefined'&&App.spring?App.spring.ease:'cubic-bezier(.3,1.4,.5,1)',SPD=()=>typeof App!=='undefined'&&App.spring?App.spring.ms:420;
 function open(src,alt,from){if(ov)return;
  let sc=1,tx=0,ty=0;const pts=new Map();let d0=0,s0=1,moved=false;
  const img=h('img',{src,alt:alt||'Zdjęcie',draggable:false,style:{maxWidth:'96vw',maxHeight:'92vh',objectFit:'contain',transform:'translate(0,0) scale(1)',transition:'transform .15s',touchAction:'none',userSelect:'none',cursor:'zoom-in',borderRadius:'6px'}});
@@ -6762,7 +6830,7 @@ const css=document.createElement('style');css.textContent=`
 .li.tdone{overflow:hidden}
 .li.tdone *{text-decoration:line-through;text-decoration-color:var(--accent);color:var(--muted)!important;transition:color .2s}
 .modal.dragging{transition:none!important;animation:none!important}
-.modal.snap{transition:transform .26s cubic-bezier(.3,1.4,.5,1)}
+.modal.snap{transition:transform var(--spring-d,.26s) var(--spring,cubic-bezier(.3,1.4,.5,1))}
 .ovl.fading{transition:opacity .2s;opacity:0}
 #tabbar{isolation:isolate}
 #tabbar .tb{position:relative;z-index:1}
@@ -6798,7 +6866,7 @@ document.addEventListener('change',e=>{const t=e.target;
   dy=Math.max(0,d);m.style.transform='translateY('+dy+'px)';const o=m.parentElement;if(o)o.style.opacity=String(Math.max(.25,1-dy/500))},{passive:true});
  const end=()=>{if(!on||!m)return;on=false;const mm=m;m=null;if(!ok)return;mm.classList.remove('dragging');
   if(dy>120){App.hap&&App.hap(12);mm.style.transition='transform .22s ease-in';mm.style.transform='translateY(110%)';const c=mm.querySelector('header button[aria-label="Zamknij"]');setTimeout(()=>{if(c)c.click();else if(mm.parentElement)mm.parentElement.remove()},200)}
-  else{mm.classList.add('snap');mm.style.transform='';if(mm.parentElement)mm.parentElement.style.opacity='';setTimeout(()=>mm.classList.remove('snap'),300)}};
+  else{App.hap&&App.hap(6);mm.classList.add('snap');mm.style.transform='';if(mm.parentElement)mm.parentElement.style.opacity='';setTimeout(()=>mm.classList.remove('snap'),560)}};
  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end)})();
 
 /* 5. dolny pasek: wskaźnik płynnie przesuwa się między zakładkami */
@@ -7258,7 +7326,7 @@ function range(){const t=todayStr(),n=st.per==='30d'?30:st.per==='3m'?90:365,f=a
 const group=(l,key)=>{const m={};l.forEach(e=>{const k=key(e);(m[k]=m[k]||{k,v:0,n:0}).v+=val(e);m[k].n++});return Object.values(m).sort((a,b)=>b.v-a.v)};
 const bars=(rows,col)=>{const mx=Math.max(1,...rows.map(r=>r.v));return rows.length?rows.map(r=>h('div',{style:{margin:'8px 0'}},h('div',{class:'row small',style:{gap:'8px'}},h('span',{class:'sp',style:{overflowWrap:'anywhere'}},r.k),h('span',{class:'muted'},r.n+'×'),h('b',{class:'num'},money(r.v))),h('div',{style:{height:'6px',borderRadius:'3px',background:'var(--card2)',marginTop:'4px'}},h('div',{style:{height:'100%',width:Math.max(3,r.v/mx*100)+'%',borderRadius:'3px',background:col||'var(--accent)'}})))):h('div',{class:'small muted'},'Brak danych.')};
 const card=(title,sub,...kids)=>h('div',{class:'card',style:{marginTop:'14px'}},h('h3',{style:{margin:'0 0 2px'}},title),sub?h('div',{class:'small muted',style:{marginBottom:'6px'}},sub):null,...kids);
-const kpi=(l,v,s,cls)=>h('div',{class:'card kpi'},h('div',{class:'l'},l),h('div',{class:'v '+(cls||'')},v),h('div',{class:'s'},s));
+const kpi=(l,v,s,cls)=>h('div',{class:'card kpi'+(/\bhero\b/.test(cls||'')?' hero':'')},h('div',{class:'l'},l),h('div',{class:'v '+(cls||'')},v),h('div',{class:'s'},s));
 
 /* szybka ocena po kolei */
 function review(){const r=range(),q=r.list.filter(e=>!e.need).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,60);
@@ -7326,7 +7394,7 @@ function render(el){
  if(!all.length){el.append(h('div',{class:'card',style:{marginTop:'14px'}},empty('Brak wydatków w tym okresie','Dodaj wydatki w Transakcjach, a tu ocenisz, które były zbędne.')));return}
  if(!want.length&&!need.length)el.append(card('Jak to działa','Oznaczaj wydatki jako „potrzebny” lub „zbędny”. Możesz to zrobić przy dodawaniu wpisu, ikoną ✓ na liście Transakcji, zbiorczo albo szybko po kolei – przyciskiem „Oceń wydatki”. Na tej podstawie pokażę, ile wydajesz bez potrzeby i co najłatwiej ciąć.'));
  el.append(h('div',{class:'grid',style:{marginTop:'14px'}},
-  kpi('Zbędne',money(sw),tot?Math.round(sw/tot*100)+'% wszystkich wydatków':'—',sw?'warn':''),
+  kpi('Zbędne',money(sw),tot?Math.round(sw/tot*100)+'% wszystkich wydatków':'—',sw?'warn hero':'hero'),
   kpi('Potrzebne',money(sn),tot?Math.round(sn/tot*100)+'% wszystkich wydatków':'—'),
   kpi('Bez oceny',String(none.length),money(sx)),
   kpi('Zbędne miesięcznie',money(avgW),'≈ '+money(avgW*12)+' rocznie',avgW?'warn':'')));
@@ -7426,16 +7494,16 @@ const budBox={k:'budget',label:'Zapisz też jako wydatek w Budżecie (kategoria 
 
 /* ---------- formularze ---------- */
 function carForm(c){const nw=!c;formModal({title:nw?'Nowy samochód':'Edytuj samochód',values:c||{fuelType:'Pb95',odo:''},submit:nw?'Dodaj':'Zapisz',
- fields:[{k:'name',label:'Nazwa',req:true,placeholder:'np. Skoda Octavia'},{k:'plate',label:'Numer rejestracyjny'},{k:'year',label:'Rok produkcji',type:'number'},
-  {k:'fuelType',label:'Paliwo',type:'select',options:['Pb95','Pb98','Diesel','LPG','Hybryda','Elektryczny'].map(v=>({v,l:v}))},{k:'odo',label:'Aktualny przebieg (km)',type:'number',min:0},{k:'note',label:'Notatka (VIN, ciśnienie w oponach…)',type:'textarea'}],
+ fields:[{k:'name',label:'Nazwa',req:true,placeholder:'np. Skoda Octavia'},{k:'plate',adv:true,label:'Numer rejestracyjny'},{k:'year',adv:true,label:'Rok produkcji',type:'number'},
+  {k:'fuelType',label:'Paliwo',type:'select',options:['Pb95','Pb98','Diesel','LPG','Hybryda','Elektryczny'].map(v=>({v,l:v}))},{k:'odo',label:'Aktualny przebieg (km)',type:'number',min:0},{k:'note',adv:true,label:'Notatka (VIN, ciśnienie w oponach…)',type:'textarea'}],
  onSubmit:o=>{o.odo=+o.odo||0;o.year=+o.year||'';if(nw){const x={id:uid(),...o};cars().push(x);ui.car=x.id;svC()}else Object.assign(c,o);changed((nw?'dodano auto: ':'zmieniono auto: ')+o.name)}})}
 function fuelForm(f,c,pre){const nw=!f,last=fuelOf(c)[0];
  formModal({title:nw?'Tankowanie':'Edytuj tankowanie',values:f||{date:t0(),full:true,station:last&&last.station||'',budget:keepBud(),...(pre||{})},submit:nw?'Dodaj':'Zapisz',
  fields:[{k:'date',label:'Dzień',type:'date',req:true},{k:'liters',label:'Litry',type:'number',req:true,min:0.01,step:'any'},
   {k:'price',label:'Cena za litr',type:'number',min:0,step:'any',hint:'Wpisz cenę za litr albo kwotę rachunku – drugą wartość policzę.'},{k:'total',label:'Kwota na rachunku',type:'number',min:0,step:'any'},
   {k:'odo',label:'Przebieg (km)',type:'number',min:0,hint:'Z przebiegu liczę spalanie. Pełny bak do pełnego baku.'},
-  {k:'full',label:'Zatankowano do pełna',type:'checkbox'},{k:'station',label:'Stacja',suggest:()=>[...new Set(C().fuel.map(x=>x.station).filter(Boolean))]},
-  ...drvField(),...(nw?[budBox]:[])],
+  {k:'full',label:'Zatankowano do pełna',type:'checkbox'},{k:'station',adv:true,label:'Stacja',suggest:()=>[...new Set(C().fuel.map(x=>x.station).filter(Boolean))]},
+  ...drvField().map(f=>({...f,adv:true})),...(nw?[budBox]:[])],
  onSubmit:o=>{o.liters=+o.liters;let p=+o.price||0,t=+o.total||0;if(!t&&p)t=o.liters*p;if(!p&&t)p=t/o.liters;if(!t&&!p){toast('Podaj cenę za litr lub kwotę');return false}
   o.price=Math.round(p*1000)/1000;o.total=Math.round(t*100)/100;o.odo=+o.odo||0;
   if(nw){const x={id:uid(),carId:c.id,...o};delete x.budget;C().fuel.push(x);if(o.budget)toBudget({date:o.date,amount:o.total,title:'Paliwo – '+c.name,sub:'Paliwo',party:o.station||'Stacja'});App.db.settings.carToBudget=!!o.budget}else{const b=o.budget;delete o.budget;Object.assign(f,o)}
@@ -7444,7 +7512,7 @@ function costForm(x,c){const nw=!x;
  formModal({title:nw?'Serwis / koszt':'Edytuj koszt',values:x||{date:t0(),kind:'service',budget:keepBud()},submit:nw?'Dodaj':'Zapisz',
  fields:[{k:'date',label:'Dzień',type:'date',req:true},{k:'kind',label:'Rodzaj',type:'select',options:CK.filter(k=>k[0]!=='fuel').map(k=>({v:k[0],l:k[1]}))},
   {k:'title',label:'Co zrobiono',req:true,placeholder:'np. Wymiana klocków hamulcowych'},{k:'amount',label:'Kwota',type:'number',req:true,min:0.01,step:'any'},
-  {k:'odo',label:'Przebieg (km)',type:'number',min:0},{k:'place',label:'Warsztat / miejsce',suggest:()=>[...new Set(C().costs.map(y=>y.place).filter(Boolean))]},...drvField(),...(nw?[budBox]:[])],
+  {k:'odo',adv:true,label:'Przebieg (km)',type:'number',min:0},{k:'place',adv:true,label:'Warsztat / miejsce',suggest:()=>[...new Set(C().costs.map(y=>y.place).filter(Boolean))]},...drvField().map(f=>({...f,adv:true})),...(nw?[budBox]:[])],
  onSubmit:o=>{o.amount=+o.amount;o.odo=+o.odo||0;const b=o.budget;delete o.budget;if(nw){C().costs.push({id:uid(),carId:c.id,...o});if(b)toBudget({date:o.date,amount:o.amount,title:o.title,sub:CKN[o.kind],party:o.place||'Warsztat'});App.db.settings.carToBudget=!!b}else Object.assign(x,o);changed('koszt: '+o.title)}})}
 function dueForm(d,c){const nw=!d;
  formModal({title:nw?'Nowy termin':'Edytuj termin',values:d||{kind:'oc',remind:30,date:addDays(t0(),365)},submit:nw?'Dodaj':'Zapisz',
@@ -7738,7 +7806,7 @@ async function info(){const o=[];const row=(a,b,ok)=>o.push([a,b,ok]);
  try{const s=OD.status();row('OneDrive',({local:'nie połączono',ok:'działa',busy:'trwa synchronizacja',error:'błąd',offline:'offline',pending:'czeka na wysłanie',conflict:'konflikt'})[s.k]+(s.t&&s.k!=='local'?': '+s.t:''),s.k==='ok'||s.k==='local')}catch(e){}
  return o}
 function report(o){return 'MyLife – diagnostyka '+fmt(Date.now())+'\n'+o.map(r=>r[0]+': '+r[1]).join('\n')+'\n\nOstatnie zdarzenia:\n'+(L.slice(-15).reverse().map(x=>fmt(x.t)+' ['+x.k+'] '+x.m+(x.n>1?' ×'+x.n:'')).join('\n')||'brak')}
-App.diagCard=()=>{const box=h('div',{class:'small',style:{marginTop:'8px'}},'Wczytuję…');let rep='';
+App.diagCard=()=>{const box=h('div',{class:'small',style:{marginTop:'8px'}},App.skel('rows',3));let rep='';
  const d=h('details',null,h('summary',{style:{cursor:'pointer',fontWeight:600}},'Diagnostyka'),box);
  d.addEventListener('toggle',async()=>{if(!d.open)return;const o=await info();rep=report(o);box.innerHTML='';
   box.append(...o.map(r=>h('div',{class:'li',style:{padding:'6px 0'}},h('div',{class:'sp'},h('div',{class:'small muted'},r[0]),h('div',null,(r[2]===false?'⚠ ':r[2]===true?'✓ ':'')+r[1])))));
@@ -7768,7 +7836,7 @@ const fmtRate=x=>(+x).toLocaleString('pl-PL',{maximumFractionDigits:2})+'%';
 function form(L){const isNew=!L;formModal({title:isNew?'Nowy kredyt':'Edytuj kredyt',values:L||{name:'',amount:'',rate:'',months:'',start:todayStr(),type:'annuity'},
  fields:[{k:'name',label:'Nazwa',req:true,placeholder:'np. Kredyt hipoteczny, Raty za telefon'},{k:'amount',label:'Kwota kredytu ('+Budget.base()+')',type:'number',req:true,min:1},
   {k:'rate',label:'Oprocentowanie roczne (%)',type:'number',min:0,max:100,step:'0.01',hint:'0 dla rat bez odsetek.'},{k:'months',label:'Liczba rat',type:'number',req:true,min:1,max:600},
-  {k:'start',label:'Data pierwszej raty',type:'date',req:true},{k:'type',label:'Rodzaj rat',type:'select',options:[{v:'annuity',l:'Równe (annuitetowe)'},{v:'dec',l:'Malejące'}]}],
+  {k:'start',label:'Data pierwszej raty',type:'date',req:true},{k:'type',adv:true,advDefault:'annuity',label:'Rodzaj rat',type:'select',options:[{v:'annuity',l:'Równe (annuitetowe)'},{v:'dec',l:'Malejące'}]}],
  onSubmit:o=>{o={name:o.name.trim(),amount:+o.amount,rate:+o.rate||0,months:Math.round(+o.months),start:o.start,type:o.type};if(isNew)LS().push({id:uid(),extras:[],...o});else Object.assign(L,o);Budget.changed('kredyt: '+o.name)}})}
 function extraForm(L){formModal({title:'Nadpłata kredytu',values:{date:todayStr(),amount:''},fields:[{k:'date',label:'Data nadpłaty',type:'date',req:true},{k:'amount',label:'Kwota nadpłaty ('+Budget.base()+')',type:'number',req:true,min:1,hint:'Nadpłata skraca okres kredytu przy tej samej racie.'}],
  onSubmit:o=>{(L.extras=L.extras||[]).push({date:o.date,amount:+o.amount});Budget.changed('nadpłata kredytu: '+L.name)}})}
@@ -7975,11 +8043,11 @@ function itemForm(it){const isNew=!it;formModal({title:isNew?'Nowa pozycja mają
  onSubmit:o=>{const cu=o.cur&&o.cur!==Budget.base()?o.cur:'';if(isNew){const n={id:uid(),name:o.name.trim(),kind:o.kind,hist:[{d:todayStr(),v:+o.value||0}]};if(cu)n.cur=cu;NS().push(n)}else{it.name=o.name.trim();it.kind=o.kind;if(cu)it.cur=cu;else delete it.cur}Budget.changed('majątek netto: '+o.name)}})}
 function valueForm(it){const cur=valAt(it,todayStr());formModal({title:'Nowa wartość: '+it.name,values:{value:cur==null?'':cur,date:todayStr()},hint:'Poprzednie wartości zostają w historii wykresu.',fields:[{k:'value',label:'Wartość ('+(it.cur||Budget.base())+')',type:'number',req:true,min:0},{k:'date',label:'Od dnia',type:'date',req:true}],
  onSubmit:o=>{it.hist=(it.hist||[]).filter(x=>x.d!==o.date);it.hist.push({d:o.date,v:+o.value||0});it.hist.sort((a,b)=>a.d.localeCompare(b.d));Budget.changed('majątek netto: wartość '+it.name)}})}
-const kp=(l,v,s,c='')=>h('div',{class:'card kpi'},h('div',{class:'l'},l),h('div',{class:'v num '+c},v),h('div',{class:'s'},s||''));
+const kp=(l,v,s,c='')=>h('div',{class:'card kpi'+(/\bhero\b/.test(c)?' hero':'')},h('div',{class:'l'},l),h('div',{class:'v num '+c},v),h('div',{class:'s'},s||''));
 function render(el){const t=todayStr(),now=at(t),pm=at(monthEnd(addMonths(curMk(),-1))),d=now.net-pm.net,items=NS(),loans=LN();
  const empty0=!items.length&&!loans.length&&!Budget.B().cards.length&&Math.abs(now.acc)<0.005;
  const ser=series(ui.n),lab=ser.map(x=>MONTHS[+x.mk.slice(5)-1].slice(0,3)+(ui.n>12?" '"+x.mk.slice(2,4):''));
- el.append(h('div',{class:'grid'},kp('Majątek netto',money(now.net),'konta + aktywa − zobowiązania',now.net<0?'bad':''),
+ el.append(h('div',{class:'grid'},kp('Majątek netto',money(now.net),'konta + aktywa − zobowiązania',now.net<0?'bad hero':'hero'),
   kp('Zmiana w tym miesiącu',(d>=0?'+':'−')+money(Math.abs(d)),'od końca poprzedniego miesiąca',d>=0?'good':'bad'),kp('Aktywa',money(now.acc+now.assets),'konta, gotówka i ręczne pozycje'),kp('Zobowiązania',money(now.loans+now.debts),'kredyty i inne długi')));
  el.append(h('div',{style:{marginTop:'12px'}},exportBar('Majatek netto',()=>[['Miesiąc','Konta','Aktywa ręczne','Kredyty','Inne długi','Majątek netto'],...series(60).map(x=>[x.mk,Math.round(x.acc*100)/100,Math.round(x.assets*100)/100,Math.round(x.loans*100)/100,Math.round(x.debts*100)/100,Math.round(x.net*100)/100])])));
  el.append(h('div',{class:'card',style:{marginTop:'16px'}},h('div',{class:'row wrap',style:{justifyContent:'space-between',gap:'8px'}},h('h3',{style:{margin:0}},'Majątek netto w czasie'),
@@ -8433,6 +8501,14 @@ SP.ease=LIN?SP.linear:'cubic-bezier(.3,1.4,.5,1)';SP.native=LIN;
 try{const rs=document.documentElement.style;if(LIN)rs.setProperty('--spring',SP.linear);rs.setProperty('--spring-d',SP.ms+'ms')}catch(e){}
 App.spring=SP;
 
+/* ---------- 1b. komunikaty dla czytników ekranu i znacznik „pracuję” dla operacji w tle ---------- */
+let live=null;
+App.announce=function(msg,assertive){try{if(!msg)return;if(!live||!live.isConnected){live=document.createElement('div');live.id='srlive';live.setAttribute('role','status');live.setAttribute('aria-atomic','true');live.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';document.body.append(live)}
+ live.setAttribute('aria-live',assertive?'assertive':'polite');live.textContent='';setTimeout(()=>{live.textContent=msg},50)}catch(e){}};
+App.working=function(label){let chip=null,done=false;App.announce(label);
+ const t=setTimeout(()=>{if(done)return;const box=document.getElementById('toasts');if(!box)return;chip=h('div',{class:'toast work',role:'status'},h('span',{class:'mspin sm','aria-hidden':'true'}),label);box.append(chip)},400);
+ return function(ok,msg){if(done)return;done=true;clearTimeout(t);if(chip)chip.remove();App.announce(msg||(ok===false?'Nie udało się dokończyć operacji':'Gotowe'),ok===false)}};
+
 /* ---------- 2. szkielet ładowania (ta sama wysokość i układ co docelowa lista) ---------- */
 App.skel=function(kind,n){
  if(kind==='box')return h('div',{class:'skel skel-box',role:'status','aria-busy':'true','aria-label':'Ładowanie…',style:{'--h':(n||96)+'px'}});
@@ -8460,7 +8536,7 @@ App.morph=function(b,p){
    if(!ok&&b.animate&&!RM())b.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:320,easing:'ease-out'});
    setTimeout(()=>{if(!b.isConnected)return;b.style.width=w+'px';b.classList.remove('done','err');
     setTimeout(()=>{if(!b.isConnected)return;b.innerHTML=html;setTimeout(()=>{if(b.isConnected)clean()},SP.ms)},140)},ok?620:900)},Math.max(0,320-(Date.now()-t0)))};
- Promise.resolve(p).then(()=>fin(true),e=>{fin(false);Promise.reject(e)})};
+ Promise.resolve(p).then(()=>{fin(true);App.announce((lab?lab+': ':'')+'gotowe');App.hap&&App.hap(14)},e=>{fin(false);App.announce((lab?lab+': ':'')+'nie udało się',true);App.hap&&App.hap([20,40,20]);Promise.reject(e)})};
 /* ptaszek w przycisku zatwierdzającym (zamykające się okno) */
 function morphDone(b){const w=b.offsetWidth,hh=b.offsetHeight;if(!w)return;b.style.width=w+'px';b.classList.add('mph');void b.offsetWidth;b.classList.add('done');b.innerHTML=CK;b.style.width=hh+'px'}
 
@@ -8493,6 +8569,7 @@ App.exitModal=function(ovl){
    if(m&&m.animate)m.animate([{opacity:1,transform:'none'},{opacity:0,transform:rm?'none':(mob?'translateY(28px)':'scale(.96)')}],{duration:dur,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).finished.then(()=>ovl.remove(),()=>ovl.remove());
    else setTimeout(()=>ovl.remove(),dur)};
   const pb=ok&&!rm?ovl.querySelector('footer .btn.primary'):null;
+  if(ok){App.hap&&App.hap(12);App.announce('Zapisano')}
   if(pb){morphDone(pb);setTimeout(run,240)}else run();
   setTimeout(()=>{if(ovl.isConnected)ovl.remove()},1400);
  }catch(e){try{ovl.remove()}catch(_){}}};
@@ -8550,8 +8627,218 @@ App.render=function(){let pre=null;try{pre=snap()}catch(e){}
  const r=r1.apply(this,arguments);try{after(pre)}catch(e){}return r};
 App.motion3={spring:SP,roll,morphDone,snap,after};
 })();
+/* ===== 8.73: bezpieczeństwo danych: podgląd przed wczytaniem kopii, „Cofnij” po edycji wpisu ===== */
+(()=>{
+const SKIPK={settings:1,trash:1,log:1};
+/* liczba wpisów w każdym module (tablice jednego poziomu w głąb, jak w sprawdzaniu pliku kopii) */
+App.countsOf=function(db){const out={};if(!db||typeof db!=='object')return out;
+ for(const k in db){if(SKIPK[k])continue;const v=db[k];let c=0;if(Array.isArray(v))c=v.length;else if(v&&typeof v==='object')for(const p in v)if(Array.isArray(v[p]))c+=v[p].length;
+  if(c){const md=(App.mods||[]).find(x=>x.id===k);out[k]={t:md?md.title:k,n:c}}}return out};
+const total=c=>Object.values(c).reduce((s,x)=>s+x.n,0);
+const ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<=0?'dziś':d===1?'wczoraj':d+' dni temu'};
+const fmtDate=t=>new Date(t).toLocaleString('pl-PL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+/* o: {title, label, yes, db | env | getDb, when, onConfirm, noCurrent}
+   db: odczytane dane; env: zawartość pliku (zaszyfrowana wymaga hasła); getDb: funkcja zwracająca (obietnicę) dane */
+App.restorePreview=function(o){
+ const cur=o.noCurrent||!App.db?{}:App.countsOf(App.db),curN=total(cur);
+ let close;const body=h('div',{class:'col',style:{gap:'10px'}});
+ const yes=btn(o.yes||'Wczytaj i zastąp',()=>{close();try{o.onConfirm()}catch(e){console.error(e)}},'primary');
+ const cancel=btn('Anuluj',()=>close(),'ghost');
+ const actions=[yes,cancel];
+ close=modal({title:o.title||'Wczytać kopię?',body,actions});
+ const full=(db,enc)=>{
+  const bk=App.countsOf(db),bkN=total(bk),when=(db.settings&&db.settings.lastBackup&&!isNaN(Date.parse(db.settings.lastBackup)))?Date.parse(db.settings.lastBackup):o.when||null;
+  body.replaceChildren();
+  body.append(h('div',{class:'small muted'},[o.label||'Kopia',enc?'zaszyfrowana':null,when?'z '+fmtDate(when)+' ('+ago(when)+')':'bez daty'].filter(Boolean).join(' · ')));
+  if(!bkN){yes.textContent='Wczytaj mimo to';body.append(h('div',{class:'chip bad',role:'alert',style:{display:'block',padding:'10px 12px'}},'Ta kopia nie zawiera żadnych wpisów. Wczytanie jej wyczyści dane tego konta.'))}
+  body.append(h('div',{class:'small'},h('b',null,bkN+' wpisów'),' w '+Object.keys(bk).length+' modułach'+(curN?'; teraz masz '+curN+'.':'.')));
+  if(o.noCurrent||!App.mode)body.append(h('div',{class:'small muted'},'Z kopii powstanie nowe konto. Żadne istniejące dane nie zostaną zmienione.'));
+  else body.append(h('div',{class:'small muted'},curN?'To zastąpi obecne dane tego konta. Obecny stan zapiszę wcześniej w Historii wersji, więc będzie można do niego wrócić.':'To konto jest teraz puste, więc nic nie zostanie nadpisane.'));
+  const ids=[...new Set([...Object.keys(cur),...Object.keys(bk)])].sort((a,b)=>Math.max((bk[b]||{n:0}).n,(cur[b]||{n:0}).n)-Math.max((bk[a]||{n:0}).n,(cur[a]||{n:0}).n));
+  const less=ids.filter(k=>(bk[k]?bk[k].n:0)<(cur[k]?cur[k].n:0));
+  if(less.length&&curN)body.append(h('div',{class:'chip warn',role:'status',style:{display:'block',padding:'10px 12px'}},'Uwaga, w kopii jest mniej wpisów niż teraz: '+less.slice(0,5).map(k=>(cur[k]||bk[k]).t+' ('+((bk[k]?bk[k].n:0)-(cur[k]?cur[k].n:0))+')').join(', ')+(less.length>5?' i inne':'')+'.'));
+  if(ids.length){const g=h('div',{class:'rp-tab',role:'table','aria-label':'Porównanie liczby wpisów'},
+    h('div',{class:'rp-r rp-h',role:'row'},h('span',null,'Moduł'),h('span',null,'Teraz'),h('span',null,'W kopii'),h('span',null,'Różnica')));
+   ids.forEach(k=>{const a=cur[k]?cur[k].n:0,b=bk[k]?bk[k].n:0,d=b-a,t=(cur[k]||bk[k]).t;
+    g.append(h('div',{class:'rp-r',role:'row'},h('span',null,t),h('span',{class:'num'},String(a)),h('span',{class:'num'},String(b)),h('span',{class:'num '+(d<0?'bad':d>0?'good':'muted')},d===0?'=':(d>0?'+':'−')+Math.abs(d))))});
+   body.append(g)}
+  };
+ const msg=(t,bad)=>{body.replaceChildren(h('p',{class:bad?'small':'small muted',style:bad?{color:'var(--bad-ink)'}:null},t))};
+ const loadDb=async()=>{body.replaceChildren(App.skel('rows',3));actions.forEach(x=>x.disabled=true);
+  try{const db=await o.getDb();actions.forEach(x=>x.disabled=false);if(!db||typeof db!=='object')throw 0;full(db,!!o.enc)}
+  catch(e){cancel.disabled=false;yes.hidden=true;msg('Tej wersji nie da się odczytać (np. po zmianie hasła konta), więc nie mogę pokazać jej zawartości ani jej przywrócić.',true)}};
+ if(o.db)full(o.db,!!o.enc);
+ else if(o.getDb)loadDb();
+ else if(o.env&&o.env.enc&&o.env.s&&o.env.c){
+  const pw=h('input',{type:'password',placeholder:'Hasło konta, z którego jest kopia',style:{width:'100%'},'aria-label':'Hasło do kopii'}),er=h('div',{class:'small',role:'alert',style:{color:'var(--bad-ink)',minHeight:'1em'}});
+  const show=btn('Pokaż zawartość',async()=>{er.textContent='';try{const key=await Crypt.derive(pw.value,Crypt.unb(o.env.s),o.env.iter),db=await Crypt.open(key,o.env);yes.hidden=false;full(db,true)}catch(e){er.textContent='Nie udało się odszyfrować: złe hasło albo uszkodzony plik.'}},'');
+  pw.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();show.click()}});
+  body.append(h('div',{class:'small muted'},[o.label||'Kopia','zaszyfrowana'].join(' · ')),h('p',{class:'small',style:{margin:0}},'Kopia jest zaszyfrowana. Podaj jej hasło, a pokażę, ile wpisów zawiera i co zmieni. Hasło służy tylko do podglądu na tym urządzeniu.'),pw,er,h('div',{class:'row'},show));
+  yes.textContent='Wczytaj bez podglądu';setTimeout(()=>pw.focus(),60)}
+ else{yes.hidden=false;msg('Nie mogę pokazać zawartości tej kopii.')}
+ return close};
+
+})();
+/* 8.73: Ustawienia: wyszukiwarka oraz podział na „Podstawowe” i „Zaawansowane” (tak samo jak „Więcej opcji” w formularzach) */
+(function(){
+const BASIC=['Wygląd','Waluty','Dane i prywatność','Szyfrowanie danych','Tryb aplikacji','Powiadomienia','Kopia zapasowa do pliku','Synchronizacja OneDrive','Aplikacja na ekranie głównym','Moje skróty','Tryb i usuwanie','Prywatność i zgodność z prawem'];
+/* słowa kluczowe, po których kartę też da się znaleźć */
+const KW={
+ 'Wygląd':'motyw ciemny jasny czarny czcionka rozmiar tekstu kontrast konfetti jedna ręka wibracje dźwięk animacje ruch język',
+ 'Waluty':'kurs euro dolar funt pieniądze',
+ 'Dane i prywatność':'eksport import kopia dane lokalne czyszczenie',
+ 'Szyfrowanie danych':'hasło pin biometria odcisk palca face id blokada sejf bezpieczeństwo odblokowanie',
+ 'Tryb aplikacji':'prosty pełny moduły menu schowaj uproszczony',
+ 'Powiadomienia':'przypomnienia alarm push poranne podsumowanie cisza nocna wibracje',
+ 'Kopia zapasowa do pliku':'backup kopia zapis folder tygodniowa',
+ 'Synchronizacja OneDrive':'chmura microsoft synchronizacja urządzenia konto',
+ 'Aplikacja na ekranie głównym':'instalacja zainstaluj pwa ikona ekran początkowy udostępnij',
+ 'Moje skróty':'skrót szybkie akcje plus przycisk',
+ 'Tryb i usuwanie':'wyloguj zmień konto usuń wyczyść dane reset',
+ 'Prywatność i zgodność z prawem':'rodo regulamin polityka mapa osm cookies dostępność',
+ 'Samouczki paneli':'pomoc jak to działa instrukcja',
+ 'Połączenie i aktualizacje':'wersja online offline aktualizacja odśwież service worker',
+ 'Historia wersji i kosz':'cofnij przywróć wersja snapshot kopie automatyczne',
+ 'Co nowego':'zmiany nowości wersja changelog',
+ 'Kosz':'usunięte przywróć',
+ 'Diagnostyka i pomoc techniczna':'błąd problem test naprawa zgłoszenie',
+ 'Dolny pasek i podsumowania':'zakładki nawigacja pasek tło dziś kompaktowe',
+ 'Miejsce w pamięci':'pamięć pojemność storage zdjęcia ochrona trwała',
+ 'Samouczek i podpowiedzi':'przewodnik podpowiedzi sugestie tagi',
+ 'Dziennik zmian':'log historia działań',
+ 'Twój rok w liczbach':'podsumowanie roku statystyki',
+ 'Narzędzia':'duplikaty wspólna lista szablony zakupy'
+};
+const VKEY='mylife.ui.setView';
+const rd=()=>{try{const v=localStorage.getItem(VKEY);return v==='all'||v==='adv'||v==='basic'?v:'basic'}catch(e){return'basic'}};
+const wr=v=>{try{localStorage.setItem(VKEY,v)}catch(e){}};
+let view=rd(),query='',reveal=null,annT=0;
+const norm=s=>String(s||'').toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[̀-ͯ]/g,'');
+const title=c=>{const t=c.querySelector(':scope>h3');return t?t.textContent.trim():''};
+const isAdv=t=>!BASIC.includes(t);
+const cards=v=>[...v.querySelectorAll('.card')].filter(c=>!c.classList.contains('help-banner')&&c.parentElement&&(c.parentElement===v||c.parentElement.parentElement===v)&&title(c));
+
+App.settingsReveal=t=>{reveal=t||null};
+
+function apply(v){
+ if(!v)return;const list=cards(v),q=norm(query).trim(),words=q?q.split(/\s+/):[];
+ let shown=0,hiddenAdv=0;
+ list.forEach(c=>{
+  const t=title(c),adv=isAdv(t);let show;
+  if(words.length){const hay=norm(t+' '+(KW[t]||'')+' '+c.textContent);show=words.every(w=>hay.includes(w))}
+  else show=view==='all'||(view==='adv'?adv:!adv);
+  c.classList.toggle('set-hid',!show);if(show)shown++;else if(adv&&!words.length&&view==='basic')hiddenAdv++;
+  c.dataset.setAdv=adv?'1':'0'});
+ v.querySelectorAll(':scope>.grid').forEach(g=>g.classList.toggle('set-hid',!g.querySelector(':scope>.card:not(.set-hid)')));
+ const info=v.querySelector('#set-info'),empt=v.querySelector('#set-none'),more=v.querySelector('#set-more');
+ if(info)info.textContent=words.length?(shown?shown+' '+(shown===1?'wynik':shown<5?'wyniki':'wyników'):'Brak wyników'):'';
+ if(empt)empt.hidden=!(words.length&&!shown);
+ if(more){more.hidden=!(hiddenAdv>0);const n=more.querySelector('b');if(n)n.textContent=hiddenAdv}
+ if(words.length){clearTimeout(annT);annT=setTimeout(()=>{try{App.announce(shown?shown+' '+(shown===1?'wynik':shown<5?'wyniki':'wyników')+' w ustawieniach':'Brak wyników w ustawieniach')}catch(e){}},700)}
+}
+
+function setView(v,persist){view=v;if(persist)wr(v);const root=document.getElementById('view');
+ const sg=root&&root.querySelector('#set-seg');if(sg)[...sg.children].forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});apply(root)}
+
+function bar(){
+ const inp=h('input',{type:'search',id:'set-q',placeholder:'Szukaj w ustawieniach…','aria-label':'Szukaj w ustawieniach',autocomplete:'off',value:query,
+  oninput:e=>{query=e.target.value;apply(document.getElementById('view'))},
+  onkeydown:e=>{if(e.key==='Escape'&&query){e.preventDefault();e.stopPropagation();query='';e.target.value='';apply(document.getElementById('view'))}}});
+ const opts=[['basic','Podstawowe'],['adv','Zaawansowane'],['all','Wszystkie']];
+ const sg=h('div',{class:'seg',id:'set-seg',role:'tablist','aria-label':'Zakres ustawień'},opts.map(([v,l])=>h('button',{type:'button','data-v':v,class:v===view?'on':'',role:'tab','aria-selected':v===view,onclick:()=>setView(v,true)},l)));
+ return h('div',{class:'setbar'},
+  h('div',{class:'setbar-row'},inp,sg),
+  h('div',{id:'set-info',class:'tiny muted','aria-hidden':'true',style:{minHeight:'0'}}));
+}
+function foot(){
+ return h('div',null,
+  h('div',{id:'set-none',class:'card',hidden:true,style:{textAlign:'center'}},h('div',{class:'muted'},'Nic nie pasuje do wpisanej frazy.'),h('div',{style:{marginTop:'10px'}},h('button',{type:'button',class:'btn',onclick:()=>{query='';const i=document.getElementById('set-q');if(i){i.value='';i.focus()}setView('all',false)}},'Wyczyść wyszukiwanie'))),
+  h('div',{id:'set-more',class:'setmore',hidden:true},
+   h('div',{class:'tiny muted'},h('b',null,'0'),' zaawansowanych ustawień jest schowanych: samouczki, historia wersji, kosz, diagnostyka, miejsce w pamięci i inne.'),
+   h('button',{type:'button',class:'btn sm',onclick:()=>setView('adv',true)},'Pokaż zaawansowane')));
+}
+
+const r0=App.render;
+App.render=function(){const r=r0.apply(this,arguments);
+ try{const id=App.curMod&&App.curMod.id,v=document.getElementById('view');
+  if(id==='settings'&&v&&!v.querySelector('#set-q')){
+   const first=v.querySelector(':scope>.grid')||v.querySelector(':scope>.card:not(.help-banner)');
+   if(first){
+    if(reveal){view='all';query=''}
+    v.insertBefore(bar(),first);v.append(foot());apply(v);
+    setTimeout(()=>{try{if(document.getElementById('view')===v&&App.curMod&&App.curMod.id==='settings')apply(v)}catch(e){}},500);
+    if(reveal){const t=reveal;reveal=null;const c=cards(v).find(x=>title(x)===t);if(c)setTimeout(()=>{try{c.scrollIntoView({block:'start',behavior:'auto'});c.classList.add('set-flash');setTimeout(()=>c.classList.remove('set-flash'),1600)}catch(e){}},60)}
+   }}}catch(e){}
+ return r};
+})();
+/* 8.73: powiadomienia: uczciwy opis, co działa przy zamkniętej aplikacji, oraz pasek „Na dziś” po otwarciu (nie zależy od pracy w tle) */
+(function(){
+const OFF='mylife.openbar.off',LAST=()=>'mylife.openbar.'+(App.mode||'');
+const rdOff=()=>{try{return localStorage.getItem(OFF)==='1'}catch(e){return false}};
+const plat=()=>{const ua=navigator.userAgent||'';
+ const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const android=/Android/.test(ua);
+ let st=false;try{st=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){}
+ return{ios,android,st}};
+const pl=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?b:c;
+
+/* ---------- opis w Ustawieniach → Powiadomienia ---------- */
+function explain(){
+ const P=plat();
+ const li=(mark,cls,txt)=>h('div',{class:'nh-row'},h('span',{class:'nh-m '+cls,'aria-hidden':'true'},mark),h('div',{class:'small'},txt));
+ let note=null;
+ if(P.ios&&!P.st)note=h('div',{class:'nh-note warn small'},h('b',null,'Na iPhonie: '),'powiadomienia działają dopiero po dodaniu aplikacji do ekranu początkowego (Udostępnij → Do ekranu początkowego, iOS 16.4 lub nowszy). W samej Safari ich nie będzie.');
+ else if(P.ios)note=h('div',{class:'nh-note small'},h('b',null,'Na iPhonie: '),'aplikacja jest dodana do ekranu początkowego, więc powiadomienia mogą się pokazywać. iOS nie pozwala jednak aplikacji działać w tle, dlatego przy zamkniętej aplikacji zwykle nic nie przyjdzie.');
+ else if(P.android)note=h('div',{class:'nh-note small'},h('b',null,'Na Androidzie: '),'powiadomienia zwykle przychodzą, dopóki system nie uśpi aplikacji. Tryb oszczędzania baterii potrafi je wstrzymać. Jeśli to ważne, wyłącz dla MyLife App optymalizację baterii.');
+ const d=h('details',{class:'nh',open:P.ios||undefined},
+  h('summary',null,'Co działa, gdy aplikacja jest zamknięta?'),
+  h('div',{class:'nh-body'},
+   li('✓','good','Aplikacja otwarta (także chwilę po zminimalizowaniu): poranne podsumowanie, przypomnienia o wydarzeniach i pasek „Na dziś” po otwarciu.'),
+   li('✓','good','Zawsze, także przy zamkniętej aplikacji: wydarzenia wyeksportowane do kalendarza telefonu z alarmem. Import i eksport → Kalendarz i kopia → Eksportuj do kalendarza (.ics). Przypomina wtedy sam telefon.'),
+   li('✕','bad','Aplikacja zamknięta: powiadomień z MyLife nie można zagwarantować. Aplikacja działa bez serwera, więc nikt nie może jej „obudzić” o ustalonej godzinie. Na iPhonie zwykle nie przyjdą wcale, na Androidzie zależy to od oszczędzania baterii.'),
+   note,
+   h('label',{class:'chk small',style:{marginTop:'10px'}},h('input',{type:'checkbox',name:'openbar',checked:!rdOff(),onchange:e=>{try{if(e.target.checked)localStorage.removeItem(OFF);else localStorage.setItem(OFF,'1')}catch(err){}}}),'Pokazuj pasek „Na dziś” po otwarciu aplikacji (działa bez zgody na powiadomienia)')));
+ return d}
+const nc0=App.notifCard;
+if(typeof nc0==='function')App.notifCard=function(){const c=nc0.apply(this,arguments);try{if(c)c.append(explain())}catch(e){}return c};
+
+/* ---------- pasek „Na dziś” po otwarciu ---------- */
+function items(){
+ let g={late:[],today:[],pay:[],ev:[]};try{if(typeof Notify!=='undefined')g=Notify.gather()}catch(e){}
+ const ev=(g.ev||[]).map(x=>(x.st?x.st+' ':'')+(x.title||'')).filter(Boolean);
+ return{late:g.late||[],today:g.today||[],pay:g.pay||[],ev}}
+App.openBarData=items;
+App.openBar=function(force){
+ try{
+  if(!App.db||(!force&&(App.mode==='demo'||rdOff())))return false;
+  if(document.getElementById('bk-open'))return false;
+  if(!force){let last=0;try{last=+localStorage.getItem(LAST())||0}catch(e){}if(Date.now()-last<4*36e5)return false}
+  const it=items(),n=it.late.length+it.today.length+it.pay.length+it.ev.length;if(!n)return false;
+  try{localStorage.setItem(LAST(),String(Date.now()))}catch(e){}
+  const line=(label,arr)=>arr.length?h('div',{class:'small'},h('b',null,label+': '),arr.slice(0,3).join(', ')+(arr.length>3?' +'+(arr.length-3):'')):null;
+  const title='Na dziś: '+n+' '+pl(n,'rzecz','rzeczy','rzeczy');
+  const bar=document.createElement('div');bar.id='bk-open';bar.setAttribute('role','status');bar.style.cssText=App.barStyle+';border-color:var(--accent,#0a84ff)';
+  let tm=0;const close=()=>{clearTimeout(tm);if(bar.isConnected)bar.remove()};
+  const tasksN=it.late.length+it.today.length;
+  bar.append(h('div',{style:{fontWeight:700,marginBottom:'4px'}},title),
+   h('div',{style:{display:'grid',gap:'2px',marginBottom:'10px'}},line('Zaległe',it.late),line('Zadania',it.today),line('Płatności',it.pay),line('Wydarzenia',it.ev)),
+   h('div',{class:'row wrap',style:{gap:'8px'}},
+    h('button',{type:'button',class:'btn primary sm',onclick:()=>{close();try{App.go(tasksN?'tasks':'today')}catch(e){}}},tasksN?'Pokaż zadania':'Otwórz Dziś'),
+    h('button',{type:'button',class:'btn ghost sm',onclick:close},'OK')));
+  App.bars().append(bar);
+  try{App.announce(title+'. '+[it.late.length?'Zaległe: '+it.late.length:'',it.today.length?'Zadania: '+it.today.length:'',it.pay.length?'Płatności: '+it.pay.length:'',it.ev.length?'Wydarzenia: '+it.ev.length:''].filter(Boolean).join('. '))}catch(e){}
+  /* znika sam po chwili, o ile nikt na nim nie ma fokusu ani myszy */
+  const arm=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(bar.isConnected&&!bar.matches(':hover')&&!bar.contains(document.activeElement))bar.remove();else arm()},15000)};arm();
+  return true}catch(e){return false}};
+
+const en0=App.enter;
+App.enter=function(){const r=en0.apply(this,arguments);
+ try{if(!App.popupsOk||App.popupsOk())setTimeout(()=>App.openBar(false),App.popupDelay?App.popupDelay(1800):1800)}catch(e){}
+ return r};
+})();
 /* GENEROWANE z pwa/ZMIANY.txt przez mk_whatsnew.py – nie edytować ręcznie */
-const WHATS_NEW=[{"v": "8.72", "items": ["Przyciski wyglądają na klikalne (cień, kolor akcentu, główny przycisk z wypełnieniem), elementy informacyjne są płaskie", "Wyraźna hierarchia: duże saldo w Budżecie, małe stonowane etykiety, jeden główny przycisk w oknie", "Liczby tabelaryczne (równa szerokość cyfr) w tekście, polach, cenach i licznikach", "Formularze: ciasno w grupie, luźno między grupami; formularz wydatku z sekcją „Więcej opcji”", "Ruch: sprężyna 400/28, toczące się cyfry salda, przyciski zmieniają się w spinner i ptaszek, wyjście okien ~150 ms, animacja układu listy, wiersze co 40 ms, miniatura rośnie w podgląd zdjęcia", "Reduced motion: zamiast przesuwania i powiększania proste pojawienie się", "Szkielety ładowania bez spinnera, puste stany z podpowiedzią, ikona play wyśrodkowana optycznie"]}, {"v": "8.71", "items": ["Kopia zapasowa: pasek „Zrób pierwszą kopię” po założeniu konta, karta „Ostatnia kopia: X dni temu” na ekranie Dziś", "Tygodniowa zaszyfrowana kopia w OneDrive z datą (8 ostatnich), pobieranie kopii, komunikat z „Spróbuj ponownie” przy błędzie", "Moje skróty: wybór do 3 akcji (Dziś, okno „+”, linki do ekranu głównego)", "Powtórz ostatni wpis w modułach: Budżet, Zadania, Trening, Zdrowie, Jedzenie, Nauka, Hobby, Samochód", "Tydzień a plan: nawyki, zadania z terminem i cele godzin z kalendarza w jednym widoku", "Powiązania w danych (sen, nastrój, wydatki, treningi, nawyki) w Przeglądzie tygodnia", "Szukaj: filtr modułu łączy się z filtrem daty, zakres od–do", "Cofnij po każdym usunięciu wpisu, podpowiedzi w pustych ekranach", "Strona prywatności uzupełniona o kopie tygodniowe w OneDrive; nowe testy"]}, {"v": "8.70", "items": ["Pasek boczny: po wybraniu modułu strona otwiera się od góry, pasek zachowuje swoje przewinięcie i pokazuje aktywną pozycję, a na telefonie otwarty pasek blokuje przewijanie tła", "Naprawa: wysunięty pasek boczny nie ucieka poza ekran po zjechaniu na dół strony (animacja startu zostawiała transformację na kontenerze aplikacji)", "Nowy test przewijania paska bocznego"]}, {"v": "8.69", "items": ["Kalendarz → Statystyki: cele tygodniowe dla aktywności (np. nauka 5 h) z postępem oraz eksport tabeli czasu (CSV, Excel, PDF)", "Eksport (CSV, Excel, PDF): harmonogram kredytu, historia majątku netto, fiszki i terminy podatkowe", "Nowy test eksportów i celów w zestawie testów"]}, {"v": "8.68", "items": ["Strzałki przewijania w zakładkach modułów są okrągłe i wyśrodkowane; wyrównane ikony w przyciskach i kółka wyboru kolorów", "Kalendarz → Statystyki: nowa sekcja „Czas i aktywności” (godziny i liczba razy na tydzień, miesiąc, kwartał i rok, trend)", "Bezpieczeństwo: CSP z hashem skryptu (blokuje wstrzyknięty kod), blokada osadzania w ramce, ochrona przed zatruciem JSON i formułami CSV, filtr niebezpiecznych linków, strona 404, SECURITY.md", "Sejf: 600 tys. iteracji PBKDF2 z automatycznym podniesieniem starszych sejfów", "Prywatność i zgodność z prawem: strona w Ustawieniach, mapa online dopiero po zgodzie, pobranie kopii danych", "Układ: przycisk + nie zasłania końca treści, zwarty tryb poziomy telefonu"]}, {"v": "8.67", "items": ["Kolory ikon w menu spójne (np. Mapa i Notatnik mają ten sam odcień co ich grupa)", "Napisy: nic już nie nachodzi i nie jest ucięte — etykiety wykresów przy krawędziach, tytuły w górnym pasku (zmniejszają czcionkę zamiast się ucinać, na wąskich ekranach znika zielona kropka online), bloki w kalendarzu dzień/3 dni/tydzień, kwoty w siatce miesiąca budżetu, radar nawyków, mapa relacji, nagłówki kart na telefonie"]}, {"v": "8.66", "items": ["Podatki tylko dla osoby fizycznej: usunięto wątki firmowe (działalność, ZUS i PIT do 20., VAT i JPK, kalkulator VAT, limit IKZE dla działalności).", "Nowa zakładka Kapitał: podatek 19% od dywidendy lub wypłaty zysku (wspólnik, udziałowiec, akcjonariusz), sprzedaży udziałów, akcji, ETF i kryptowalut (z kosztami i stratą z lat ubiegłych) oraz odsetek; termin PIT-38 w przypomnieniach.", "Stabilniejszy test biometrii przy dużym obciążeniu komputera; poprawiona nieistniejąca zmienna kolorów w ostrzeżeniu o roku."]}, {"v": "8.65", "items": ["Finanse → Podatki: kalkulator wynagrodzenia (umowa o pracę, 2026: ZUS, PIT-2, ulga dla młodych, PPK, koszt pracodawcy; także netto → brutto), szacunek rocznego PIT z odliczeniami (darowizny z Finansów, IKZE, ulga internetowa, rehabilitacyjna, na dzieci), terminy podatkowe z przypomnieniami i eksportem do .ics (PIT 30.04, IKZE, podatek od nieruchomości, ZUS/PIT/VAT działalności), kalkulator VAT i zestawienie zapłaconych podatków.", "To szacunki pomocnicze, nie porada podatkowa."]}, {"v": "8.64", "items": ["Instrukcja podzielona: krótka INSTRUKCJA.txt (instalacja, OneDrive, aktualizacje, funkcje w skrócie) i osobny rejestr zmian ZMIANY.txt (źródło okna „Co nowego”)."]}, {"v": "8.63", "items": ["Szybsze i stabilniejsze testy: czekanie na warunki zamiast stałych pauz (test urządzeń i e2e ok. 2× szybsze, biometria i „Co nowego” kilka razy szybsze).", "Opóźnienie okienek startowych można skrócić na potrzeby testów (mylife.popupDelay)."]}, {"v": "8.62", "items": ["Testy można uruchomić przy ustawionym zegarze (niedziela wieczorem, poniedziałek rano, pierwszy i ostatni dzień miesiąca, koniec i początek roku, rok przestępny); sprawdzone wszystkie scenariusze, w aplikacji nie wykryto błędów dat", "Naprawiony test kredytów zależny od bieżącej daty"]}, {"v": "8.61", "items": ["Powiadomienia: wybierasz, o czym przypominać (zadania, płatności i raty, wydarzenia, zdrowie, samochód i dom, pozostałe)", "Ciche godziny (np. 22–7): w tym czasie aplikacja nie wysyła powiadomień, a poranne podsumowanie przychodzi po zakończeniu ciszy", "Stare ustawienie „Dołącz terminy z modułów” jest przeniesione automatycznie"]}, {"v": "8.60", "items": ["Widok dwupanelowy na szerokim ekranie (od 1280 px): lista po lewej, szczegóły po prawej, w kolejnych modułach: Kalendarz (Agenda), Baza wiedzy, Zdrowie (leki, wizyty), Samochód (tankowania, serwis i koszty, terminy)", "W panelu są pełne szczegóły i akcje (edycja, usuwanie, Odnów, oznaczanie wizyty jako odbytej); na węższych ekranach wszystko działa jak dotąd"]}, {"v": "8.59", "items": ["Majątek netto: prognoza – średnia zmiana z ostatnich 3, 6 lub 12 pełnych miesięcy, cel kwotowy i wyliczenie, kiedy go osiągniesz, własne tempo oraz wykres z linią prognozy", "Pozycje ręczne (aktywa i długi) można podać w innej walucie, przeliczanej po kursach z Ustawień", "Nowo dodane pozycje i kredyty nie zawyżają tempa wzrostu"]}, {"v": "8.58", "items": ["Na ekranie Dziś dwie nowe karty: Majątek netto (kwota, zmiana w tym miesiącu, mini-wykres) i Do odliczenia (suma i rodzaje w tym roku, skrót do zestawienia)", "Karty pojawiają się tylko, gdy masz dane finansowe lub oznaczone wydatki; można je ukryć lub przesunąć w trybie Układ"]}, {"v": "8.57", "items": ["Eksport .ics z alarmami: wydarzenia (według przypomnień), zadania z terminem, rachunki i subskrypcje oraz terminy samochodu; telefon przypomni także przy zamkniętej aplikacji", "Eksport wybierasz po rodzajach, alarmy można wyłączyć; usunięte i przesunięte wystąpienia powtarzanych wydarzeń są już uwzględniane", "Import .ics wczytuje przypomnienia z pliku i nie nadpisuje już opisu wydarzenia opisem alarmu"]}, {"v": "8.56", "items": ["Biometria: opcja „Pytaj o biometrię od razu po otwarciu ekranu blokady” (Ustawienia → Bezpieczeństwo); anulowanie pytania nie pokazuje błędu, a przycisk zostaje", "Szybszy start: dwa przeglądy interfejsu przy uruchomieniu nie wymuszają już kosztownego przeliczania układu"]}, {"v": "8.55", "items": ["Powiadomienia: aplikacja sama pyta o zgodę (okno w aplikacji → systemowe okienko telefonu), bez szukania ustawień. Pyta najwyżej 3 razy, co tydzień, można wybrać „Nie pytaj więcej”; w demo i po odmowie w systemie nie nagabuje", "Po włączeniu przychodzi powiadomienie potwierdzające; po odmowie w Ustawieniach są kroki odblokowania dla Androida, iPhone’a i komputera", "Okna wyskakujące (Co nowego, podsumowanie tygodnia) nie zakłócają automatycznych testów"]}, {"v": "8.54", "items": ["„Sprawdź plik kopii” (Ustawienia → Kopia zapasowa lub Ctrl+K): nic nie zmienia w koncie, a teraz pokazuje też liczbę zdjęć i załączników, datę kopii z ostrzeżeniem o starej kopii, informację o szyfrowaniu i ostrzega przed pustym plikiem"]}, {"v": "8.53", "items": ["Kosz: sprawdzone testem, że zdjęcia paragonów i załączniki wracają razem z przywróconym wpisem (także po przeładowaniu i po „Wyczyść nieużywane zdjęcia”); poprawiony opis w Koszu"]}, {"v": "8.52", "items": ["Widok dwupanelowy (ekrany od 1280 px) także w: Zadania (lista), Inwentarz (tabela i kafelki – pełne szczegóły przedmiotu w panelu), Dom → Dokumenty; notatki w Notatniku już tak działały", "Przy zmianie rozmiaru okna widok sam się dostosowuje; na telefonie bez zmian"]}, {"v": "8.51", "items": ["Budżet → Raporty → „Do odliczenia”: wpis możesz oznaczyć jako Darowiznę, Leczenie, Edukację, Koszty pracy lub Inne (pole „Do rozliczenia rocznego”); zestawienie roczne z sumami, informacją o paragonach, eksportem CSV i PDF", "Transakcje: filtr i zbiorcze oznaczanie wpisów „do rozliczenia”"]}, {"v": "8.50", "items": ["„Co nowego”: po aktualizacji aplikacja pokazuje listę zmian od ostatnio widzianej wersji (raz); listę można też otworzyć w Ustawieniach lub przez Ctrl+K → „Co nowego”"]}, {"v": "8.49", "items": ["Majątek netto (Budżet → Majątek netto): konta + ręczne aktywa − kredyty − inne długi, zmiana w miesiącu i wykres z historią 12/24 miesięcy", "Fundusze nie są liczone drugi raz (to część pieniędzy z kont)"]}, {"v": "8.48", "items": ["Widok dwupanelowy na szerokich ekranach (od 1280 px): Budżet → Transakcje pokazuje listę i szczegóły wybranej transakcji obok siebie (edycja, podział, usuwanie, paragon, podobne wpisy)", "Na telefonie i wąskich oknach nic się nie zmienia"]}];
+const WHATS_NEW=[{"v": "8.73", "items": ["Bezpieczeństwo danych: podgląd przed wczytaniem kopii, Cofnij po edycji, okresowe sprawdzanie kopii", "Ustawienia: wyszukiwarka oraz podział Podstawowe / Zaawansowane", "Więcej opcji w formularzach zadania, wydarzenia, pożyczki, samochodu i zdrowia; duże saldo w Majątku, Oszczędnościach i na Dziś", "Spinner i ptaszek na przyciskach oraz szkielety ładowania wszędzie, wibracja przy ptaszku i przeciąganiu, komunikaty dla czytników ekranu", "Enter zatwierdza formularz, poprawki klawiatury", "Powiadomienia: opis, co działa przy zamkniętej aplikacji, i pasek Na dziś po otwarciu"]}, {"v": "8.72", "items": ["Przyciski wyglądają na klikalne (cień, kolor akcentu, główny przycisk z wypełnieniem), elementy informacyjne są płaskie", "Wyraźna hierarchia: duże saldo w Budżecie, małe stonowane etykiety, jeden główny przycisk w oknie", "Liczby tabelaryczne (równa szerokość cyfr) w tekście, polach, cenach i licznikach", "Formularze: ciasno w grupie, luźno między grupami; formularz wydatku z sekcją „Więcej opcji”", "Ruch: sprężyna 400/28, toczące się cyfry salda, przyciski zmieniają się w spinner i ptaszek, wyjście okien ~150 ms, animacja układu listy, wiersze co 40 ms, miniatura rośnie w podgląd zdjęcia", "Reduced motion: zamiast przesuwania i powiększania proste pojawienie się", "Szkielety ładowania bez spinnera, puste stany z podpowiedzią, ikona play wyśrodkowana optycznie"]}, {"v": "8.71", "items": ["Kopia zapasowa: pasek „Zrób pierwszą kopię” po założeniu konta, karta „Ostatnia kopia: X dni temu” na ekranie Dziś", "Tygodniowa zaszyfrowana kopia w OneDrive z datą (8 ostatnich), pobieranie kopii, komunikat z „Spróbuj ponownie” przy błędzie", "Moje skróty: wybór do 3 akcji (Dziś, okno „+”, linki do ekranu głównego)", "Powtórz ostatni wpis w modułach: Budżet, Zadania, Trening, Zdrowie, Jedzenie, Nauka, Hobby, Samochód", "Tydzień a plan: nawyki, zadania z terminem i cele godzin z kalendarza w jednym widoku", "Powiązania w danych (sen, nastrój, wydatki, treningi, nawyki) w Przeglądzie tygodnia", "Szukaj: filtr modułu łączy się z filtrem daty, zakres od–do", "Cofnij po każdym usunięciu wpisu, podpowiedzi w pustych ekranach", "Strona prywatności uzupełniona o kopie tygodniowe w OneDrive; nowe testy"]}, {"v": "8.70", "items": ["Pasek boczny: po wybraniu modułu strona otwiera się od góry, pasek zachowuje swoje przewinięcie i pokazuje aktywną pozycję, a na telefonie otwarty pasek blokuje przewijanie tła", "Naprawa: wysunięty pasek boczny nie ucieka poza ekran po zjechaniu na dół strony (animacja startu zostawiała transformację na kontenerze aplikacji)", "Nowy test przewijania paska bocznego"]}, {"v": "8.69", "items": ["Kalendarz → Statystyki: cele tygodniowe dla aktywności (np. nauka 5 h) z postępem oraz eksport tabeli czasu (CSV, Excel, PDF)", "Eksport (CSV, Excel, PDF): harmonogram kredytu, historia majątku netto, fiszki i terminy podatkowe", "Nowy test eksportów i celów w zestawie testów"]}, {"v": "8.68", "items": ["Strzałki przewijania w zakładkach modułów są okrągłe i wyśrodkowane; wyrównane ikony w przyciskach i kółka wyboru kolorów", "Kalendarz → Statystyki: nowa sekcja „Czas i aktywności” (godziny i liczba razy na tydzień, miesiąc, kwartał i rok, trend)", "Bezpieczeństwo: CSP z hashem skryptu (blokuje wstrzyknięty kod), blokada osadzania w ramce, ochrona przed zatruciem JSON i formułami CSV, filtr niebezpiecznych linków, strona 404, SECURITY.md", "Sejf: 600 tys. iteracji PBKDF2 z automatycznym podniesieniem starszych sejfów", "Prywatność i zgodność z prawem: strona w Ustawieniach, mapa online dopiero po zgodzie, pobranie kopii danych", "Układ: przycisk + nie zasłania końca treści, zwarty tryb poziomy telefonu"]}, {"v": "8.67", "items": ["Kolory ikon w menu spójne (np. Mapa i Notatnik mają ten sam odcień co ich grupa)", "Napisy: nic już nie nachodzi i nie jest ucięte — etykiety wykresów przy krawędziach, tytuły w górnym pasku (zmniejszają czcionkę zamiast się ucinać, na wąskich ekranach znika zielona kropka online), bloki w kalendarzu dzień/3 dni/tydzień, kwoty w siatce miesiąca budżetu, radar nawyków, mapa relacji, nagłówki kart na telefonie"]}, {"v": "8.66", "items": ["Podatki tylko dla osoby fizycznej: usunięto wątki firmowe (działalność, ZUS i PIT do 20., VAT i JPK, kalkulator VAT, limit IKZE dla działalności).", "Nowa zakładka Kapitał: podatek 19% od dywidendy lub wypłaty zysku (wspólnik, udziałowiec, akcjonariusz), sprzedaży udziałów, akcji, ETF i kryptowalut (z kosztami i stratą z lat ubiegłych) oraz odsetek; termin PIT-38 w przypomnieniach.", "Stabilniejszy test biometrii przy dużym obciążeniu komputera; poprawiona nieistniejąca zmienna kolorów w ostrzeżeniu o roku."]}, {"v": "8.65", "items": ["Finanse → Podatki: kalkulator wynagrodzenia (umowa o pracę, 2026: ZUS, PIT-2, ulga dla młodych, PPK, koszt pracodawcy; także netto → brutto), szacunek rocznego PIT z odliczeniami (darowizny z Finansów, IKZE, ulga internetowa, rehabilitacyjna, na dzieci), terminy podatkowe z przypomnieniami i eksportem do .ics (PIT 30.04, IKZE, podatek od nieruchomości, ZUS/PIT/VAT działalności), kalkulator VAT i zestawienie zapłaconych podatków.", "To szacunki pomocnicze, nie porada podatkowa."]}, {"v": "8.64", "items": ["Instrukcja podzielona: krótka INSTRUKCJA.txt (instalacja, OneDrive, aktualizacje, funkcje w skrócie) i osobny rejestr zmian ZMIANY.txt (źródło okna „Co nowego”)."]}, {"v": "8.63", "items": ["Szybsze i stabilniejsze testy: czekanie na warunki zamiast stałych pauz (test urządzeń i e2e ok. 2× szybsze, biometria i „Co nowego” kilka razy szybsze).", "Opóźnienie okienek startowych można skrócić na potrzeby testów (mylife.popupDelay)."]}, {"v": "8.62", "items": ["Testy można uruchomić przy ustawionym zegarze (niedziela wieczorem, poniedziałek rano, pierwszy i ostatni dzień miesiąca, koniec i początek roku, rok przestępny); sprawdzone wszystkie scenariusze, w aplikacji nie wykryto błędów dat", "Naprawiony test kredytów zależny od bieżącej daty"]}, {"v": "8.61", "items": ["Powiadomienia: wybierasz, o czym przypominać (zadania, płatności i raty, wydarzenia, zdrowie, samochód i dom, pozostałe)", "Ciche godziny (np. 22–7): w tym czasie aplikacja nie wysyła powiadomień, a poranne podsumowanie przychodzi po zakończeniu ciszy", "Stare ustawienie „Dołącz terminy z modułów” jest przeniesione automatycznie"]}, {"v": "8.60", "items": ["Widok dwupanelowy na szerokim ekranie (od 1280 px): lista po lewej, szczegóły po prawej, w kolejnych modułach: Kalendarz (Agenda), Baza wiedzy, Zdrowie (leki, wizyty), Samochód (tankowania, serwis i koszty, terminy)", "W panelu są pełne szczegóły i akcje (edycja, usuwanie, Odnów, oznaczanie wizyty jako odbytej); na węższych ekranach wszystko działa jak dotąd"]}, {"v": "8.59", "items": ["Majątek netto: prognoza – średnia zmiana z ostatnich 3, 6 lub 12 pełnych miesięcy, cel kwotowy i wyliczenie, kiedy go osiągniesz, własne tempo oraz wykres z linią prognozy", "Pozycje ręczne (aktywa i długi) można podać w innej walucie, przeliczanej po kursach z Ustawień", "Nowo dodane pozycje i kredyty nie zawyżają tempa wzrostu"]}, {"v": "8.58", "items": ["Na ekranie Dziś dwie nowe karty: Majątek netto (kwota, zmiana w tym miesiącu, mini-wykres) i Do odliczenia (suma i rodzaje w tym roku, skrót do zestawienia)", "Karty pojawiają się tylko, gdy masz dane finansowe lub oznaczone wydatki; można je ukryć lub przesunąć w trybie Układ"]}, {"v": "8.57", "items": ["Eksport .ics z alarmami: wydarzenia (według przypomnień), zadania z terminem, rachunki i subskrypcje oraz terminy samochodu; telefon przypomni także przy zamkniętej aplikacji", "Eksport wybierasz po rodzajach, alarmy można wyłączyć; usunięte i przesunięte wystąpienia powtarzanych wydarzeń są już uwzględniane", "Import .ics wczytuje przypomnienia z pliku i nie nadpisuje już opisu wydarzenia opisem alarmu"]}, {"v": "8.56", "items": ["Biometria: opcja „Pytaj o biometrię od razu po otwarciu ekranu blokady” (Ustawienia → Bezpieczeństwo); anulowanie pytania nie pokazuje błędu, a przycisk zostaje", "Szybszy start: dwa przeglądy interfejsu przy uruchomieniu nie wymuszają już kosztownego przeliczania układu"]}, {"v": "8.55", "items": ["Powiadomienia: aplikacja sama pyta o zgodę (okno w aplikacji → systemowe okienko telefonu), bez szukania ustawień. Pyta najwyżej 3 razy, co tydzień, można wybrać „Nie pytaj więcej”; w demo i po odmowie w systemie nie nagabuje", "Po włączeniu przychodzi powiadomienie potwierdzające; po odmowie w Ustawieniach są kroki odblokowania dla Androida, iPhone’a i komputera", "Okna wyskakujące (Co nowego, podsumowanie tygodnia) nie zakłócają automatycznych testów"]}, {"v": "8.54", "items": ["„Sprawdź plik kopii” (Ustawienia → Kopia zapasowa lub Ctrl+K): nic nie zmienia w koncie, a teraz pokazuje też liczbę zdjęć i załączników, datę kopii z ostrzeżeniem o starej kopii, informację o szyfrowaniu i ostrzega przed pustym plikiem"]}, {"v": "8.53", "items": ["Kosz: sprawdzone testem, że zdjęcia paragonów i załączniki wracają razem z przywróconym wpisem (także po przeładowaniu i po „Wyczyść nieużywane zdjęcia”); poprawiony opis w Koszu"]}, {"v": "8.52", "items": ["Widok dwupanelowy (ekrany od 1280 px) także w: Zadania (lista), Inwentarz (tabela i kafelki – pełne szczegóły przedmiotu w panelu), Dom → Dokumenty; notatki w Notatniku już tak działały", "Przy zmianie rozmiaru okna widok sam się dostosowuje; na telefonie bez zmian"]}, {"v": "8.51", "items": ["Budżet → Raporty → „Do odliczenia”: wpis możesz oznaczyć jako Darowiznę, Leczenie, Edukację, Koszty pracy lub Inne (pole „Do rozliczenia rocznego”); zestawienie roczne z sumami, informacją o paragonach, eksportem CSV i PDF", "Transakcje: filtr i zbiorcze oznaczanie wpisów „do rozliczenia”"]}, {"v": "8.50", "items": ["„Co nowego”: po aktualizacji aplikacja pokazuje listę zmian od ostatnio widzianej wersji (raz); listę można też otworzyć w Ustawieniach lub przez Ctrl+K → „Co nowego”"]}, {"v": "8.49", "items": ["Majątek netto (Budżet → Majątek netto): konta + ręczne aktywa − kredyty − inne długi, zmiana w miesiącu i wykres z historią 12/24 miesięcy", "Fundusze nie są liczone drugi raz (to część pieniędzy z kont)"]}];
 /* ===== „Co nowego”: po aktualizacji pokazuje zmiany od ostatnio widzianej wersji (lista z ZMIANY.txt) ===== */
 (()=>{
 const SK='mylife.seenVer';

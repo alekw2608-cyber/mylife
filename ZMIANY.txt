@@ -567,3 +567,12 @@ CZĘŚĆ 119 (8.72)
 - Ruch: sprężyna 400/28, toczące się cyfry salda, przyciski zmieniają się w spinner i ptaszek, wyjście okien ~150 ms, animacja układu listy, wiersze co 40 ms, miniatura rośnie w podgląd zdjęcia
 - Reduced motion: zamiast przesuwania i powiększania proste pojawienie się
 - Szkielety ładowania bez spinnera, puste stany z podpowiedzią, ikona play wyśrodkowana optycznie
+
+
+CZĘŚĆ 120 (8.73)
+- Bezpieczeństwo danych: podgląd przed wczytaniem kopii, Cofnij po edycji, okresowe sprawdzanie kopii
+- Ustawienia: wyszukiwarka oraz podział Podstawowe / Zaawansowane
+- Więcej opcji w formularzach zadania, wydarzenia, pożyczki, samochodu i zdrowia; duże saldo w Majątku, Oszczędnościach i na Dziś
+- Spinner i ptaszek na przyciskach oraz szkielety ładowania wszędzie, wibracja przy ptaszku i przeciąganiu, komunikaty dla czytników ekranu
+- Enter zatwierdza formularz, poprawki klawiatury
+- Powiadomienia: opis, co działa przy zamkniętej aplikacji, i pasek Na dziś po otwarciu

@@ -86,6 +86,20 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.73
+- Bezpieczeństwo danych: przed wczytaniem kopii (z pliku albo z Historii wersji) aplikacja pokazuje podgląd: datę kopii, ile wpisów jest w każdym module teraz i w kopii oraz różnicę. Gdy kopia ma mniej wpisów niż Twoje dane albo jest pusta, widać ostrzeżenie. Zaszyfrowaną kopię można obejrzeć po podaniu hasła albo wczytać bez podglądu. Nic nie zmienia się, dopóki nie klikniesz „Wczytaj".
+- „Cofnij" pojawia się też po edycji wpisu (nie tylko po usunięciu). Zapis bez żadnej zmiany nie proponuje cofania.
+- Sprawdzanie kopii: aplikacja co jakiś czas sprawdza, czy zapisane kopie da się odczytać (dane na urządzeniu, ostatnia wersja w Historii, plik w folderze, OneDrive). Gdy coś nie działa, pokaże pasek z przyciskiem „Zrób kopię teraz". Ręcznie: Ustawienia → Kopia zapasowa → „Sprawdź kopie".
+- Ustawienia: pole „Szukaj w ustawieniach" (działa też bez polskich znaków) oraz przełącznik „Podstawowe / Zaawansowane / Wszystkie". Domyślnie widać podstawowe karty; reszta (samouczki, historia wersji, kosz, diagnostyka, miejsce w pamięci i inne) jest pod „Zaawansowane".
+- „Więcej opcji" jest teraz także w formularzach zadania, wydarzenia, pożyczki, samochodu (auto, tankowanie, serwis) i zdrowia (lek, wizyta). Na górze zostają pola potrzebne od razu.
+- Duże saldo (jak w Budżecie) jest też w Majątku netto, Oszczędnościach i na górze ekranu Dziś.
+- Przyciski z operacją w tle zmieniają się w spinner, a potem w ptaszek wszędzie, także przy zdjęciach i synchronizacji. Ładowanie list pokazuje szkielet zamiast pustego miejsca.
+- Wibracja przy ptaszku i przy przeciąganiu (tylko gdy „wibracje" są włączone w Ustawieniach).
+- Czytniki ekranu: po zakończeniu operacji w tle aplikacja zapowiada wynik (np. „Zapisano", „Zdjęcie gotowe").
+- Klawiatura: Enter w polu formularza zatwierdza (Ctrl+Enter także w polu wielowierszowym), „Więcej opcji" rozwija się Enterem i Spacją, Esc zamyka okno, a fokus wraca na przycisk, który je otworzył.
+- Powiadomienia: w Ustawieniach → Powiadomienia jest opis, co działa przy zamkniętej aplikacji, a co nie. Aplikacja nie ma serwera, więc na iPhonie powiadomienia zwykle nie przyjdą, gdy aplikacja jest zamknięta. Pewne przypomnienia daje eksport wydarzeń do kalendarza telefonu (Import i eksport → Kalendarz i kopia → .ics z alarmem).
+- Pasek „Na dziś: N rzeczy" po otwarciu aplikacji (zaległe i dzisiejsze zadania, płatności, wydarzenia). Pokazuje się najwyżej raz na 4 godziny, znika sam po chwili i nie wymaga zgody na powiadomienia. Można go wyłączyć w Ustawieniach → Powiadomienia.
+
 NOWE W 8.72
 - Wygląd: przyciski wyglądają na klikalne (cień, kolor akcentu, główny przycisk z wypełnieniem), a elementy tylko informacyjne są płaskie. W oknach jest jeden wyraźny przycisk główny, reszta to tekst w kolorze akcentu.
 - Saldo w Budżecie jest największą liczbą na ekranie, etykiety są małe i stonowane. Wszystkie liczby mają cyfry równej szerokości, więc kolumny, ceny i liczniki się nie „tańczą".
