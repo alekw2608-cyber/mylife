@@ -596,3 +596,8 @@ CZĘŚĆ 123 (8.76)
 - Menu boczne: podświetlenie aktywnego modułu płynnie jedzie na nowy
 - Tryb Ogranicz ruch wyłącza animacje
 - Testy: nowy test zakładek; testy zawiedzione przy dużym obciążeniu dostają jedną automatyczną powtórkę
+
+
+CZĘŚĆ 124 (8.77)
+- Menu boczne: wszystkie ikony modułów mają to samo niebieskie tło (grupy Dom i System miały inny odcień)
+- Test wizualny odporny na najechanie kursorem pod obciążeniem
