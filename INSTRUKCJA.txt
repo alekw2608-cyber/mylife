@@ -86,6 +86,12 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.76
+- Płynne przełączanie zakładek wszędzie: biała pigułka pod aktywną zakładką przesuwa się na nową (zamiast przeskakiwać), a zawartość wsuwa się z tej strony, w którą przechodzisz (w prawo: z prawej, w lewo: z lewej). Dotyczy np. Zdrowia (Przegląd, Leki, Samopoczucie), Ustawień i okien z zakładkami.
+- Strzałki „Poprzedni/Następny” (miesiąc, dzień, tydzień) też przesuwają zawartość w odpowiednią stronę.
+- Menu boczne: podświetlenie aktywnego modułu płynnie jedzie na nowy.
+- Przy włączonym w telefonie „Ogranicz ruch” wszystko przełącza się od razu, bez animacji.
+
 NOWE W 8.75
 - Górny pasek: wszystkie przyciski (menu, ukryj kwoty, pomoc, stan połączenia, szukaj, motyw) są identycznymi kwadratami. Opisy „Jak to działa?” i „Online” widać w dymku po najechaniu, a czytniki ekranu nadal je odczytują.
 

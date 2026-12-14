@@ -588,3 +588,11 @@ CZĘŚĆ 121 (8.74)
 CZĘŚĆ 122 (8.75)
 - Górny pasek: wszystkie przyciski są identycznymi kwadratami (wcześniej prostokątne, różnej szerokości)
 - Nowy test paska na 4 szerokościach ekranu
+
+
+CZĘŚĆ 123 (8.76)
+- Płynne przełączanie zakładek wszędzie: pigułka pod aktywną zakładką przesuwa się sprężyście, a zawartość wsuwa się z kierunku wyboru
+- Strzałki Poprzedni/Następny (miesiąc, dzień, tydzień) przesuwają zawartość w odpowiednią stronę
+- Menu boczne: podświetlenie aktywnego modułu płynnie jedzie na nowy
+- Tryb Ogranicz ruch wyłącza animacje
+- Testy: nowy test zakładek; testy zawiedzione przy dużym obciążeniu dostają jedną automatyczną powtórkę
