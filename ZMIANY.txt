@@ -601,3 +601,11 @@ CZĘŚĆ 123 (8.76)
 CZĘŚĆ 124 (8.77)
 - Menu boczne: wszystkie ikony modułów mają to samo niebieskie tło (grupy Dom i System miały inny odcień)
 - Test wizualny odporny na najechanie kursorem pod obciążeniem
+
+
+CZĘŚĆ 125 (8.78)
+- Przesuwanie palcem w lewo i w prawo zmienia zakładkę (telefon i tablet), do wyłączenia w Ustawieniach
+- Ustawienia → Wygląd → Animacje: Pełne, Krótkie, Wyłączone
+- Powiadomienia: przycisk Dodaj wszystko do kalendarza telefonu (terminy, zadania z datą i rachunki z alarmami)
+- Pasek Na dziś przypomina o starej kopii zapasowej z przyciskiem Zrób kopię teraz
+- Jednorazowe wskazówki przy pierwszym użyciu i informacja o podglądzie przed wczytaniem kopii

@@ -86,6 +86,13 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.78
+- Przesuwanie palcem między zakładkami: w telefonie i tablecie przesuń palcem w lewo lub w prawo (poniżej paska zakładek), żeby przejść do następnej lub poprzedniej zakładki, np. w Zdrowiu, Kalendarzu czy Budżecie. Działa na ekranach z paskiem zakładek, nie w tabelach przewijanych poziomo, na mapie ani przy krawędzi ekranu. Wyłączysz to w Ustawieniach → Wygląd.
+- Ustawienia → Wygląd → Animacje: Pełne, Krótkie albo Wyłączone (to samo co systemowe „Ogranicz ruch”).
+- Powiadomienia: przycisk „Dodaj wszystko do kalendarza telefonu”. Wysyła do kalendarza terminy, zadania z datą i rachunki na rok do przodu, z alarmami. Potem przypomina sam telefon, także gdy aplikacja jest zamknięta (to jedyny pewny sposób na iPhonie).
+- Pasek „Na dziś” przypomina o kopii zapasowej, gdy jest starsza niż 14 dni albo jej nie ma (najwyżej raz na dobę), z przyciskiem „Zrób kopię teraz”.
+- Jednorazowe wskazówki przy pierwszym użyciu: przesuwanie zakładek, wyszukiwarka w Ustawieniach, „Cofnij” po zapisaniu zmian. Pod przyciskiem „Wczytaj kopię” jest informacja o podglądzie przed wczytaniem.
+
 NOWE W 8.77
 - Menu boczne: wszystkie ikony modułów mają to samo niebieskie tło (wcześniej grupy Dom i System miały trochę inny odcień).
 
