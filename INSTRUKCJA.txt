@@ -86,6 +86,21 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.79
+- Baner trybu demo w telefonie mieści się w jednej linii („Tryb demo · dane osobne od Twoich” i przycisk „Przywróć dane demo”). Na komputerze zostaje pełny opis.
+- W nawykach przycisk „Wolne” nazywa się teraz „Dzień wolny” (działa tak samo: nie zrywa serii i nie liczy się do statystyk).
+- „Powtórz ostatni wpis” pokazuje się tylko tam, gdzie ma sens (np. Trening → Dziś i Historia, Budżet → Przegląd i Transakcje, Zadania → Lista), a nie na każdej zakładce. W Zdrowiu go nie ma. Przycisk jest też mniejszy i zajmuje mniej miejsca.
+- Okno wyszukiwania: okres (Dziś, 7 dni…), pola dat „od” i „do” oraz tagi mają osobne wiersze, więc nie mieszają się ze sobą.
+- Przycisk „+” chowa się, gdy przewijasz w dół palcem, i wraca, gdy przewiniesz w górę albo wejdziesz na inny ekran. Nie zasłania już treści.
+- Kafelki ze statystykami (np. w Zdrowiu, Samochodzie, Treningu, Budżecie) układają się w telefonie po dwa w rzędzie zamiast jeden pod drugim.
+- Telefon, górny pasek: zostają menu, oko (ukryj kwoty) i szukanie. Pomoc, zmiana motywu i stan połączenia są teraz w menu „⋯” (kropka na „⋯” ostrzega, gdy coś czeka na wysłanie albo nie ma połączenia). Tytuł ekranu mieści się w jednej linii.
+- Komputer i tablet poziomo (szerokość 861–1100 px): pod logo jest przycisk, który rozwija wąski pasek boczny do pełnych nazw i zwija go z powrotem. Wybór jest pamiętany. Gdy pasek jest wąski, ikony mają dymki z nazwą.
+- Kalendarz na telefonie: strzałki, zakres dat, „Dziś” i menu „⋯” w jednym rzędzie. W menu są: Szukaj, Auto-zapełnij, Wolne terminy i wysokość godzin (S/M/L). Kolumna z godzinami jest szersza, więc „09:00” i „cały dzień” nie łamią się.
+- Nowy wpis w budżecie: Kwota jest pierwsza, duża i od razu otwiera klawiaturę numeryczną. Pod listą kategorii są przyciski z najczęściej używanymi kategoriami (jedno dotknięcie). Forma płatności (karta/gotówka) jest w „Więcej opcji” i otwiera się sama, gdy edytujesz wpis gotówkowy.
+- Przesuwanie palcem między zakładkami: zawartość ekranu podąża teraz za palcem. Puść wcześniej, a wróci na miejsce. Przeciągnij dalej albo machnij szybko, a zmieni się zakładka. Na pierwszej i ostatniej zakładce czujesz lekki opór. Przy wyłączonych animacjach zakładka zmienia się po puszczeniu palca, bez podglądu.
+- W menu bocznym jest pozycja „Dostosuj menu”. Prowadzi prosto do Ustawienia → Tryb aplikacji, gdzie wybierasz tryb prosty, pełny albo własny zestaw modułów (zbędne moduły znikają z menu).
+- Widok „lista po lewej, szczegóły po prawej” (Zadania, Transakcje, Inwentarz, Dokumenty domu, Samochód, Zdrowie, Baza wiedzy, Agenda kalendarza) działa już od szerokości 1024 px, czyli także na tablecie poziomo i małym laptopie, a nie dopiero od 1280 px. Gdy pasek boczny jest rozwinięty na ekranie 861–1100 px, wraca jedna kolumna, bo brakuje miejsca.
+
 NOWE W 8.78
 - Przesuwanie palcem między zakładkami: w telefonie i tablecie przesuń palcem w lewo lub w prawo (poniżej paska zakładek), żeby przejść do następnej lub poprzedniej zakładki, np. w Zdrowiu, Kalendarzu czy Budżecie. Działa na ekranach z paskiem zakładek, nie w tabelach przewijanych poziomo, na mapie ani przy krawędzi ekranu. Wyłączysz to w Ustawieniach → Wygląd.
 - Ustawienia → Wygląd → Animacje: Pełne, Krótkie albo Wyłączone (to samo co systemowe „Ogranicz ruch”).

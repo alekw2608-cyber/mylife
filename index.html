@@ -2,7 +2,7 @@
 <html lang="pl" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kVctz2/hzw5FtjXsv2Qa/aecjqrOiqLpblFImewxYv0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://login.microsoftonline.com https://graph.microsoft.com https://*.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.1drv.ms https://*.onedrive.com https://*.live.com https://*.office.com https://*.microsoftpersonalcontent.com https://nominatim.openstreetmap.org https://api.open-meteo.com https://geocoding-api.open-meteo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OsErUs4TLBMgrOA3c0IrV/KahrjX3IYmw7Y5DC1ZpbM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://login.microsoftonline.com https://graph.microsoft.com https://*.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.1drv.ms https://*.onedrive.com https://*.live.com https://*.office.com https://*.microsoftpersonalcontent.com https://nominatim.openstreetmap.org https://api.open-meteo.com https://geocoding-api.open-meteo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a84ff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -56,6 +56,8 @@ html,body{overflow-x:hidden}#view{overflow-x:clip;max-width:100%}
 @media(min-width:861px){.menu-btn{display:none!important}}
 .netchip{padding:4px 10px;font-size:12px;gap:6px;display:inline-flex;align-items:center;min-height:32px}.netchip .dot{width:8px;height:8px;border-radius:50%;display:inline-block}@media(max-width:520px){.netchip .nt{display:none}.netchip{padding:4px 8px}}@media(max-width:380px){.netchip.on,.netchip.sync-ok{display:none}.topbar{gap:0}.topbar .btn.icon{min-width:34px;padding:7px}}
 .demo-banner{background:var(--accent-soft);color:var(--accent);text-align:center;font-size:13px;font-weight:500;padding:6px}
+.demo-banner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 6px}.demo-banner[hidden]{display:none}.demo-banner .linkbtn{min-height:0!important}.db-s{display:none}
+@media(max-width:700px){.demo-banner{flex-wrap:nowrap;height:36px;font-size:12px!important;padding:0 8px!important}.db-l{display:none}.db-s{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.demo-banner .linkbtn{flex:none;white-space:nowrap;min-height:36px!important;padding:0 4px!important}}
 /* components */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:11px;cursor:pointer;font-weight:500;transition:all .15s;white-space:nowrap}
 .btn:hover{background:var(--card2)}.btn:active{transform:scale(.97)}
@@ -206,10 +208,11 @@ a:not(.btn):not(.nav-i){color:var(--accent);text-decoration:none}a:not(.btn):not
 .edit-card{position:relative;outline:2px dashed var(--accent);outline-offset:3px;border-radius:var(--r,16px);cursor:grab}
 .edit-bar{display:flex;gap:6px;justify-content:flex-end;margin-bottom:6px;align-items:center}
 @media(min-width:861px) and (max-width:1100px){
- #app{grid-template-columns:72px 1fr}#nav{padding:14px 8px}
- .brand{font-size:0;padding:4px 0 12px;justify-content:center}.brand i{font-size:15px}
- .nav-g{display:none}.nav-i{font-size:0!important;justify-content:center;padding:10px 0;position:relative;display:flex!important}
- .nav-i .badge{position:absolute;top:2px;right:8px;font-size:10px;margin:0}#nav .tiny{display:none}
+ html:not(.navw) #app{grid-template-columns:72px 1fr}html:not(.navw) #nav{padding:14px 8px}
+ html.navw #app{grid-template-columns:240px 1fr}
+ html:not(.navw) .brand{font-size:0;padding:4px 0 12px;justify-content:center}html:not(.navw) .brand i{font-size:15px}
+ html:not(.navw) .nav-g{display:none}html:not(.navw) .nav-i{font-size:0!important;justify-content:center;padding:10px 0;position:relative;display:flex!important}
+ html:not(.navw) .nav-i .badge{position:absolute;top:2px;right:8px;font-size:10px;margin:0}html:not(.navw) #nav .tiny{display:none}
  #view{padding:8px 20px 60px}
 }
 @media(min-width:600px) and (max-width:860px){#view{padding-left:28px;padding-right:28px}}
@@ -352,7 +355,7 @@ html .btn.danger{border-color:color-mix(in srgb,var(--bad) 40%,transparent);colo
 html .btn.ghost{border-color:transparent;box-shadow:none;background:color-mix(in srgb,var(--text) 5.5%,transparent)}
 html .btn.ghost:not(.icon){color:var(--accent-ink,var(--accent))}
 html .btn.ghost.icon{color:var(--muted)}
-html .btn.ghost:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+html .btn.ghost:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 html .btn.ghost.icon:hover{color:var(--text)}
 html .btn:active{box-shadow:none}
 html .btn[disabled]{box-shadow:none;cursor:not-allowed;filter:grayscale(.5)}
@@ -437,7 +440,7 @@ html[data-anim=off] .confetti{display:none}
 <div id="app" hidden>
  <aside id="nav" aria-label="Nawigacja"></aside>
  <div class="main">
-  <div id="demo-banner" class="demo-banner" hidden>Tryb demo – dane przykładowe zapisują się osobno i nie mieszają się z Twoimi. <button type="button" class="linkbtn" id="demo-reset">Przywróć dane demo</button></div>
+  <div id="demo-banner" class="demo-banner" hidden><span class="db-l">Tryb demo – dane przykładowe zapisują się osobno i nie mieszają się z Twoimi.</span><span class="db-s">Tryb demo · dane osobne od Twoich</span> <button type="button" class="linkbtn" id="demo-reset">Przywróć dane demo</button></div>
   <header class="topbar">
    <button class="btn icon ghost menu-btn" id="menu-btn" aria-label="Menu"></button>
    <h1 id="title"></h1>
@@ -531,7 +534,7 @@ moon:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
 edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
 chevL:'<path d="M15 5l-7 7 7 7"/>',chevR:'<path d="M9 5l7 7-7 7"/>',chevU:'<path d="M5 15l7-7 7 7"/>',chevD:'<path d="M5 9l7 7 7-7"/>',
-bell:'<path d="M6 16V11a6 6 0 1112 0v5l2 2H4l2-2zM10 21h4"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+bell:'<path d="M6 16V11a6 6 0 1112 0v5l2 2H4l2-2zM10 21h4"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',more:'<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
 target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
 download:'<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>',upload:'<path d="M12 16V5M7 9l5-5 5 5M4 20h16"/>',
 eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -778,7 +781,7 @@ function histGet(f){const s=App.db.settings.sug||{};return s[histKey(f)]||[]}
 function histSave(fields,out,hist){if(!App.db||!App.db.settings||App.db.settings.noSug)return;const S=App.db.settings.sug=App.db.settings.sug||{};fields.forEach(f=>{if(!histOn(f,hist))return;const v=out[f.k];if(typeof v!=='string')return;const t=v.trim();if(t.length<2||t.length>80)return;const k=histKey(f),a=(S[k]||[]).filter(x=>x.toLowerCase()!==t.toLowerCase());a.unshift(t);S[k]=a.slice(0,40)});App.save()}
 function formModal({title,fields,values={},submit='Zapisz',onSubmit,extra,wide,hist}){
   const vals={};fields.forEach(f=>{vals[f.k]=values[f.k]!==undefined?values[f.k]:(f.def!==undefined?f.def:(f.type==='checkbox'?false:''))});
-  const ctl={},wrap={},errs={};const body=h('form',{novalidate:true,onsubmit:e=>{e.preventDefault();go()}});
+  const ctl={},wrap={},errs={},cbs={};const body=h('form',{novalidate:true,onsubmit:e=>{e.preventDefault();go()}});
   let advD=null,advB=null;const advBox=()=>{if(!advD){advB=h('div',{class:'advbody'});advD=h('details',{class:'adv'},h('summary',null,'Więcej opcji'),advB);
    const emp=x=>x==null||x===''||x===false||(Array.isArray(x)&&!x.length),open=fields.some(g=>g.adv&&!emp(values[g.k])&&!(g.advDefault!==undefined&&String(values[g.k])===String(g.advDefault)));if(open)advD.open=true}return advB};
   const optsOf=f=>{let o=typeof f.options==='function'?f.options(vals):(f.options||[]);return o.map(x=>typeof x==='object'?x:{v:x,l:x})};
@@ -789,13 +792,16 @@ function formModal({title,fields,values={},submit='Zapisz',onSubmit,extra,wide,h
    else if(f.type==='textarea')c=h('textarea',{id:'f_'+f.k,placeholder:f.placeholder||'',value:vals[f.k]});
    else if(f.type==='checkbox')c=h('input',{type:'checkbox',id:'f_'+f.k,checked:!!vals[f.k]});
    else if(f.type==='multi')c=h('div',{id:'f_'+f.k,class:'row wrap',style:{gap:'6px 14px'}},optsOf(f).map(o=>h('label',{class:'chk'},h('input',{type:'checkbox',value:o.v,checked:(vals[f.k]||[]).includes(o.v)}),o.l)));
-   else{c=h('input',{id:'f_'+f.k,type:f.type==='number'?'text':(f.type||'text'),inputmode:f.type==='number'?'decimal':null,placeholder:f.placeholder||'',value:vals[f.k]??'',step:f.step,list:(f.suggest||histOn(f,hist))?'dl_'+f.k:null,autocomplete:histOn(f,hist)?'off':null});}
+   else{c=h('input',{id:'f_'+f.k,class:f.big?'bigin':null,enterkeyhint:f.big?'next':null,type:f.type==='number'?'text':(f.type||'text'),inputmode:f.type==='number'?'decimal':null,placeholder:f.placeholder||'',value:vals[f.k]??'',step:f.step,list:(f.suggest||histOn(f,hist))?'dl_'+f.k:null,autocomplete:histOn(f,hist)?'off':null});}
    ctl[f.k]=c;errs[f.k]=h('div',{class:'err'});
    const lab=f.type==='checkbox'?h('label',{class:'chk',for:'f_'+f.k},c,f.label):h('label',{for:'f_'+f.k},f.label+(f.req?' *':''));
    wrap[f.k]=h('div',{class:'field'},f.type==='checkbox'?lab:[lab,c],(f.suggest||histOn(f,hist))?h('datalist',{id:'dl_'+f.k}):null,f.hint?h('div',{class:'tiny muted'},f.hint):null,f.meter?(()=>{const m=h('div',{class:'tiny',id:'pwmeter','aria-live':'polite',style:{marginTop:'4px'}});c.addEventListener('input',()=>{const p=c.value;if(!p){m.textContent='';return}const s=Crypt.strength(p);const wk=Crypt.weak(p);m.textContent=wk?'⚠ '+wk.replace('wybierz inne','możesz je zostawić, ale lepiej wybrać inne').replace('Hasło jest zbyt słabe.','Hasło jest słabe i łatwiej je odgadnąć (możesz je zostawić).'):'Siła hasła: '+s.label+(s.lvl<=2?' – dodaj cyfry, duże litery lub znaki albo wydłuż hasło.':'');m.style.color=s.lvl<=1?'var(--bad-ink,#c00)':s.lvl===2?'var(--warn-ink,#b60)':'var(--good-ink,#1a7f37)'});return m})():null,errs[f.k]);
+   if(f.chips){cbs[f.k]=h('div',{class:'fchips',role:'group','aria-label':'Szybki wybór: '+f.label});wrap[f.k].append(cbs[f.k])}
    (f.adv?advBox():body).append(wrap[f.k])});
   if(advD)body.append(advD);
   function read(){fields.forEach(f=>{const c=ctl[f.k];vals[f.k]=f.type==='checkbox'?c.checked:f.type==='multi'?$$('input:checked',c).map(i=>i.value):f.type==='number'?(c.value.trim()===''?'':num(c.value)):c.value})}
+  const drawChips=f=>{const box=cbs[f.k];if(!box)return;box.innerHTML='';const cur=String(vals[f.k]),all=f.chips(vals)||[];let l=all.slice(0,f.chipsMax||6);if(cur&&!l.some(o=>String(o.v)===cur)){const x=all.find(o=>String(o.v)===cur);if(x)l=[x,...l.slice(0,(f.chipsMax||6)-1)]}
+   l.forEach(o=>{const on=String(o.v)===cur;box.append(h('button',{type:'button',class:'chip pill','aria-pressed':on?'true':'false',onclick:()=>{const s=ctl[f.k];s.value=o.v;s.dispatchEvent(new Event('change',{bubbles:true}))}},o.l))})};
   function refresh(){fields.forEach(f=>{wrap[f.k].hidden=f.showIf?!f.showIf(vals):false;
     if(f.type==='select'&&typeof f.options==='function'){const cur=vals[f.k];fill(f);if(String(cur)!==String(vals[f.k])){}}
     if(f.suggest||histOn(f,hist)){const dl=$('#dl_'+f.k,body);if(!dl)return;const s0=f.suggest?(typeof f.suggest==='function'?f.suggest(vals):f.suggest):[];const s=[...new Set([...s0,...(histOn(f,hist)?histGet(f):[])])];dl.innerHTML='';s.forEach(x=>dl.append(h('option',{value:x})))}})}
@@ -804,6 +810,7 @@ function formModal({title,fields,values={},submit='Zapisz',onSubmit,extra,wide,h
   body.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.altKey||e.shiftKey||e.defaultPrevented)return;const t=e.target,tag=t.tagName,mod=e.ctrlKey||e.metaKey;
    const plain=tag==='INPUT'&&!/^(button|submit|file|reset|image)$/.test(t.type);
    if(plain||(mod&&(tag==='TEXTAREA'||tag==='SELECT'))){e.preventDefault();go()}});
+  const _rf=refresh;refresh=function(){_rf();fields.forEach(f=>{if(f.chips)drawChips(f)})};
   read();refresh();
   if(advD){const sm=$('summary',advD);const syncAdv=()=>{const ws=fields.filter(g=>g.adv).map(g=>wrap[g.k]);advD.hidden=ws.every(w=>w.hidden)};syncAdv();body.addEventListener('input',syncAdv);body.addEventListener('change',syncAdv)}
   if(extra)body.append(extra);
@@ -1055,24 +1062,26 @@ const changed=t=>{App.log('Budżet: '+t);App.commit()};
 /* ---- formularze ---- */
 const DED=[['don','Darowizna'],['med','Leczenie i rehabilitacja'],['edu','Edukacja i szkolenia'],['biz','Koszty pracy lub działalności'],['oth','Inne do rozliczenia']];
 const dedName=c=>(DED.find(x=>x[0]===c)||[0,'Do rozliczenia'])[1];
+/* najczęściej używane kategorie (z ostatnich wpisów), żeby wybrać jednym dotknięciem */
+const topCats=type=>{const cs=type==='income'?B().incomeCats:B().costCats,n={};B().entries.filter(x=>x.type===type).slice(-300).forEach(x=>{n[x.catId]=(n[x.catId]||0)+1});return cs.map((c,i)=>({v:c.id,l:c.name,n:n[c.id]||0,i})).sort((p,q)=>q.n-p.n||p.i-q.i)};
 function entryForm(e,presetDate){
  const isNew=!e;e=e||{};let rcpt=e.receipt||'';
  const rp=h('div',{class:'row',style:{gap:'10px'}},h('div',{id:'rcv'}),h('input',{type:'file',accept:'image/*',capture:'environment','aria-label':'Zdjęcie paragonu',onchange:ev=>{const f=ev.target.files[0];if(f)readPhoto(f,d=>{rcpt=d;rd()})}}),btn('Usuń paragon',()=>{rcpt='';rd()},'sm ghost'));
  const rd=()=>{const n=rp.querySelector('#rcv');n.innerHTML='';n.append(rcpt?h('img',{src:rcpt,alt:'Paragon',style:{width:'56px',height:'72px',objectFit:'cover',borderRadius:'10px'}}):h('span',{class:'small muted'},'brak paragonu'))};rd();
- formModal({title:isNew?'Nowy wpis':'Edytuj wpis',wide:true,extra:rp,values:{date:presetDate||todayStr(),type:'cost',method:'card',cur:M.base(),...e},submit:isNew?'Dodaj':'Zapisz',
-  fields:[{k:'date',label:'Dzień',type:'date',req:true},
+ formModal({title:isNew?'Nowy wpis':'Edytuj wpis',wide:true,extra:rp,values:{date:presetDate||todayStr(),type:'cost',method:'card',cur:M.base(),...(isNew?{catId:(topCats('cost')[0]||{}).v}:{}),...e},submit:isNew?'Dodaj':'Zapisz',
+  fields:[{k:'amount',label:'Kwota',type:'number',req:true,min:0.01,big:true,placeholder:'0,00'},
    {k:'type',label:'Rodzaj',type:'select',options:[{v:'cost',l:'Koszt (wydatek)'},{v:'income',l:'Przychód'}]},
-   {k:'party',label:'Od kogo / dla kogo',req:true,suggest:()=>[...new Set(B().entries.map(x=>x.party).filter(Boolean))]},
    {k:'title',label:'Wydarzenie',req:true,placeholder:'np. Zakupy spożywcze'},
+   {k:'catId',label:'Kategoria',type:'select',options:v=>v.type==='income'?M.B().incomeCats.map(c=>({v:c.id,l:c.name})):costCatOpts(),chips:v=>topCats(v.type==='income'?'income':'cost')},
+   {k:'party',label:'Od kogo / dla kogo',req:true,suggest:()=>[...new Set(B().entries.map(x=>x.party).filter(Boolean))]},
+   {k:'date',label:'Dzień',type:'date',req:true},
+   {k:'method',label:'Forma płatności',type:'select',adv:true,advDefault:'card',options:[{v:'card',l:'Karta / konto'},{v:'cash',l:'Gotówka'}]},
    {k:'desc',label:'Opis szczegółowy',type:'textarea',adv:true},
-   {k:'catId',label:'Kategoria',type:'select',options:v=>v.type==='income'?M.B().incomeCats.map(c=>({v:c.id,l:c.name})):costCatOpts()},
    {k:'sub',label:'Podkategoria (opcjonalnie)',adv:true,suggest:v=>subsOf(v.catId),hint:'Np. konkretna praca lub darczyńca. Wpisz nową, aby ją utworzyć.'},
    {k:'need',label:'Czy ten wydatek był potrzebny?',type:'select',adv:true,options:[{v:'',l:'Jeszcze nie oceniam'},{v:'need',l:'Potrzebny'},{v:'want',l:'Zbędny'}],showIf:v=>v.type!=='income',hint:'Ocena trafia do zakładki „Cięcie kosztów”, gdzie zobaczysz, na co wydajesz bez potrzeby.'},
    {k:'ded',label:'Do rozliczenia rocznego',type:'select',adv:true,options:[{v:'',l:'Nie dotyczy'},...DED.map(x=>({v:x[0],l:x[1]}))],showIf:v=>v.type!=='income',hint:'Oznacz wydatek (np. darowiznę), aby znalazł się w zestawieniu „Do odliczenia” w Raportach, razem z informacją o paragonie.'},
-   {k:'method',label:'Forma płatności',type:'select',options:[{v:'card',l:'Karta / konto'},{v:'cash',l:'Gotówka'}]},
    {k:'cardId',label:'Karta',type:'select',adv:true,options:cardOpts,showIf:v=>v.method==='card'},
-   {k:'cur',label:'Waluta',type:'select',adv:true,advDefault:M.base(),options:M.curs},
-   {k:'amount',label:'Kwota',type:'number',req:true,min:0.01}],
+   {k:'cur',label:'Waluta',type:'select',adv:true,advDefault:M.base(),options:M.curs}],
   onSubmit:o=>{o.sub=(o.sub||'').trim();o.receipt=rcpt;let ne;if(isNew)ne=M.addEntry(o);else Object.assign(e,o);changed((isNew?'dodano':'zmieniono')+' wpis: '+o.title);if(isNew&&typeof Savings!=='undefined')Savings.limitToast(ne)}})}
 /* podział jednego wydatku na kilka kategorii (np. paragon z hipermarketu) */
 function splitForm(e){const total=+e.amount,cur=e.cur,rows=[];const cats=costCatOpts();
@@ -1253,7 +1262,7 @@ function txRow(e){
   e.receipt?ibtn('paper','Paragon',()=>{const c=modal({title:'Paragon: '+e.title,body:h('img',{src:e.receipt,alt:'Paragon',style:{width:'100%',maxHeight:'70vh',objectFit:'contain'}}),actions:[btn('Zamknij',()=>c())]})}):null,!inc?ibtn('check',e.need==='want'?'Zbędny – kliknij, aby wyczyścić ocenę':e.need==='need'?'Potrzebny – kliknij, aby oznaczyć jako zbędny':'Oceń: potrzebny / zbędny',()=>{e.need=e.need==='need'?'want':e.need==='want'?'':'need';changed('ocena wydatku: '+e.title)}):null,!inc&&+e.amount>0.01?ibtn('list','Podziel na kategorie',()=>splitForm(e)):null,ibtn('edit','Edytuj',()=>entryForm(e)),ibtn('trash','Usuń',()=>confirmBox('Usunąć wpis „'+e.title+'”?',()=>{B().entries.splice(B().entries.indexOf(e),1);changed('usunięto wpis')})))}
 
 /* widok dwupanelowy (szerokie ekrany): szczegóły zaznaczonej transakcji obok listy */
-const wide2=()=>window.matchMedia&&matchMedia('(min-width:1280px)').matches;
+const wide2=()=>typeof TwoPane!=='undefined'&&TwoPane.wide();
 function txDetail(e){const inc=e.type==='income',b=B();
  const same=b.entries.filter(x=>x!==e&&x.type===e.type&&(e.party?x.party===e.party:x.title===e.title));
  const parts=e.split?b.entries.filter(x=>x!==e&&x.split===e.split):[];
@@ -1805,9 +1814,9 @@ function touchDrag(e,b,it,body,day){
  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',cx);document.addEventListener('touchmove',tmv,{passive:false});
  tm=setTimeout(()=>{on=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}g=b.cloneNode(true);g.classList.add('tgb-ghost');g.style.cssText+=';position:fixed;width:'+r0.width+'px;height:'+r0.height+'px;margin:0;pointer-events:none;z-index:9999;opacity:.9;box-shadow:0 8px 24px rgba(0,0,0,.3);left:'+r0.left+'px;top:'+r0.top+'px';document.body.append(g);b.style.opacity='.35';pos()},380)}
 function timeGrid(days){
- const t0=todayStr(),all=items(days[0],days[days.length-1]),GW=innerWidth<640?38:48,CAS=days.length>=3,cols=`${GW}px repeat(${days.length},minmax(0,1fr))`;
+ const t0=todayStr(),all=items(days[0],days[days.length-1]),GW=innerWidth<640?46:48,CAS=days.length>=3,cols=`${GW}px repeat(${days.length},minmax(0,1fr))`;
  const head=h('div',{class:'tg-r',style:{gridTemplateColumns:cols}},h('div'),days.map(d=>h('div',{class:'tg-d'+(d===t0?' today':'')},h('span',{class:'muted tiny'},DOW[dow(d)]),h('b',{style:{display:'block',fontSize:'18px'}},+d.slice(8)))));
- const chipRow=h('div',{class:'tg-r',style:{gridTemplateColumns:cols,borderBottom:'1px solid var(--line)',paddingBottom:'4px'}},h('div',{class:'tiny muted',style:{padding:'4px'}},'cały dzień'),days.map(d=>h('div',{style:{minHeight:'22px',padding:'0 2px'},ondragover:e=>e.preventDefault(),ondrop:e=>{e.preventDefault();const p=readDrop(e);if(p)moveOcc(p.id,p.orig,p.date,d,null)}},all.filter(it=>!isTimed(it)&&it.date<=d&&it.end>=d).map(it=>chip(it)))));
+ const chipRow=h('div',{class:'tg-r',style:{gridTemplateColumns:cols,borderBottom:'1px solid var(--line)',paddingBottom:'4px'}},h('div',{class:'tiny muted tg-ad'},'cały dzień'),days.map(d=>h('div',{style:{minHeight:'22px',padding:'0 2px'},ondragover:e=>e.preventDefault(),ondrop:e=>{e.preventDefault();const p=readDrop(e);if(p)moveOcc(p.id,p.orig,p.date,d,null)}},all.filter(it=>!isTimed(it)&&it.date<=d&&it.end>=d).map(it=>chip(it)))));
  const CX=()=>false,clsAll=[];const body=h('div',{class:'tg-b'}),grid=h('div',{class:'tg-r',style:{gridTemplateColumns:cols,height:(24*HH)+'px','--hh':HH+'px'}});
  const gut=h('div',{class:'tg-g'});for(let i=0;i<24;i++)gut.append(h('div',{style:{height:HH+'px'},class:'tiny muted'},i?fm(i*60):''));grid.append(gut);
  const now=new Date(),nowM=now.getHours()*60+now.getMinutes();
@@ -1999,9 +2008,13 @@ App.register({id:'calendar',title:'Kalendarz',icon:'calendar',group:'Życie',ord
  render(el){
   const d=D();HH=ZS[d.ui.zoom!=null?d.ui.zoom:(innerWidth<640?1:0)]||46;if(!ui.ph&&innerWidth<640){ui.ph=true;if(d.ui.view==='week')d.ui.view='3d'}const v=d.ui.view;
   if(v==='auto'){el.append(h('div',{style:{marginBottom:'12px'}},seg(VIEWS,v,x=>{d.ui.view=x;App.commit()})));const pg=h('div');Auto.page(pg);el.append(pg);return}
-  el.append(h('div',{class:'row wrap',style:{margin:'0 0 12px',gap:'8px'}},ibtn('chevL','Wstecz',()=>{stepDate(-1);App.render()}),h('b',{style:{minWidth:'170px',textAlign:'center',fontSize:'17px'}},label()),ibtn('chevR','Dalej',()=>{stepDate(1);App.render()}),btn('Dziś',()=>{ui.date=todayStr();App.render()},'sm'),innerWidth>860?btn(d.ui.side===false?'Pokaż panel':'Ukryj panel',()=>{d.ui.side=d.ui.side===false?true:false;App.commit()},'sm ghost'):null,h('div',{class:'sp'}),
+  const phoneBar=()=>{const zv=String(d.ui.zoom!=null?d.ui.zoom:1);
+   const sheet=()=>{const close=modal({title:'Kalendarz',body:h('div',{class:'col',style:{gap:'8px'}},btn('Szukaj w kalendarzu',()=>{close();searchUI()},'','search'),btn('Auto-zapełnij',()=>{close();Auto.open()},'','target'),btn('Wolne terminy',()=>{close();freeUI()},'','target'),
+     ['day','3d','week'].includes(v)?h('div',{class:'field',style:{marginTop:'6px'}},h('label',null,'Wysokość godzin'),seg([['0','S'],['1','M'],['2','L']],zv,x=>{d.ui.zoom=+x;close();App.commit()})):null)})};
+   return h('div',{class:'cal-pbar',style:{display:'flex',flexWrap:'nowrap',alignItems:'center',gap:'4px',margin:'0 0 10px'}},ibtn('chevL','Wstecz',()=>{stepDate(-1);App.render()}),h('b',{style:{flex:'1 1 auto',minWidth:0,textAlign:'center',fontSize:'16px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}},label()),ibtn('chevR','Dalej',()=>{stepDate(1);App.render()}),btn('Dziś',()=>{ui.date=todayStr();App.render()},'sm'),ibtn('more','Więcej: szukaj, auto-zapełnij, wolne terminy',sheet))};
+  el.append(innerWidth<640?phoneBar():h('div',{class:'row wrap',style:{margin:'0 0 12px',gap:'8px'}},ibtn('chevL','Wstecz',()=>{stepDate(-1);App.render()}),h('b',{style:{minWidth:'170px',textAlign:'center',fontSize:'17px'}},label()),ibtn('chevR','Dalej',()=>{stepDate(1);App.render()}),btn('Dziś',()=>{ui.date=todayStr();App.render()},'sm'),innerWidth>860?btn(d.ui.side===false?'Pokaż panel':'Ukryj panel',()=>{d.ui.side=d.ui.side===false?true:false;App.commit()},'sm ghost'):null,h('div',{class:'sp'}),
    btn('Szukaj',searchUI,'sm','search'),btn('Auto-zapełnij',()=>Auto.open(),'sm','target'),btn('Wolne terminy',freeUI,'sm','target'),innerWidth<640?null:btn('Dodaj wydarzenie',()=>eventForm(null,{date:v==='month'||v==='stats'?(mkOf(ui.date)===curMk()?todayStr():ui.date):ui.date}),'primary','plus')));
-  el.append(h('div',{style:{marginBottom:'12px',display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}},seg(VIEWS,v,x=>{d.ui.view=x;App.commit()}),['day','3d','week'].includes(v)?h('div',{style:{display:'inline-flex',alignItems:'center',gap:'6px',marginLeft:'4px',verticalAlign:'middle'}},h('span',{class:'tiny muted'},'Godziny'),seg([['0','S'],['1','M'],['2','L']],String(d.ui.zoom!=null?d.ui.zoom:(innerWidth<640?1:0)),x=>{d.ui.zoom=+x;App.commit()})):null,v==='multi'?h('select',{style:{width:'auto',marginLeft:'8px'},'aria-label':'Liczba tygodni',value:d.ui.weeks,onchange:e=>{d.ui.weeks=+e.target.value;App.commit()}},[2,3,4,6].map(n=>h('option',{value:n},n+' tyg.'))):null));
+  el.append(h('div',{style:{marginBottom:'12px',display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}},seg(VIEWS,v,x=>{d.ui.view=x;App.commit()}),['day','3d','week'].includes(v)&&innerWidth>=640?h('div',{style:{display:'inline-flex',alignItems:'center',gap:'6px',marginLeft:'4px',verticalAlign:'middle'}},h('span',{class:'tiny muted'},'Godziny'),seg([['0','S'],['1','M'],['2','L']],String(d.ui.zoom!=null?d.ui.zoom:(innerWidth<640?1:0)),x=>{d.ui.zoom=+x;App.commit()})):null,v==='multi'?h('select',{style:{width:'auto',marginLeft:'8px'},'aria-label':'Liczba tygodni',value:d.ui.weeks,onchange:e=>{d.ui.weeks=+e.target.value;App.commit()}},[2,3,4,6].map(n=>h('option',{value:n},n+' tyg.'))):null));
   const main=h('div',{style:{minWidth:0}});
   if(!visIds().length)main.append(h('div',{class:'card'},empty('Żaden kalendarz nie jest zaznaczony','Zaznacz kalendarze w panelu po lewej albo wybierz zestaw.')));
   else{const dt=ui.date;
@@ -2028,7 +2041,7 @@ document.head.append(h('style',null,`.calwrap{display:grid;grid-template-columns
 .ev{border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 17%,var(--card));padding:1px 6px;border-radius:6px;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;margin-top:2px;line-height:1.5}.ev.done{opacity:.55;text-decoration:line-through}.ev:hover{filter:brightness(.96)}
 .evd{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;vertical-align:middle}
 .tg-r{display:grid}.tg-d{text-align:center;padding:6px 0}.tg-d.today b{background:var(--accent);color:#fff;border-radius:50%;width:30px;height:30px;line-height:30px;margin:0 auto}
-.tg-b{max-height:66vh;overflow:auto;position:relative}.tg-g>div{border-top:1px solid var(--line);padding-left:4px;box-sizing:border-box}.tg-c{position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--hh) - 1px),var(--line) calc(var(--hh) - 1px),var(--line) var(--hh))}.tg-c.today{background-color:var(--accent-soft)}
+.tg-ad{padding:4px}@media(max-width:640px){.tg-ad{font-size:9.5px;line-height:1.1;padding:3px 2px;text-align:right}.tg-g>div{font-size:10.5px;white-space:nowrap;padding-left:2px!important}}.tg-b{max-height:66vh;overflow:auto;position:relative}.tg-g>div{border-top:1px solid var(--line);padding-left:4px;box-sizing:border-box}.tg-c{position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--hh) - 1px),var(--line) calc(var(--hh) - 1px),var(--line) var(--hh))}.tg-c.today{background-color:var(--accent-soft)}
 .tgb{position:absolute;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 22%,var(--card));border-radius:7px;padding:2px 6px;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.15);box-sizing:border-box}.tgb.done{opacity:.55}.tgb.conf{outline:1.5px solid var(--bad)}
 .nowl{position:absolute;left:0;right:0;height:2px;background:var(--bad);z-index:3;pointer-events:none}
 .tgt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--lc,2);overflow:hidden;line-height:1.25;overflow-wrap:anywhere;font-weight:500}
@@ -2439,7 +2452,7 @@ function vToday(el){
  if(!active().length){el.append(h('div',{class:'card',style:{marginTop:'14px'}},empty('Brak nawyków','Dodaj pierwszy nawyk i oznaczaj go każdego dnia.',btn('Dodaj nawyk',()=>habitForm(),'primary','plus'))));return}
  if(!l.length)el.append(h('div',{class:'card',style:{marginTop:'14px'}},empty('Dziś nie masz zaplanowanych nawyków')));
  Object.keys(ROUT).forEach(k=>{const g=l.filter(x=>x.routine===k);if(!g.length)return;const gd=g.filter(x=>done(x,d)).length;
-  el.append(h('div',{class:'card',style:{marginTop:'14px'}},h('h3',null,ROUT[k],h('span',{class:'sp'}),h('span',{class:'chip '+(gd===g.length?'good':'')},gd+'/'+g.length)),g.map(x=>{const s=streak(x);return h('label',{class:'li',style:{cursor:'pointer'}},h('input',{type:'checkbox',checked:done(x,d),onchange:()=>toggle(x,d),'aria-label':x.name}),h('div',{class:'sp'},h('div',{class:'t',style:done(x,d)?{textDecoration:'line-through',opacity:.6}:null},x.name),h('div',{class:'d'},[x.goal,x.remind?'⏰ '+x.remind:''].filter(Boolean).join(' · '))),s>0?h('span',{class:'chip acc'},'🔥 '+s+(s===1?' dzień':' dni')):null,h('button',{class:'btn sm ghost',type:'button',title:'Dzień wolny: nie zrywa serii i nie liczy się do statystyk','aria-label':'Dzień wolny od nawyku '+x.name,onclick:e=>{e.preventDefault();e.stopPropagation();toggleOff(x,d)}},'Wolne'))})))});
+  el.append(h('div',{class:'card',style:{marginTop:'14px'}},h('h3',null,ROUT[k],h('span',{class:'sp'}),h('span',{class:'chip '+(gd===g.length?'good':'')},gd+'/'+g.length)),g.map(x=>{const s=streak(x);return h('label',{class:'li',style:{cursor:'pointer'}},h('input',{type:'checkbox',checked:done(x,d),onchange:()=>toggle(x,d),'aria-label':x.name}),h('div',{class:'sp'},h('div',{class:'t',style:done(x,d)?{textDecoration:'line-through',opacity:.6}:null},x.name),h('div',{class:'d'},[x.goal,x.remind?'⏰ '+x.remind:''].filter(Boolean).join(' · '))),s>0?h('span',{class:'chip acc'},'🔥 '+s+(s===1?' dzień':' dni')):null,h('button',{class:'btn sm ghost',type:'button',title:'Dzień wolny: nie zrywa serii i nie liczy się do statystyk','aria-label':'Dzień wolny od nawyku '+x.name,onclick:e=>{e.preventDefault();e.stopPropagation();toggleOff(x,d)}},'Dzień wolny'))})))});
  {const off=active().filter(x=>x.days.includes(dow(d))&&d>=x.created&&!pausedOn(d)&&offDay(x,d));if(off.length)el.append(h('div',{class:'card',style:{marginTop:'14px'}},h('h3',null,'Dzień wolny dziś'),h('div',{class:'small muted',style:{margin:'-6px 0 8px'}},'Te nawyki dziś nie liczą się do serii ani statystyk.'),off.map(x=>h('div',{class:'li'},h('div',{class:'sp'},x.name),btn('Cofnij',()=>toggleOff(x,d),'sm ghost')))))}
  const other=active().filter(h=>!sched(h,d));
  if(other.length)el.append(h('div',{class:'small muted',style:{margin:'12px 2px'}},'Poza harmonogramem dziś: '+other.map(x=>x.name).join(', ')))}
@@ -4888,7 +4901,7 @@ if(web){try{const l=document.createElement('link');l.rel='manifest';l.href='mani
 /* CSP: jeśli polityka zablokuje połączenie, powiedz z czym (żeby dało się je dopisać do listy dozwolonych) */
 try{const seen=new Set();document.addEventListener('securitypolicyviolation',e=>{if(!/connect/.test(e.violatedDirective))return;let host=e.blockedURI;try{host=new URL(e.blockedURI).host}catch(x){}if(seen.has(host))return;seen.add(host);console.warn('CSP zablokowało połączenie z',e.blockedURI);try{toast('Zablokowano połączenie z '+host+' (zabezpieczenia). Zgłoś to, jeśli coś nie działa.')}catch(x){}})}catch(e){}
 /* --- status połączenia + aktualizacje --- */
-const VER='8.78';App.ver=VER;let reg=null,upd=false;
+const VER='8.79';App.ver=VER;let reg=null,upd=false;
 const chip=document.createElement('button');chip.type='button';chip.id='net-chip';chip.className='btn ghost netchip';
 const KC={ok:'var(--good,#30d158)',busy:'var(--accent,#0a84ff)',pending:'var(--warn,#ff9f0a)',offline:'var(--warn,#ff9f0a)',conflict:'var(--warn,#ff9f0a)',error:'var(--bad,#ff453a)'},KT={ok:'Zsynchronizowano',busy:'Synchronizuję…',pending:'Do wysłania',offline:'Offline',conflict:'Konflikt',error:'Błąd synchronizacji'};
 const sstat=()=>{try{return typeof OD!=='undefined'&&OD.status?OD.status():{k:'local',t:''}}catch(e){return{k:'local',t:''}}};
@@ -5606,15 +5619,17 @@ App.deepFind=(q,{dt,tag,from,to,lim})=>{const today=todayStr();let lo='',hi='';i
  return deepAll().filter(x=>(!q||x.txt.includes(q))&&(!tag||x.tags.includes(tag))&&(!dt||(x.date&&x.date>=lo&&x.date<=hi))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,lim||60).map(x=>({title:x.title,sub:x.sub,mod:x.mod,go:()=>{if(x.modId)App.go(x.modId)}}))};
 App.searchUI=function(){
  let filt='',dt=0,tag='',tagTyped=false,dFrom='',dTo='';const inp=h('input',{type:'text',placeholder:'Szukaj albo wpisz polecenie, np. „wydatek 20 kawa"',autofocus:true,style:{width:'100%'},'aria-label':'Szukaj lub polecenie'});
- const chips2=h('div',{class:'row wrap',style:{gap:'6px',margin:'8px 0 0'}}),chips=h('div',{class:'row wrap',style:{gap:'6px',margin:'10px 0 4px'}}),out=h('div',{style:{marginTop:'6px'}});let acts=[];
+ const chips2=h('div',{class:'srch-f',style:{display:'flex',flexDirection:'column',gap:'8px',margin:'8px 0 0'}}),chips=h('div',{class:'row wrap',style:{gap:'6px',margin:'10px 0 4px'}}),out=h('div',{style:{marginTop:'6px'}});let acts=[];
  const row=(onclick,left,title,sub,chip)=>h('div',{class:'li',style:{cursor:'pointer'},tabindex:'0',role:'button',onclick,onkeydown:e=>{if(e.key==='Enter')onclick()}},left?h('span',{style:{width:'24px',textAlign:'center',fontWeight:700}},left):null,h('div',{class:'sp'},h('div',{class:'t'},title),sub?h('div',{class:'d'},sub):null),chip?h('span',{class:'chip'},chip):null);
  const RK='zycie.recent.'+App.mode,recs=()=>{try{return JSON.parse(localStorage.getItem(RK)||'[]')}catch(e){return[]}};
  const rec=r=>{try{const l=recs().filter(x=>!(x.t===r.title&&x.m===(r.mod||'')));l.unshift({t:r.title,s:r.sub||'',m:r.mod||''});localStorage.setItem(RK,JSON.stringify(l.slice(0,8)))}catch(e){}};
  const chipB=(l,on,f)=>h('button',{type:'button',class:'chip',style:{cursor:'pointer',minHeight:'30px',fontWeight:on?700:400,outline:on?'2px solid var(--accent)':'none'},onclick:f},l);
- const drawF=()=>{chips2.innerHTML='';[[0,'Cały czas'],[1,'Dziś'],[7,'7 dni'],[30,'30 dni'],[365,'Rok']].forEach(([n,l])=>chips2.append(chipB(l,dt===n&&!dFrom&&!dTo,()=>{dt=n;dFrom='';dTo='';filt='';run()})));
-  const di=(lab,val,set)=>h('label',{class:'tiny muted',style:{display:'inline-flex',alignItems:'center',gap:'4px'}},lab,h('input',{type:'date',value:val,'aria-label':lab+' (data)',style:{width:'auto',minHeight:'30px',padding:'2px 6px'},onchange:e=>{set(e.target.value);run()}}));
-  chips2.append(di('od',dFrom,v=>{dFrom=v}),di('do',dTo,v=>{dTo=v}));
-  const tg=App.deepTags();tg.slice(0,8).forEach(t=>chips2.append(chipB('#'+t,tag===t,()=>{tagTyped=false;tag=tag===t?'':t;run()})))};
+ const drawF=()=>{chips2.innerHTML='';const rP=h('div',{class:'row wrap',style:{gap:'6px'}}),rD=h('div',{class:'row srch-d',style:{gap:'8px',flexWrap:'nowrap'}}),rT=h('div',{class:'row wrap',style:{gap:'6px'}});
+  [[0,'Cały czas'],[1,'Dziś'],[7,'7 dni'],[30,'30 dni'],[365,'Rok']].forEach(([n,l])=>rP.append(chipB(l,dt===n&&!dFrom&&!dTo,()=>{dt=n;dFrom='';dTo='';filt='';run()})));
+  const di=(lab,val,set)=>h('label',{class:'tiny muted',style:{display:'flex',flex:'1 1 0',minWidth:'0',alignItems:'center',gap:'6px'}},lab,h('input',{type:'date',value:val,'aria-label':lab+' (data)',style:{flex:'1 1 auto',width:'100%',minWidth:'0',minHeight:'34px',padding:'2px 6px'},onchange:e=>{set(e.target.value);run()}}));
+  rD.append(di('od',dFrom,v=>{dFrom=v}),di('do',dTo,v=>{dTo=v}));
+  const tg=App.deepTags();tg.slice(0,8).forEach(t=>rT.append(chipB('#'+t,tag===t,()=>{tagTyped=false;tag=tag===t?'':t;run()})));
+  chips2.append(rP,rD);if(tg.length)chips2.append(rT)};
  const run=()=>{let raw=inp.value.trim();const tm=raw.match(/(?:^|\s)#([^\s#]+)/);if(tm){tag=tm[1].toLowerCase();tagTyped=true;raw=raw.replace(tm[0],' ').trim()}else if(tagTyped){tag='';tagTyped=false}const q=raw.toLowerCase();out.innerHTML='';chips.innerHTML='';acts=[];drawF();
   const flt=dt>0||!!tag||!!dFrom||!!dTo;
   if(flt){const all=App.deepFind(q,{dt,tag,from:dFrom,to:dTo,lim:500}),mc={};all.forEach(r=>mc[r.mod||'Inne']=(mc[r.mod||'Inne']||0)+1);
@@ -6303,7 +6318,7 @@ function conv(root){if(!root||root.nodeType!==1)return;
 function centerSeg(e){const on=e.querySelector('button.on,button[aria-selected=true]');if(!on||e.scrollWidth<=e.clientWidth+2)return;const er=e.getBoundingClientRect(),br=on.getBoundingClientRect();if(!er.width)return;const d=(br.left+br.width/2)-(er.left+er.width/2);if(Math.abs(d)>8)e.scrollLeft+=d}
 /* długi tytuł w nagłówku zmniejsza się, zamiast kończyć się wielokropkiem */
 let _ft='';function fitTitle(){const t=document.querySelector('.topbar h1');if(!t||!t.clientWidth)return;const key=t.textContent+'|'+innerWidth+'|'+t.clientWidth;if(key===_ft)return;t.style.fontSize='';let fs=parseFloat(getComputedStyle(t).fontSize),n=0;
- while((t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1)&&fs>11&&n++<20){fs-=.5;t.style.fontSize=fs+'px'}_ft=key}
+ while((t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1)&&fs>13&&n++<20){fs-=.5;t.style.fontSize=fs+'px'}_ft=key}
 addEventListener('resize',()=>{_ft='';try{fitTitle()}catch(e){}});
 function fades(){try{fitTitle()}catch(e){}document.querySelectorAll('.seg').forEach(e=>{if(e._fd)return;e._fd=1;requestAnimationFrame(()=>{centerSeg(e);setTimeout(()=>centerSeg(e),120)});const u=()=>{const m=e.scrollWidth>e.clientWidth+2;e.classList.toggle('fade-r',m&&e.scrollLeft+e.clientWidth<e.scrollWidth-4);e.classList.toggle('fade-l',m&&e.scrollLeft>4)};e.addEventListener('scroll',u,{passive:true});u();setTimeout(u,300)})}
 let pend=false;const mo=new MutationObserver(ms=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;try{mo.disconnect();conv(document.body);fades()}finally{mo.observe(document.body,{childList:true,subtree:true,characterData:true})}})});
@@ -7987,20 +8002,20 @@ function show(){const body=h('div',null,...ROWS.map(([t,l])=>h('div',{style:{mar
 App.shortcuts=show;
 document.addEventListener('keydown',e=>{if(e.key!=='?'||e.ctrlKey||e.metaKey||e.altKey||!App.db)return;const a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;if(document.querySelector('.ovl'))return;e.preventDefault();show()});
 })();
-/* ===== Widok dwupanelowy (szerokie ekrany ≥1280 px): lista + szczegóły. Budżet → Transakcje, Zadania, Inwentarz, Dom → Dokumenty ===== */
+/* ===== Widok dwupanelowy (od 1024 px: komputer, tablet poziomo; przy rozwiniętym pasku bocznym na 861–1100 px wyłączony): lista + szczegóły. Budżet → Transakcje, Zadania, Inwentarz, Dom → Dokumenty, Samochód, Zdrowie, Baza wiedzy, Kalendarz → Agenda ===== */
+const TPQ=()=>innerWidth>=1024&&!(innerWidth<=1100&&document.documentElement.classList.contains('navw'));
+const tpSync=()=>{const on=TPQ(),d=document.documentElement;if(on===d.classList.contains('tp2'))return false;d.classList.toggle('tp2',on);return true};
 (()=>{const st=document.createElement('style');st.textContent=`
 .tx2-pane{display:none}
-@media(min-width:1280px){
-.tx2{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
-.tx2-pane{display:block;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
-.tx2 .tx2-row{cursor:pointer;border-radius:12px;transition:background .15s}
-.tx2 .tx2-row:hover{background:var(--card2,rgba(127,127,127,.08))}
-.tx2 .tx2-row.sel2{background:var(--accent-soft)}
-.tx2 .tx2-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.tx2-pane .tx2-d h3{overflow-wrap:anywhere}
-}`;document.head.append(st)})();
+html.tp2 .tx2{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,32vw,380px);gap:16px;align-items:start}
+html.tp2 .tx2-pane{display:block;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+html.tp2 .tx2 .tx2-row{cursor:pointer;border-radius:12px;transition:background .15s}
+html.tp2 .tx2 .tx2-row:hover{background:var(--card2,rgba(127,127,127,.08))}
+html.tp2 .tx2 .tx2-row.sel2{background:var(--accent-soft)}
+html.tp2 .tx2 .tx2-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+html.tp2 .tx2-pane .tx2-d h3{overflow-wrap:anywhere}`;document.head.append(st);tpSync()})();
 const TwoPane=(()=>{
- const wide=()=>!!(window.matchMedia&&matchMedia('(min-width:1280px)').matches);
+ const wide=()=>TPQ();
  function make({get,set,draw,label,off,emptyTitle}){
   const pane=h('div',{class:'tx2-pane',role:'region','aria-label':label||'Szczegóły'}),rows=new Map();let sel=null;
   const paint=()=>{pane.innerHTML='';let n=null;try{n=sel?draw(sel):null}catch(e){console.error('panel',e)}pane.append(n||h('div',{class:'card'},empty(emptyTitle||'Wybierz pozycję','Szczegóły pojawią się tutaj.')))};
@@ -8015,8 +8030,9 @@ const TwoPane=(()=>{
  /* zamiennik modal() wyświetlający zawartość w panelu zamiast okna */
  function show(host){return({title,body,actions,onClose})=>{host.innerHTML='';const bar=actions&&actions.length?h('div',{class:'row wrap',style:{gap:'8px',marginTop:'14px'}},actions):null;
   host.append(h('h3',{style:{margin:'0 0 10px',overflowWrap:'anywhere'}},title),body,bar);return()=>{host.innerHTML='';host.append(h('div',{class:'muted'},'Wybierz pozycję z listy.'));onClose&&onClose()}}}
- return{wide,make,wrap,show}})();
-try{matchMedia('(min-width:1280px)').addEventListener('change',()=>{if(App.db&&!document.querySelector('.ovl'))App.render()})}catch(e){}
+ const sync=()=>{if(tpSync()&&App.db&&!document.querySelector('.ovl'))App.render()};
+ return{wide,make,wrap,show,sync}})();
+{let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{try{TwoPane.sync()}catch(e){}},120)})}
 /* ===== Majątek netto (Budżet → Majątek netto): konta + ręczne aktywa − kredyty − inne długi, historia miesięczna ===== */
 const NetWorth=(()=>{
 const NS=()=>{const b=Budget.B();return b.nw||(b.nw=[])};
@@ -8487,7 +8503,6 @@ const mk=(list,label,fix)=>({label,last:()=>{const a=list();return a&&a.length?a
 const D=()=>App.db;
 const REP={
  fitness:mk(()=>D().fitness.sessions,'trening',c=>{c.date=td()}),
- health:mk(()=>D().health.activity,'aktywność',c=>{c.date=td()}),
  food:mk(()=>D().food.diary,'posiłek',c=>{c.date=td();c.time=nowT()}),
  study:mk(()=>D().study.sessions,'sesję nauki',c=>{c.date=td()}),
  hobby:mk(()=>D().hobby.sessions,'sesję',c=>{c.date=td()}),
@@ -8498,8 +8513,11 @@ App.repeatLast=function(id){const R=REP[id];if(!R)return false;if(R.custom){R.cu
  const e0=R.last();if(!e0){toast('Nie ma jeszcze wpisu do powtórzenia');return true}
  const c=strip(JSON.parse(JSON.stringify(e0)));c.id=uid();R.fix(c);R.add(c);App.log('Powtórzono wpis: '+(c.title||c.name||R.label));App.commit();
  toast('Dodano kolejny wpis ('+R.label+') z dzisiejszą datą',{label:'Cofnij',fn:()=>{R.rm(c.id);App.commit()}});return true};
-function repBtn(id,v){const R=REP[id];if(!R||v.querySelector('.repbar'))return;const has=R.has?R.has():!!R.last();if(!has)return;
- v.prepend(h('div',{class:'row repbar',style:{justifyContent:'flex-end',marginBottom:'8px'}},btn('Powtórz ostatni wpis',()=>App.repeatLast(id),'sm ghost','repeat')))}
+/* przycisk tylko tam, gdzie ma sens: na zakładkach z listą wpisów, nie na każdej podstronie modułu */
+const REPTABS={fitness:/^(Dziś|Historia)$/,food:/^(Dziś|Dziennik)$/,study:/^(Przegląd|Nauka)$/,car:/^(Przegląd|Tankowania|Serwis i koszty)$/,budget:/^(Przegląd|Transakcje)$/,tasks:/^Lista$/};
+function repOk(id,v){const re=REPTABS[id];if(!re)return true;const sg=v.querySelector('.seg');if(!sg)return true;const on=sg.querySelector('button.on,.on');return !!on&&re.test(on.textContent.trim())}
+function repBtn(id,v){const R=REP[id];if(!R||v.querySelector('.repbar'))return;const has=R.has?R.has():!!R.last();if(!has||!repOk(id,v))return;
+ v.prepend(h('div',{class:'repbar',style:{display:'flex',justifyContent:'flex-end',margin:'-2px 0 6px'}},btn('Powtórz ostatni wpis',()=>App.repeatLast(id),'sm ghost','repeat')))}
 App.repeatMods=Object.keys(REP);
 })();
 /* ===== Cofnij po każdym usunięciu: potwierdzenia „Usuń …” dostają automatyczne „Cofnij” (zwykłe usunięcia wpisów, nie konto ani reset) ===== */
@@ -8994,13 +9012,31 @@ document.addEventListener('touchstart',e=>{st=null;if(e.touches.length!==1||!ena
  if(tg.closest(NOSWIPE))return;
  for(let n=tg;n&&n.id!=='view';n=n.parentElement){const cs=getComputedStyle(n);if(/(auto|scroll)/.test(cs.overflowX)&&n.scrollWidth>n.clientWidth+2)return}  /* przewijane poziomo (tabele, wykresy) */
  const sg=segAbove(t.clientY);if(!sg)return;
- st={x:t.clientX,y:t.clientY,t:Date.now(),sg}},{passive:true});
-document.addEventListener('touchcancel',()=>{st=null},{passive:true});
-document.addEventListener('touchend',e=>{const s=st;st=null;if(!s||!e.changedTouches.length)return;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
- if(Math.abs(dx)<64||Math.abs(dx)<Math.abs(dy)*1.7||Date.now()-s.t>700)return;
- const sg=s.sg;if(!sg.isConnected||!enabled())return;const bs=T().tabs(sg),cur=bs.findIndex(T().isOn),next=cur+(dx<0?1:-1);
- if(cur<0||next<0||next>=bs.length)return;
- try{bs[next].click();App.hap&&App.hap(10);App.announce&&App.announce('Zakładka: '+bs[next].textContent.trim())}catch(err){}},{passive:true});
+ st={x:t.clientX,y:t.clientY,t:Date.now(),sg,lock:0,moved:0}},{passive:true});
+/* zawartość ekranu podąża za palcem (8.80); przy wyłączonych animacjach zostaje samo przełączenie po puszczeniu palca */
+const live=()=>{if(document.documentElement.dataset.anim==='off')return false;try{return!matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return true}};
+const vw=()=>document.getElementById('view');
+const clearV=anim=>{const v=vw();if(!v)return;v.style.willChange='';if(anim){v.style.transition='transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s';v.style.transform='';v.style.opacity='';setTimeout(()=>{if(v.style.transform==='')v.style.transition=''},280)}else{v.style.transition='none';v.style.transform='';v.style.opacity='';requestAnimationFrame(()=>{v.style.transition=''})}};
+document.addEventListener('touchmove',e=>{const s=st;if(!s||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
+ if(!s.lock){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;
+  if(Math.abs(dx)>Math.abs(dy)*1.7&&s.sg.isConnected){s.lock='h';s.bs=T().tabs(s.sg);s.cur=s.bs.findIndex(T().isOn)}else{s.lock='v';return}}
+ if(s.lock!=='h'||!live())return;const v=vw();if(!v)return;
+ const n=s.cur+(dx<0?1:-1),can=s.cur>=0&&n>=0&&n<s.bs.length;
+ const off=can?Math.max(-120,Math.min(120,dx*.55)):Math.max(-36,Math.min(36,dx*.2));       /* brak następnej zakładki: lekki opór zamiast przesuwania */
+ v.style.willChange='transform,opacity';v.style.transition='none';v.style.transform='translate3d('+off+'px,0,0)';v.style.opacity=String(1-Math.min(.4,Math.abs(off)/260));s.moved=1},{passive:true});
+document.addEventListener('touchcancel',()=>{if(st&&st.moved)clearV(true);st=null},{passive:true});
+document.addEventListener('touchend',e=>{const s=st;st=null;if(!s||!e.changedTouches.length)return;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y,dt=Date.now()-s.t;
+ const sg=s.sg,ok=sg.isConnected&&enabled();
+ const fire=(bs,next)=>{try{bs[next].click();App.hap&&App.hap(10);App.announce&&App.announce('Zakładka: '+bs[next].textContent.trim())}catch(err){}};
+ if(!s.moved){                                                                                 /* bez podglądu na żywo: jak dotąd */
+  if(!ok||Math.abs(dx)<64||Math.abs(dx)<Math.abs(dy)*1.7||dt>700)return;
+  const bs=T().tabs(sg),cur=bs.findIndex(T().isOn),next=cur+(dx<0?1:-1);if(cur<0||next<0||next>=bs.length)return;fire(bs,next);return}
+ const bs=ok?T().tabs(sg):[],cur=bs.findIndex(T().isOn),next=cur+(dx<0?1:-1);
+ const fast=Math.abs(dx)>=40&&Math.abs(dx)/Math.max(dt,1)>=.45;
+ const go=ok&&cur>=0&&next>=0&&next<bs.length&&(Math.abs(dx)>=72||fast)&&Math.abs(dx)>=Math.abs(dy)*1.7;
+ if(!go){clearV(true);return}
+ const v=vw();if(v){v.style.transition='transform .1s ease-in,opacity .1s ease-in';v.style.transform='translate3d('+(dx<0?-70:70)+'px,0,0)';v.style.opacity='.15'}
+ setTimeout(()=>{clearV(false);if(sg.isConnected)fire(bs,next)},95)},{passive:true});
 
 /* ---- wskazówki ---- */
 let swTip=0;
@@ -9010,8 +9046,140 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const r0=App.render;
 App.render=function(){const r=r0.apply(this,arguments);try{if(App.curMod&&App.curMod.id==='settings')setTimeout(()=>{if(App.curMod&&App.curMod.id==='settings'&&document.getElementById('set-q'))App.tip('settings','Wskazówka: pole wyszukiwania u góry znajdzie każde ustawienie, także to schowane w „Zaawansowane”.')},1200)}catch(e){}return r};
 })();
+/* 8.79: drobne poprawki wygody na telefonie:
+   1) kafelki statystyk (.kpi) układają się po 2 w rzędzie zamiast jeden pod drugim (oszczędza przewijanie),
+   2) przycisk „+” chowa się, gdy przewijasz w dół palcem (nie zasłania treści), i wraca przy przewijaniu w górę. */
+(function(){
+if(window.__uipolish)return;window.__uipolish=1;
+const css=document.createElement('style');css.textContent=`
+@media(max-width:600px){
+ .grid:has(>.kpi+.kpi){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .grid:has(>.kpi+.kpi)>.kpi.hero{grid-column:1/-1}
+ .grid:has(>.kpi+.kpi):not(:has(>.kpi.hero))>.kpi:last-child:nth-child(odd){grid-column:1/-1}
+ .grid:has(>.kpi.hero)>.kpi:last-child:nth-child(even){grid-column:1/-1}
+ .grid:has(>.kpi+.kpi)>.kpi:not(.hero){padding:14px 14px}
+ .grid:has(>.kpi+.kpi)>.kpi:not(.hero) .v{font-size:22px}
+}
+.bigin{font-size:28px!important;font-weight:700;letter-spacing:-.02em;min-height:56px;padding-top:8px;padding-bottom:8px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fchips .chip.pill[aria-pressed=true]{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
+.fab{transition:transform .25s cubic-bezier(.3,1.2,.5,1),opacity .2s,visibility 0s,background .2s,box-shadow .2s}
+.fab.fab-h{transform:translateY(calc(100% + 96px))!important;opacity:0;pointer-events:none;visibility:hidden;transition:transform .25s cubic-bezier(.4,0,.2,1),opacity .2s,visibility 0s .25s}
+html[data-anim=off] .fab,html[data-anim=off] .fab.fab-h{transition:none}
+@media (prefers-reduced-motion:reduce){.fab,.fab.fab-h{transition:none}}
+@media print{.fab.fab-h{display:none}}
+`;document.head.append(css);
+const sTop=()=>document.body.scrollTop||(document.scrollingElement?document.scrollingElement.scrollTop:0)||window.scrollY||0;
+let lastY=sTop(),gest=0;const fab=()=>document.getElementById('fab');
+['touchmove','wheel'].forEach(ev=>addEventListener(ev,()=>{gest=Date.now()},{passive:true,capture:true}));
+addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='PageDown'||e.key==='PageUp'){const f=fab();f&&f.classList.remove('fab-h')}},true);
+addEventListener('scroll',e=>{const t=e.target;if(t!==document&&t!==document.body&&t!==document.documentElement)return;
+ const y=sTop(),d=y-lastY;lastY=y;const f=fab();if(!f)return;
+ if(y<80){f.classList.remove('fab-h');return}
+ if(Date.now()-gest>700)return; /* tylko przewijanie palcem lub kółkiem, nie skok programowy */
+ if(d>6)f.classList.add('fab-h');else if(d<-6)f.classList.remove('fab-h')},{passive:true,capture:true});
+/* po zmianie ekranu przycisk znów jest widoczny */
+if(typeof App!=='undefined'&&App.render){const r0=App.render;App.render=function(){const f=fab();f&&f.classList.remove('fab-h');lastY=sTop();return r0.apply(this,arguments)}}
+})();
+/* 8.80: telefon – w górnym pasku zostają menu, oko i szukanie; pomoc, motyw i stan połączenia są w menu „⋯”.
+   Tytuł zajmuje jedną linię. Powyżej 600 px nic się nie zmienia (przyciski jak dotąd). */
+(function(){
+if(window.__topmenu||typeof App==='undefined')return;window.__topmenu=1;
+const q=s=>document.querySelector(s);
+const DOTS='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg>';
+const st=document.createElement('style');st.textContent=`
+#more-btn{display:none;position:relative}
+.topbar:has(>#more-menu){z-index:50}
+#more-btn .al{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--warn,#ff9f0a);box-shadow:0 0 0 2px var(--bg,#fff);display:none}
+#more-btn.alert .al{display:block}
+@media(max-width:600px){
+ #more-btn{display:inline-flex}
+ .topbar #help-btn,.topbar #net-chip,.topbar #theme-btn{display:none!important}
+ .topbar h1{display:block!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset!important}
+}
+#more-menu{position:absolute;right:10px;top:calc(100% + 4px);z-index:90;min-width:240px;max-width:calc(100vw - 20px);padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.28);transform-origin:top right;animation:mmin .16s ease-out}
+@keyframes mmin{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+#more-menu button{display:flex;width:100%;align-items:center;gap:12px;padding:10px 12px;border:0;background:transparent;color:var(--text);border-radius:10px;font:inherit;font-size:15px;text-align:left;cursor:pointer;min-height:48px}
+#more-menu button:hover,#more-menu button:focus-visible{background:var(--card2)}
+#more-menu .mi{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--accent)}
+#more-menu .mi .ico{width:20px;height:20px}
+#more-menu .mi .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+#more-menu .ml{display:block;line-height:1.25}#more-menu .ms{display:block;font-size:12px;color:var(--muted);line-height:1.25}
+html[data-anim=off] #more-menu{animation:none}@media(prefers-reduced-motion:reduce){#more-menu{animation:none}}
+`;document.head.append(st);
+const mb=document.createElement('button');mb.type='button';mb.id='more-btn';mb.className='btn icon ghost';mb.setAttribute('aria-label','Więcej');mb.title='Więcej';mb.setAttribute('aria-haspopup','menu');mb.setAttribute('aria-expanded','false');mb.innerHTML=DOTS+'<span class="al"></span>';
+let menu=null;
+const alertOn=()=>{const c=q('#net-chip');if(!c)return false;return /sync-(pending|error|conflict|offline)|\boff\b/.test(c.className)};
+const badge=()=>mb.classList.toggle('alert',alertOn());
+const close=(back)=>{if(!menu)return;menu.remove();menu=null;mb.setAttribute('aria-expanded','false');if(back)mb.focus()};
+const item=(icon,label,sub,fn)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.innerHTML='<span class="mi">'+icon+'</span><span><span class="ml"></span><span class="ms"></span></span>';b.querySelector('.ml').textContent=label;const s=b.querySelector('.ms');if(sub)s.textContent=sub;else s.remove();b.onclick=()=>{close();setTimeout(fn,30)};return b};
+const open=()=>{if(menu){close(true);return}const tb=q('.topbar');if(!tb)return;
+ menu=document.createElement('div');menu.id='more-menu';menu.setAttribute('role','menu');menu.setAttribute('aria-label','Więcej');
+ const hb=q('#help-btn'),tbtn=q('#theme-btn'),ch=q('#net-chip'),dark=document.documentElement.dataset.theme==='dark';
+ if(hb)menu.append(item(ico('help'),'Jak działa ten panel','',()=>hb.click()));
+ if(tbtn)menu.append(item(ico(dark?'sun':'moon'),dark?'Jasny motyw':'Ciemny motyw','',()=>tbtn.click()));
+ if(ch){const d=ch.querySelector('.dot'),col=d&&d.style.background||'var(--good,#30d158)',nt=ch.querySelector('.nt');
+  menu.append(item('<span class="dot" style="background:'+col+'"></span>',nt?nt.textContent:'Połączenie',(ch.title||'').slice(0,90),()=>ch.click()))}
+ tb.append(menu);mb.setAttribute('aria-expanded','true');
+ const f=menu.querySelector('button');f&&f.focus()};
+mb.onclick=open;
+document.addEventListener('pointerdown',e=>{if(menu&&!menu.contains(e.target)&&!mb.contains(e.target))close()},true);
+document.addEventListener('keydown',e=>{if(!menu)return;if(e.key==='Escape'){e.stopPropagation();close(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const bs=[...menu.querySelectorAll('button')],i=bs.indexOf(document.activeElement);bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}},true);
+addEventListener('resize',()=>{if(innerWidth>600)close()});
+const mount=()=>{const t=q('#theme-btn');if(t&&!mb.isConnected)t.after(mb);badge()};
+mount();
+if(App.render){const r0=App.render;App.render=function(){close();const r=r0.apply(this,arguments);try{mount()}catch(e){}return r}}
+setInterval(()=>{if(!mb.isConnected)mount();else badge()},1500);
+try{const c=q('#net-chip');if(c)new MutationObserver(badge).observe(c,{attributes:true,childList:true,subtree:true})}catch(e){}
+})();
+/* 8.80: na ekranach 861–1100 px (małe laptopy, tablet poziomo) pasek boczny jest wąski, same ikony.
+   Dodany przycisk rozwija go do pełnych nazw (i zwija z powrotem); wybór jest pamiętany na tym urządzeniu. */
+(function(){
+if(window.__navrail||typeof App==='undefined')return;window.__navrail=1;
+const KEY='mylife.ui.navw';let on=false;try{on=localStorage.getItem(KEY)==='1'}catch(e){}
+const root=document.documentElement,rail=()=>innerWidth>=861&&innerWidth<=1100;
+const css=document.createElement('style');css.textContent=`
+#nav-x{display:none}
+@media(min-width:861px) and (max-width:1100px){
+ #nav-x{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:34px;margin:0 0 6px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+ #nav-x:hover,#nav-x:focus-visible{background:var(--card2);color:var(--text)}
+ #nav-x .ico{width:18px;height:18px;transition:transform .2s}
+ html:not(.navw) #nav-x .nx-t{display:none}
+ html.navw #nav-x{justify-content:flex-start;padding:0 12px}
+ html.navw #nav-x .ico{transform:rotate(180deg)}
+}
+`;document.head.append(css);
+const CH='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const paint=()=>{root.classList.toggle('navw',on);const b=document.getElementById('nav-x');if(b){b.setAttribute('aria-expanded',on?'true':'false');const t=on?'Zwiń menu do ikon':'Rozwiń menu z nazwami';b.title=t;b.setAttribute('aria-label',t)}
+ /* w trybie samych ikon nazwy podpowiada dymek po najechaniu */
+ document.querySelectorAll('#nav .nav-i').forEach(e=>{if(rail()&&!on){if(!e.title)e.title=e.textContent.trim()}else if(e.title&&e.title===e.textContent.trim())e.removeAttribute('title')});
+ try{App.tabMotion&&App.tabMotion.sync&&setTimeout(App.tabMotion.sync,260)}catch(e){}
+ try{typeof TwoPane!=='undefined'&&TwoPane.sync&&TwoPane.sync()}catch(e){}};
+const mount=()=>{const nav=document.getElementById('nav');if(!nav)return;let b=document.getElementById('nav-x');
+ if(!b||!b.isConnected){b=document.createElement('button');b.type='button';b.id='nav-x';b.innerHTML=CH+'<span class="nx-t">Zwiń menu</span>';
+  b.onclick=()=>{on=!on;try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}paint()};
+  const br=nav.querySelector('.brand');br?br.after(b):nav.prepend(b)}
+ paint()};
+addEventListener('resize',()=>{try{paint()}catch(e){}});
+if(App.render){const r0=App.render;App.render=function(){const r=r0.apply(this,arguments);try{mount()}catch(e){}return r}}
+try{mount()}catch(e){}
+})();
+/* 8.80: w menu bocznym pozycja „Dostosuj menu” prowadzi prosto do Ustawienia → Tryb aplikacji (prosty / pełny / własny wybór modułów) */
+(function(){
+if(window.__navcust||typeof App==='undefined')return;window.__navcust=1;
+function goCustom(){try{App.go('settings')}catch(e){return}
+ let n=0;const t=setInterval(()=>{n++;const c=[...document.querySelectorAll('#view .card')].find(x=>{const h3=x.querySelector('h3');return h3&&h3.textContent.trim()==='Tryb aplikacji'});
+  if(c){clearInterval(t);c.style.scrollMarginTop='84px';try{c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}catch(e){c.scrollIntoView()}
+   const bs=c.style.boxShadow;c.style.transition='box-shadow .3s';c.style.boxShadow='0 0 0 3px var(--accent)';setTimeout(()=>{c.style.boxShadow=bs},1800)}
+  else if(n>25)clearInterval(t)},100)}
+const mount=()=>{const nav=document.getElementById('nav');if(!nav||nav.querySelector('.nav-cust'))return;
+ const first=[...nav.querySelectorAll('.nav-i:not([data-mod])')][0];
+ const b=h('button',{class:'nav-i nav-cust',type:'button',onclick:()=>{nav.classList.remove('open');goCustom()}},h('span',{html:ico('settings')}),'Dostosuj menu');
+ first?first.before(b):nav.append(b)};
+if(App.render){const r0=App.render;App.render=function(){const r=r0.apply(this,arguments);try{mount()}catch(e){}return r}}
+})();
 /* GENEROWANE z pwa/ZMIANY.txt przez mk_whatsnew.py – nie edytować ręcznie */
-const WHATS_NEW=[{"v": "8.78", "items": ["Przesuwanie palcem w lewo i w prawo zmienia zakładkę (telefon i tablet), do wyłączenia w Ustawieniach", "Ustawienia → Wygląd → Animacje: Pełne, Krótkie, Wyłączone", "Powiadomienia: przycisk Dodaj wszystko do kalendarza telefonu (terminy, zadania z datą i rachunki z alarmami)", "Pasek Na dziś przypomina o starej kopii zapasowej z przyciskiem Zrób kopię teraz", "Jednorazowe wskazówki przy pierwszym użyciu i informacja o podglądzie przed wczytaniem kopii"]}, {"v": "8.77", "items": ["Menu boczne: wszystkie ikony modułów mają to samo niebieskie tło (grupy Dom i System miały inny odcień)", "Test wizualny odporny na najechanie kursorem pod obciążeniem"]}, {"v": "8.76", "items": ["Płynne przełączanie zakładek wszędzie: pigułka pod aktywną zakładką przesuwa się sprężyście, a zawartość wsuwa się z kierunku wyboru", "Strzałki Poprzedni/Następny (miesiąc, dzień, tydzień) przesuwają zawartość w odpowiednią stronę", "Menu boczne: podświetlenie aktywnego modułu płynnie jedzie na nowy", "Tryb Ogranicz ruch wyłącza animacje", "Testy: nowy test zakładek; testy zawiedzione przy dużym obciążeniu dostają jedną automatyczną powtórkę"]}, {"v": "8.75", "items": ["Górny pasek: wszystkie przyciski są identycznymi kwadratami (wcześniej prostokątne, różnej szerokości)", "Nowy test paska na 4 szerokościach ekranu"]}, {"v": "8.74", "items": ["Ustawienia: informacja u góry, ile kart schowano w widoku Podstawowe, i przycisk Pokaż wszystkie", "Bezpieczeństwo: odrzucanie kopii z nieprawidłowymi parametrami szyfrowania (ochrona przed zawieszeniem aplikacji)", "Bezpieczeństwo: limity rozmiaru wczytywanych plików, wyłączony referrer, noreferrer w linkach do map", "Nowy test wstrzyknięć obejmujący także pola kolor, ikona i rodzaj"]}, {"v": "8.73", "items": ["Bezpieczeństwo danych: podgląd przed wczytaniem kopii, Cofnij po edycji, okresowe sprawdzanie kopii", "Ustawienia: wyszukiwarka oraz podział Podstawowe / Zaawansowane", "Więcej opcji w formularzach zadania, wydarzenia, pożyczki, samochodu i zdrowia; duże saldo w Majątku, Oszczędnościach i na Dziś", "Spinner i ptaszek na przyciskach oraz szkielety ładowania wszędzie, wibracja przy ptaszku i przeciąganiu, komunikaty dla czytników ekranu", "Enter zatwierdza formularz, poprawki klawiatury", "Powiadomienia: opis, co działa przy zamkniętej aplikacji, i pasek Na dziś po otwarciu"]}, {"v": "8.72", "items": ["Przyciski wyglądają na klikalne (cień, kolor akcentu, główny przycisk z wypełnieniem), elementy informacyjne są płaskie", "Wyraźna hierarchia: duże saldo w Budżecie, małe stonowane etykiety, jeden główny przycisk w oknie", "Liczby tabelaryczne (równa szerokość cyfr) w tekście, polach, cenach i licznikach", "Formularze: ciasno w grupie, luźno między grupami; formularz wydatku z sekcją „Więcej opcji”", "Ruch: sprężyna 400/28, toczące się cyfry salda, przyciski zmieniają się w spinner i ptaszek, wyjście okien ~150 ms, animacja układu listy, wiersze co 40 ms, miniatura rośnie w podgląd zdjęcia", "Reduced motion: zamiast przesuwania i powiększania proste pojawienie się", "Szkielety ładowania bez spinnera, puste stany z podpowiedzią, ikona play wyśrodkowana optycznie"]}, {"v": "8.71", "items": ["Kopia zapasowa: pasek „Zrób pierwszą kopię” po założeniu konta, karta „Ostatnia kopia: X dni temu” na ekranie Dziś", "Tygodniowa zaszyfrowana kopia w OneDrive z datą (8 ostatnich), pobieranie kopii, komunikat z „Spróbuj ponownie” przy błędzie", "Moje skróty: wybór do 3 akcji (Dziś, okno „+”, linki do ekranu głównego)", "Powtórz ostatni wpis w modułach: Budżet, Zadania, Trening, Zdrowie, Jedzenie, Nauka, Hobby, Samochód", "Tydzień a plan: nawyki, zadania z terminem i cele godzin z kalendarza w jednym widoku", "Powiązania w danych (sen, nastrój, wydatki, treningi, nawyki) w Przeglądzie tygodnia", "Szukaj: filtr modułu łączy się z filtrem daty, zakres od–do", "Cofnij po każdym usunięciu wpisu, podpowiedzi w pustych ekranach", "Strona prywatności uzupełniona o kopie tygodniowe w OneDrive; nowe testy"]}, {"v": "8.70", "items": ["Pasek boczny: po wybraniu modułu strona otwiera się od góry, pasek zachowuje swoje przewinięcie i pokazuje aktywną pozycję, a na telefonie otwarty pasek blokuje przewijanie tła", "Naprawa: wysunięty pasek boczny nie ucieka poza ekran po zjechaniu na dół strony (animacja startu zostawiała transformację na kontenerze aplikacji)", "Nowy test przewijania paska bocznego"]}, {"v": "8.69", "items": ["Kalendarz → Statystyki: cele tygodniowe dla aktywności (np. nauka 5 h) z postępem oraz eksport tabeli czasu (CSV, Excel, PDF)", "Eksport (CSV, Excel, PDF): harmonogram kredytu, historia majątku netto, fiszki i terminy podatkowe", "Nowy test eksportów i celów w zestawie testów"]}, {"v": "8.68", "items": ["Strzałki przewijania w zakładkach modułów są okrągłe i wyśrodkowane; wyrównane ikony w przyciskach i kółka wyboru kolorów", "Kalendarz → Statystyki: nowa sekcja „Czas i aktywności” (godziny i liczba razy na tydzień, miesiąc, kwartał i rok, trend)", "Bezpieczeństwo: CSP z hashem skryptu (blokuje wstrzyknięty kod), blokada osadzania w ramce, ochrona przed zatruciem JSON i formułami CSV, filtr niebezpiecznych linków, strona 404, SECURITY.md", "Sejf: 600 tys. iteracji PBKDF2 z automatycznym podniesieniem starszych sejfów", "Prywatność i zgodność z prawem: strona w Ustawieniach, mapa online dopiero po zgodzie, pobranie kopii danych", "Układ: przycisk + nie zasłania końca treści, zwarty tryb poziomy telefonu"]}, {"v": "8.67", "items": ["Kolory ikon w menu spójne (np. Mapa i Notatnik mają ten sam odcień co ich grupa)", "Napisy: nic już nie nachodzi i nie jest ucięte — etykiety wykresów przy krawędziach, tytuły w górnym pasku (zmniejszają czcionkę zamiast się ucinać, na wąskich ekranach znika zielona kropka online), bloki w kalendarzu dzień/3 dni/tydzień, kwoty w siatce miesiąca budżetu, radar nawyków, mapa relacji, nagłówki kart na telefonie"]}, {"v": "8.66", "items": ["Podatki tylko dla osoby fizycznej: usunięto wątki firmowe (działalność, ZUS i PIT do 20., VAT i JPK, kalkulator VAT, limit IKZE dla działalności).", "Nowa zakładka Kapitał: podatek 19% od dywidendy lub wypłaty zysku (wspólnik, udziałowiec, akcjonariusz), sprzedaży udziałów, akcji, ETF i kryptowalut (z kosztami i stratą z lat ubiegłych) oraz odsetek; termin PIT-38 w przypomnieniach.", "Stabilniejszy test biometrii przy dużym obciążeniu komputera; poprawiona nieistniejąca zmienna kolorów w ostrzeżeniu o roku."]}, {"v": "8.65", "items": ["Finanse → Podatki: kalkulator wynagrodzenia (umowa o pracę, 2026: ZUS, PIT-2, ulga dla młodych, PPK, koszt pracodawcy; także netto → brutto), szacunek rocznego PIT z odliczeniami (darowizny z Finansów, IKZE, ulga internetowa, rehabilitacyjna, na dzieci), terminy podatkowe z przypomnieniami i eksportem do .ics (PIT 30.04, IKZE, podatek od nieruchomości, ZUS/PIT/VAT działalności), kalkulator VAT i zestawienie zapłaconych podatków.", "To szacunki pomocnicze, nie porada podatkowa."]}, {"v": "8.64", "items": ["Instrukcja podzielona: krótka INSTRUKCJA.txt (instalacja, OneDrive, aktualizacje, funkcje w skrócie) i osobny rejestr zmian ZMIANY.txt (źródło okna „Co nowego”)."]}, {"v": "8.63", "items": ["Szybsze i stabilniejsze testy: czekanie na warunki zamiast stałych pauz (test urządzeń i e2e ok. 2× szybsze, biometria i „Co nowego” kilka razy szybsze).", "Opóźnienie okienek startowych można skrócić na potrzeby testów (mylife.popupDelay)."]}, {"v": "8.62", "items": ["Testy można uruchomić przy ustawionym zegarze (niedziela wieczorem, poniedziałek rano, pierwszy i ostatni dzień miesiąca, koniec i początek roku, rok przestępny); sprawdzone wszystkie scenariusze, w aplikacji nie wykryto błędów dat", "Naprawiony test kredytów zależny od bieżącej daty"]}, {"v": "8.61", "items": ["Powiadomienia: wybierasz, o czym przypominać (zadania, płatności i raty, wydarzenia, zdrowie, samochód i dom, pozostałe)", "Ciche godziny (np. 22–7): w tym czasie aplikacja nie wysyła powiadomień, a poranne podsumowanie przychodzi po zakończeniu ciszy", "Stare ustawienie „Dołącz terminy z modułów” jest przeniesione automatycznie"]}, {"v": "8.60", "items": ["Widok dwupanelowy na szerokim ekranie (od 1280 px): lista po lewej, szczegóły po prawej, w kolejnych modułach: Kalendarz (Agenda), Baza wiedzy, Zdrowie (leki, wizyty), Samochód (tankowania, serwis i koszty, terminy)", "W panelu są pełne szczegóły i akcje (edycja, usuwanie, Odnów, oznaczanie wizyty jako odbytej); na węższych ekranach wszystko działa jak dotąd"]}, {"v": "8.59", "items": ["Majątek netto: prognoza – średnia zmiana z ostatnich 3, 6 lub 12 pełnych miesięcy, cel kwotowy i wyliczenie, kiedy go osiągniesz, własne tempo oraz wykres z linią prognozy", "Pozycje ręczne (aktywa i długi) można podać w innej walucie, przeliczanej po kursach z Ustawień", "Nowo dodane pozycje i kredyty nie zawyżają tempa wzrostu"]}, {"v": "8.58", "items": ["Na ekranie Dziś dwie nowe karty: Majątek netto (kwota, zmiana w tym miesiącu, mini-wykres) i Do odliczenia (suma i rodzaje w tym roku, skrót do zestawienia)", "Karty pojawiają się tylko, gdy masz dane finansowe lub oznaczone wydatki; można je ukryć lub przesunąć w trybie Układ"]}, {"v": "8.57", "items": ["Eksport .ics z alarmami: wydarzenia (według przypomnień), zadania z terminem, rachunki i subskrypcje oraz terminy samochodu; telefon przypomni także przy zamkniętej aplikacji", "Eksport wybierasz po rodzajach, alarmy można wyłączyć; usunięte i przesunięte wystąpienia powtarzanych wydarzeń są już uwzględniane", "Import .ics wczytuje przypomnienia z pliku i nie nadpisuje już opisu wydarzenia opisem alarmu"]}, {"v": "8.56", "items": ["Biometria: opcja „Pytaj o biometrię od razu po otwarciu ekranu blokady” (Ustawienia → Bezpieczeństwo); anulowanie pytania nie pokazuje błędu, a przycisk zostaje", "Szybszy start: dwa przeglądy interfejsu przy uruchomieniu nie wymuszają już kosztownego przeliczania układu"]}, {"v": "8.55", "items": ["Powiadomienia: aplikacja sama pyta o zgodę (okno w aplikacji → systemowe okienko telefonu), bez szukania ustawień. Pyta najwyżej 3 razy, co tydzień, można wybrać „Nie pytaj więcej”; w demo i po odmowie w systemie nie nagabuje", "Po włączeniu przychodzi powiadomienie potwierdzające; po odmowie w Ustawieniach są kroki odblokowania dla Androida, iPhone’a i komputera", "Okna wyskakujące (Co nowego, podsumowanie tygodnia) nie zakłócają automatycznych testów"]}, {"v": "8.54", "items": ["„Sprawdź plik kopii” (Ustawienia → Kopia zapasowa lub Ctrl+K): nic nie zmienia w koncie, a teraz pokazuje też liczbę zdjęć i załączników, datę kopii z ostrzeżeniem o starej kopii, informację o szyfrowaniu i ostrzega przed pustym plikiem"]}];
+const WHATS_NEW=[{"v": "8.79", "items": ["Baner demo w jednej linii; przycisk Dzień wolny; Powtórz ostatni wpis tylko tam, gdzie ma sens", "Wyszukiwarka: osobne wiersze okresu, dat i tagów; przycisk plus chowa się przy przewijaniu; kafelki statystyk po 2 w rzędzie", "Telefon: menu ⋯ w górnym pasku, tytuł w jednej linii, zwarty pasek kalendarza i szersza kolumna godzin", "Rozwijany pasek boczny (861-1100 px), pozycja Dostosuj menu, lista i szczegóły od 1024 px", "Nowy wpis w budżecie: kwota pierwsza i duża, szybkie kategorie, reszta w Więcej opcji", "Zawartość podąża za palcem przy przesuwaniu zakładek"]}, {"v": "8.78", "items": ["Przesuwanie palcem w lewo i w prawo zmienia zakładkę (telefon i tablet), do wyłączenia w Ustawieniach", "Ustawienia → Wygląd → Animacje: Pełne, Krótkie, Wyłączone", "Powiadomienia: przycisk Dodaj wszystko do kalendarza telefonu (terminy, zadania z datą i rachunki z alarmami)", "Pasek Na dziś przypomina o starej kopii zapasowej z przyciskiem Zrób kopię teraz", "Jednorazowe wskazówki przy pierwszym użyciu i informacja o podglądzie przed wczytaniem kopii"]}, {"v": "8.77", "items": ["Menu boczne: wszystkie ikony modułów mają to samo niebieskie tło (grupy Dom i System miały inny odcień)", "Test wizualny odporny na najechanie kursorem pod obciążeniem"]}, {"v": "8.76", "items": ["Płynne przełączanie zakładek wszędzie: pigułka pod aktywną zakładką przesuwa się sprężyście, a zawartość wsuwa się z kierunku wyboru", "Strzałki Poprzedni/Następny (miesiąc, dzień, tydzień) przesuwają zawartość w odpowiednią stronę", "Menu boczne: podświetlenie aktywnego modułu płynnie jedzie na nowy", "Tryb Ogranicz ruch wyłącza animacje", "Testy: nowy test zakładek; testy zawiedzione przy dużym obciążeniu dostają jedną automatyczną powtórkę"]}, {"v": "8.75", "items": ["Górny pasek: wszystkie przyciski są identycznymi kwadratami (wcześniej prostokątne, różnej szerokości)", "Nowy test paska na 4 szerokościach ekranu"]}, {"v": "8.74", "items": ["Ustawienia: informacja u góry, ile kart schowano w widoku Podstawowe, i przycisk Pokaż wszystkie", "Bezpieczeństwo: odrzucanie kopii z nieprawidłowymi parametrami szyfrowania (ochrona przed zawieszeniem aplikacji)", "Bezpieczeństwo: limity rozmiaru wczytywanych plików, wyłączony referrer, noreferrer w linkach do map", "Nowy test wstrzyknięć obejmujący także pola kolor, ikona i rodzaj"]}, {"v": "8.73", "items": ["Bezpieczeństwo danych: podgląd przed wczytaniem kopii, Cofnij po edycji, okresowe sprawdzanie kopii", "Ustawienia: wyszukiwarka oraz podział Podstawowe / Zaawansowane", "Więcej opcji w formularzach zadania, wydarzenia, pożyczki, samochodu i zdrowia; duże saldo w Majątku, Oszczędnościach i na Dziś", "Spinner i ptaszek na przyciskach oraz szkielety ładowania wszędzie, wibracja przy ptaszku i przeciąganiu, komunikaty dla czytników ekranu", "Enter zatwierdza formularz, poprawki klawiatury", "Powiadomienia: opis, co działa przy zamkniętej aplikacji, i pasek Na dziś po otwarciu"]}, {"v": "8.72", "items": ["Przyciski wyglądają na klikalne (cień, kolor akcentu, główny przycisk z wypełnieniem), elementy informacyjne są płaskie", "Wyraźna hierarchia: duże saldo w Budżecie, małe stonowane etykiety, jeden główny przycisk w oknie", "Liczby tabelaryczne (równa szerokość cyfr) w tekście, polach, cenach i licznikach", "Formularze: ciasno w grupie, luźno między grupami; formularz wydatku z sekcją „Więcej opcji”", "Ruch: sprężyna 400/28, toczące się cyfry salda, przyciski zmieniają się w spinner i ptaszek, wyjście okien ~150 ms, animacja układu listy, wiersze co 40 ms, miniatura rośnie w podgląd zdjęcia", "Reduced motion: zamiast przesuwania i powiększania proste pojawienie się", "Szkielety ładowania bez spinnera, puste stany z podpowiedzią, ikona play wyśrodkowana optycznie"]}, {"v": "8.71", "items": ["Kopia zapasowa: pasek „Zrób pierwszą kopię” po założeniu konta, karta „Ostatnia kopia: X dni temu” na ekranie Dziś", "Tygodniowa zaszyfrowana kopia w OneDrive z datą (8 ostatnich), pobieranie kopii, komunikat z „Spróbuj ponownie” przy błędzie", "Moje skróty: wybór do 3 akcji (Dziś, okno „+”, linki do ekranu głównego)", "Powtórz ostatni wpis w modułach: Budżet, Zadania, Trening, Zdrowie, Jedzenie, Nauka, Hobby, Samochód", "Tydzień a plan: nawyki, zadania z terminem i cele godzin z kalendarza w jednym widoku", "Powiązania w danych (sen, nastrój, wydatki, treningi, nawyki) w Przeglądzie tygodnia", "Szukaj: filtr modułu łączy się z filtrem daty, zakres od–do", "Cofnij po każdym usunięciu wpisu, podpowiedzi w pustych ekranach", "Strona prywatności uzupełniona o kopie tygodniowe w OneDrive; nowe testy"]}, {"v": "8.70", "items": ["Pasek boczny: po wybraniu modułu strona otwiera się od góry, pasek zachowuje swoje przewinięcie i pokazuje aktywną pozycję, a na telefonie otwarty pasek blokuje przewijanie tła", "Naprawa: wysunięty pasek boczny nie ucieka poza ekran po zjechaniu na dół strony (animacja startu zostawiała transformację na kontenerze aplikacji)", "Nowy test przewijania paska bocznego"]}, {"v": "8.69", "items": ["Kalendarz → Statystyki: cele tygodniowe dla aktywności (np. nauka 5 h) z postępem oraz eksport tabeli czasu (CSV, Excel, PDF)", "Eksport (CSV, Excel, PDF): harmonogram kredytu, historia majątku netto, fiszki i terminy podatkowe", "Nowy test eksportów i celów w zestawie testów"]}, {"v": "8.68", "items": ["Strzałki przewijania w zakładkach modułów są okrągłe i wyśrodkowane; wyrównane ikony w przyciskach i kółka wyboru kolorów", "Kalendarz → Statystyki: nowa sekcja „Czas i aktywności” (godziny i liczba razy na tydzień, miesiąc, kwartał i rok, trend)", "Bezpieczeństwo: CSP z hashem skryptu (blokuje wstrzyknięty kod), blokada osadzania w ramce, ochrona przed zatruciem JSON i formułami CSV, filtr niebezpiecznych linków, strona 404, SECURITY.md", "Sejf: 600 tys. iteracji PBKDF2 z automatycznym podniesieniem starszych sejfów", "Prywatność i zgodność z prawem: strona w Ustawieniach, mapa online dopiero po zgodzie, pobranie kopii danych", "Układ: przycisk + nie zasłania końca treści, zwarty tryb poziomy telefonu"]}, {"v": "8.67", "items": ["Kolory ikon w menu spójne (np. Mapa i Notatnik mają ten sam odcień co ich grupa)", "Napisy: nic już nie nachodzi i nie jest ucięte — etykiety wykresów przy krawędziach, tytuły w górnym pasku (zmniejszają czcionkę zamiast się ucinać, na wąskich ekranach znika zielona kropka online), bloki w kalendarzu dzień/3 dni/tydzień, kwoty w siatce miesiąca budżetu, radar nawyków, mapa relacji, nagłówki kart na telefonie"]}, {"v": "8.66", "items": ["Podatki tylko dla osoby fizycznej: usunięto wątki firmowe (działalność, ZUS i PIT do 20., VAT i JPK, kalkulator VAT, limit IKZE dla działalności).", "Nowa zakładka Kapitał: podatek 19% od dywidendy lub wypłaty zysku (wspólnik, udziałowiec, akcjonariusz), sprzedaży udziałów, akcji, ETF i kryptowalut (z kosztami i stratą z lat ubiegłych) oraz odsetek; termin PIT-38 w przypomnieniach.", "Stabilniejszy test biometrii przy dużym obciążeniu komputera; poprawiona nieistniejąca zmienna kolorów w ostrzeżeniu o roku."]}, {"v": "8.65", "items": ["Finanse → Podatki: kalkulator wynagrodzenia (umowa o pracę, 2026: ZUS, PIT-2, ulga dla młodych, PPK, koszt pracodawcy; także netto → brutto), szacunek rocznego PIT z odliczeniami (darowizny z Finansów, IKZE, ulga internetowa, rehabilitacyjna, na dzieci), terminy podatkowe z przypomnieniami i eksportem do .ics (PIT 30.04, IKZE, podatek od nieruchomości, ZUS/PIT/VAT działalności), kalkulator VAT i zestawienie zapłaconych podatków.", "To szacunki pomocnicze, nie porada podatkowa."]}, {"v": "8.64", "items": ["Instrukcja podzielona: krótka INSTRUKCJA.txt (instalacja, OneDrive, aktualizacje, funkcje w skrócie) i osobny rejestr zmian ZMIANY.txt (źródło okna „Co nowego”)."]}, {"v": "8.63", "items": ["Szybsze i stabilniejsze testy: czekanie na warunki zamiast stałych pauz (test urządzeń i e2e ok. 2× szybsze, biometria i „Co nowego” kilka razy szybsze).", "Opóźnienie okienek startowych można skrócić na potrzeby testów (mylife.popupDelay)."]}, {"v": "8.62", "items": ["Testy można uruchomić przy ustawionym zegarze (niedziela wieczorem, poniedziałek rano, pierwszy i ostatni dzień miesiąca, koniec i początek roku, rok przestępny); sprawdzone wszystkie scenariusze, w aplikacji nie wykryto błędów dat", "Naprawiony test kredytów zależny od bieżącej daty"]}, {"v": "8.61", "items": ["Powiadomienia: wybierasz, o czym przypominać (zadania, płatności i raty, wydarzenia, zdrowie, samochód i dom, pozostałe)", "Ciche godziny (np. 22–7): w tym czasie aplikacja nie wysyła powiadomień, a poranne podsumowanie przychodzi po zakończeniu ciszy", "Stare ustawienie „Dołącz terminy z modułów” jest przeniesione automatycznie"]}, {"v": "8.60", "items": ["Widok dwupanelowy na szerokim ekranie (od 1280 px): lista po lewej, szczegóły po prawej, w kolejnych modułach: Kalendarz (Agenda), Baza wiedzy, Zdrowie (leki, wizyty), Samochód (tankowania, serwis i koszty, terminy)", "W panelu są pełne szczegóły i akcje (edycja, usuwanie, Odnów, oznaczanie wizyty jako odbytej); na węższych ekranach wszystko działa jak dotąd"]}, {"v": "8.59", "items": ["Majątek netto: prognoza – średnia zmiana z ostatnich 3, 6 lub 12 pełnych miesięcy, cel kwotowy i wyliczenie, kiedy go osiągniesz, własne tempo oraz wykres z linią prognozy", "Pozycje ręczne (aktywa i długi) można podać w innej walucie, przeliczanej po kursach z Ustawień", "Nowo dodane pozycje i kredyty nie zawyżają tempa wzrostu"]}, {"v": "8.58", "items": ["Na ekranie Dziś dwie nowe karty: Majątek netto (kwota, zmiana w tym miesiącu, mini-wykres) i Do odliczenia (suma i rodzaje w tym roku, skrót do zestawienia)", "Karty pojawiają się tylko, gdy masz dane finansowe lub oznaczone wydatki; można je ukryć lub przesunąć w trybie Układ"]}, {"v": "8.57", "items": ["Eksport .ics z alarmami: wydarzenia (według przypomnień), zadania z terminem, rachunki i subskrypcje oraz terminy samochodu; telefon przypomni także przy zamkniętej aplikacji", "Eksport wybierasz po rodzajach, alarmy można wyłączyć; usunięte i przesunięte wystąpienia powtarzanych wydarzeń są już uwzględniane", "Import .ics wczytuje przypomnienia z pliku i nie nadpisuje już opisu wydarzenia opisem alarmu"]}, {"v": "8.56", "items": ["Biometria: opcja „Pytaj o biometrię od razu po otwarciu ekranu blokady” (Ustawienia → Bezpieczeństwo); anulowanie pytania nie pokazuje błędu, a przycisk zostaje", "Szybszy start: dwa przeglądy interfejsu przy uruchomieniu nie wymuszają już kosztownego przeliczania układu"]}, {"v": "8.55", "items": ["Powiadomienia: aplikacja sama pyta o zgodę (okno w aplikacji → systemowe okienko telefonu), bez szukania ustawień. Pyta najwyżej 3 razy, co tydzień, można wybrać „Nie pytaj więcej”; w demo i po odmowie w systemie nie nagabuje", "Po włączeniu przychodzi powiadomienie potwierdzające; po odmowie w Ustawieniach są kroki odblokowania dla Androida, iPhone’a i komputera", "Okna wyskakujące (Co nowego, podsumowanie tygodnia) nie zakłócają automatycznych testów"]}];
 /* ===== „Co nowego”: po aktualizacji pokazuje zmiany od ostatnio widzianej wersji (lista z ZMIANY.txt) ===== */
 (()=>{
 const SK='mylife.seenVer';

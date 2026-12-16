@@ -609,3 +609,12 @@ CZĘŚĆ 125 (8.78)
 - Powiadomienia: przycisk Dodaj wszystko do kalendarza telefonu (terminy, zadania z datą i rachunki z alarmami)
 - Pasek Na dziś przypomina o starej kopii zapasowej z przyciskiem Zrób kopię teraz
 - Jednorazowe wskazówki przy pierwszym użyciu i informacja o podglądzie przed wczytaniem kopii
+
+
+CZĘŚĆ 126 (8.79)
+- Baner demo w jednej linii; przycisk Dzień wolny; Powtórz ostatni wpis tylko tam, gdzie ma sens
+- Wyszukiwarka: osobne wiersze okresu, dat i tagów; przycisk plus chowa się przy przewijaniu; kafelki statystyk po 2 w rzędzie
+- Telefon: menu ⋯ w górnym pasku, tytuł w jednej linii, zwarty pasek kalendarza i szersza kolumna godzin
+- Rozwijany pasek boczny (861-1100 px), pozycja Dostosuj menu, lista i szczegóły od 1024 px
+- Nowy wpis w budżecie: kwota pierwsza i duża, szybkie kategorie, reszta w Więcej opcji
+- Zawartość podąża za palcem przy przesuwaniu zakładek
