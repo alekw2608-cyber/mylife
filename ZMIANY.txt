@@ -618,3 +618,8 @@ CZĘŚĆ 126 (8.79)
 - Rozwijany pasek boczny (861-1100 px), pozycja Dostosuj menu, lista i szczegóły od 1024 px
 - Nowy wpis w budżecie: kwota pierwsza i duża, szybkie kategorie, reszta w Więcej opcji
 - Zawartość podąża za palcem przy przesuwaniu zakładek
+
+
+CZĘŚĆ 127 (8.80)
+- Budżet, Transakcje na telefonie: filtry w jednym rzędzie z menu Filtry
+- Ekran Dziś: zadania i wydarzenia na dziś, tydzień, miesiąc albo własny zakres dat

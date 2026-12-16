@@ -86,6 +86,10 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.80
+- Budżet → Transakcje w telefonie: szukanie, przycisk „Filtry” i „Dodaj” są w jednym rzędzie. Pod „Filtry” rozwija się panel z pięcioma listami (typ, kategoria, forma płatności, ocena, do rozliczenia), „Wyczyść filtry”, „Zaznacz” i „Eksport CSV”. Na przycisku widać, ile filtrów jest włączonych, np. „Filtry (2)”. Na komputerze filtry są obok siebie jak dotąd.
+- Ekran Dziś: nad kartami „Plan” i „Zadania” jest wybór zakresu „Zadania i wydarzenia”: Dziś, Tydzień, Miesiąc albo Własny. Tydzień to pełny tydzień od poniedziałku do niedzieli, Miesiąc to cały miesiąc kalendarzowy. Strzałki przy tygodniu i miesiącu przechodzą do poprzedniego lub następnego. W zakresie „Własny” wybierasz daty od i do (odwrócone daty program sam zamienia). Pozycje są pogrupowane dniami, zaległe zadania są na górze, a pole „Dodaj zadanie” dodaje je w wybranym zakresie. Wybór jest pamiętany na tym urządzeniu. Zakres „Dziś” działa jak dotychczas.
+
 NOWE W 8.79
 - Baner trybu demo w telefonie mieści się w jednej linii („Tryb demo · dane osobne od Twoich” i przycisk „Przywróć dane demo”). Na komputerze zostaje pełny opis.
 - W nawykach przycisk „Wolne” nazywa się teraz „Dzień wolny” (działa tak samo: nie zrywa serii i nie liczy się do statystyk).
