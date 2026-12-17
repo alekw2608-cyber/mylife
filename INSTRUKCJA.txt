@@ -86,9 +86,14 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.81
+- Zadania i wydarzenia: przy dodawaniu i edycji wybierasz czas wykonania: Cały dzień, Cały tydzień (pon.–niedz.), Cały miesiąc albo Niestandardowo (od – do). W wydarzeniu to pole „Czas wydarzenia” (jest też „O określonej godzinie”), w zadaniu „Czas wykonania”. Przy tygodniu i miesiącu wystarczy wskazać dowolny dzień z tego tygodnia lub miesiąca, a pod polem widać pełny zakres. W zadaniu puste pole daty przy tygodniu lub miesiącu oznacza bieżący tydzień lub miesiąc.
+- Zadanie na tydzień, miesiąc lub własny okres jest w sekcji „Dziś” (na liście zadań i na ekranie Dziś) przez cały czas trwania okresu, a na liście ma znaczek, np. „tydz. 14–20 gru” albo „cały grudzień”. Zaległe staje się dopiero po ostatnim dniu okresu. Przyciski „Jutro” i „+7 dni” przesuwają cały okres, a zadanie cykliczne przechodzi na następny tydzień lub miesiąc.
+- W Kalendarzu zadania i wydarzenia na kilka dni widać jako pozycje całodniowe rozciągnięte na te dni. Eksport do kalendarza (.ics) zapisuje dla nich początek i koniec.
+- Ekran Dziś pokazuje znów tylko dzisiejsze zadania i wydarzenia. Pasek zakresu (Tydzień, Miesiąc, Własny), który pojawił się w 8.80, został usunięty, bo okres wybiera się teraz przy dodawaniu zadania lub wydarzenia.
+
 NOWE W 8.80
 - Budżet → Transakcje w telefonie: szukanie, przycisk „Filtry” i „Dodaj” są w jednym rzędzie. Pod „Filtry” rozwija się panel z pięcioma listami (typ, kategoria, forma płatności, ocena, do rozliczenia), „Wyczyść filtry”, „Zaznacz” i „Eksport CSV”. Na przycisku widać, ile filtrów jest włączonych, np. „Filtry (2)”. Na komputerze filtry są obok siebie jak dotąd.
-- Ekran Dziś: nad kartami „Plan” i „Zadania” jest wybór zakresu „Zadania i wydarzenia”: Dziś, Tydzień, Miesiąc albo Własny. Tydzień to pełny tydzień od poniedziałku do niedzieli, Miesiąc to cały miesiąc kalendarzowy. Strzałki przy tygodniu i miesiącu przechodzą do poprzedniego lub następnego. W zakresie „Własny” wybierasz daty od i do (odwrócone daty program sam zamienia). Pozycje są pogrupowane dniami, zaległe zadania są na górze, a pole „Dodaj zadanie” dodaje je w wybranym zakresie. Wybór jest pamiętany na tym urządzeniu. Zakres „Dziś” działa jak dotychczas.
 
 NOWE W 8.79
 - Baner trybu demo w telefonie mieści się w jednej linii („Tryb demo · dane osobne od Twoich” i przycisk „Przywróć dane demo”). Na komputerze zostaje pełny opis.

@@ -623,3 +623,9 @@ CZĘŚĆ 126 (8.79)
 CZĘŚĆ 127 (8.80)
 - Budżet, Transakcje na telefonie: filtry w jednym rzędzie z menu Filtry
 - Ekran Dziś: zadania i wydarzenia na dziś, tydzień, miesiąc albo własny zakres dat
+
+
+CZĘŚĆ 128 (8.81)
+- Zadania i wydarzenia: przy dodawaniu i edycji wybór czasu wykonania (cały dzień, cały tydzień, cały miesiąc, niestandardowo od–do)
+- Zadania z okresem są w Dziś i na liście przez cały okres, w Kalendarzu jako pozycje wielodniowe
+- Ekran Dziś znów tylko z dzisiejszymi zadaniami i wydarzeniami (usunięty pasek zakresu z 8.80)
