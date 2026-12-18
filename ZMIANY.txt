@@ -629,3 +629,8 @@ CZĘŚĆ 128 (8.81)
 - Zadania i wydarzenia: przy dodawaniu i edycji wybór czasu wykonania (cały dzień, cały tydzień, cały miesiąc, niestandardowo od–do)
 - Zadania z okresem są w Dziś i na liście przez cały okres, w Kalendarzu jako pozycje wielodniowe
 - Ekran Dziś znów tylko z dzisiejszymi zadaniami i wydarzeniami (usunięty pasek zakresu z 8.80)
+
+
+CZĘŚĆ 129 (8.82)
+- Płynniejszy ruch: zwijanie usuniętego wiersza, płynne rozwijanie sekcji, przesuwanie kalendarza w kierunku zmiany okresu, przenikanie motywu, wejście pustego ekranu
+- Okna na telefonie: uchwyt u góry i zamykanie szybkim machnięciem w dół

@@ -86,6 +86,11 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.82
+- Płynniejszy ruch: usunięty wiersz na liście zwija się, a pozostałe płynnie podjeżdżają na jego miejsce; sekcje rozwijane (np. „Więcej opcji” w formularzach) płynnie się rozwijają i zwijają; w Kalendarzu zmiana okresu przesuwa siatkę w stronę, w którą idziesz; zmiana motywu przenika kolory; pusty ekran wchodzi z lekką animacją.
+- Okna na telefonie mają uchwyt u góry. Zamkniesz je przeciągnięciem w dół albo szybkim machnięciem palcem.
+- Wszystko jest wyłączane przez ustawienie systemu „ogranicz ruch” oraz tryb animacji „wyłączone” w ustawieniach.
+
 NOWE W 8.81
 - Zadania i wydarzenia: przy dodawaniu i edycji wybierasz czas wykonania: Cały dzień, Cały tydzień (pon.–niedz.), Cały miesiąc albo Niestandardowo (od – do). W wydarzeniu to pole „Czas wydarzenia” (jest też „O określonej godzinie”), w zadaniu „Czas wykonania”. Przy tygodniu i miesiącu wystarczy wskazać dowolny dzień z tego tygodnia lub miesiąca, a pod polem widać pełny zakres. W zadaniu puste pole daty przy tygodniu lub miesiącu oznacza bieżący tydzień lub miesiąc.
 - Zadanie na tydzień, miesiąc lub własny okres jest w sekcji „Dziś” (na liście zadań i na ekranie Dziś) przez cały czas trwania okresu, a na liście ma znaczek, np. „tydz. 14–20 gru” albo „cały grudzień”. Zaległe staje się dopiero po ostatnim dniu okresu. Przyciski „Jutro” i „+7 dni” przesuwają cały okres, a zadanie cykliczne przechodzi na następny tydzień lub miesiąc.
