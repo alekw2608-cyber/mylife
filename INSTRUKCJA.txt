@@ -86,6 +86,16 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.86
+- Animacje można „złapać w locie”: okno na telefonie, które właśnie sprężyście wraca po niedokończonym przeciągnięciu, możesz od razu chwycić ponownie, a widok wracający po przeciągnięciu do odświeżenia też. Zamknięcie okna w trakcie otwierania zaczyna od bieżącego położenia, bez skoku.
+- Liczby w kafelkach przy wejściu do modułu mają odometr: każda cyfra toczy się osobno (tak samo jak przy zmianie wartości), zamiast jednolitego liczenia od zera.
+- Pola wyboru mają nowy wygląd: obwódka zamienia się w kolorowe wypełnienie, a ptaszek „rysuje się” od lewej do prawej.
+- Pojedyncze opcje w ustawieniach i formularzach (np. „Konfetti po zrobieniu zadania”) są przełącznikami w stylu iOS: kciuk rozciąga się pod palcem i sprężyście dojeżdża na miejsce. Działają tak samo jak wcześniej i są odczytywane przez czytniki ekranu jako przełączniki.
+- Na telefonie okna wyrastają teraz też z klikniętego elementu (karta „rozwija się” w arkusz, treść nie jest zniekształcana) i przy zamknięciu zwijają się z powrotem. Przycisk „+” zostaje przy zwykłym wysunięciu od dołu.
+- Tytuł ekranu jest większy na samej górze i płynnie zmniejsza się do zwykłego rozmiaru przy przewijaniu (telefon i tablet).
+- Na końcu przewijanej listy treść sprężynuje z oporem i wraca na miejsce (na iPhonie działa natywne sprężynowanie systemu).
+- Wszystko jest wyłączane przez ustawienie systemu „ogranicz ruch” oraz tryb animacji „wyłączone” w ustawieniach.
+
 NOWE W 8.85
 - Przeciągnij widok w dół na samej górze ekranu (telefon), a aplikacja odświeży ekran i, jeśli masz włączony OneDrive, zsynchronizuje dane. Ruch ma sprężysty opór, wskaźnik rysuje się wraz z przeciąganiem, a wibracja zaznacza próg.
 - Okna na komputerze i tablecie wyrastają z klikniętego przycisku, wiersza lub karty i przy zamknięciu wracają na to samo miejsce. Na telefonie okna nadal wysuwają się od dołu.

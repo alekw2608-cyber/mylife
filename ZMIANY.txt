@@ -656,3 +656,12 @@ CZĘŚĆ 132 (8.85)
 - Cienka linia i cień pod nagłówkiem po przewinięciu strony
 - Wibracje przy zmianie zakładki, segmentu i progu przesunięcia wiersza
 - Naprawiony konflikt wskaźnika przycisków z animacją kurczenia do kółka
+
+
+CZĘŚĆ 133 (8.86)
+- Animacje przerywalne: złapanie okna lub widoku w trakcie sprężystego powrotu, zamknięcie okna od bieżącego położenia
+- Odometr (toczące się cyfry) także przy wejściu do modułu
+- Pola wyboru z rysowanym ptaszkiem i przełączniki w stylu iOS dla pojedynczych opcji
+- Rozrost okna z klikniętego elementu także na telefonie
+- Tytuł ekranu większy na górze i zmniejszający się przy przewijaniu
+- Sprężynowanie na końcu przewijanej listy (poza iOS)
