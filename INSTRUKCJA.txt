@@ -86,6 +86,14 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.84
+- Jedno, spójne „czucie” dotyku w całej aplikacji: przyciski i chipy lekko się wciskają (do 97 %) i spokojnie wracają; przyciski ikon w górnym pasku dostają okrągłą poświatę; zakładki dolnego paska, pozycje menu i klikalne wiersze tylko delikatnie przyciemniają tło. Na telefonie znika szary błysk przy dotknięciu.
+- Krzywe animacji bez mocnego „odbicia”: ruch hamuje płynnie, a sprężysty efekt zostaje tylko tam, gdzie coś „ląduje” na miejscu. Pulsowanie logo i unoszenie ilustracji w samouczku zatrzymują się po kilku sekundach.
+- Pola formularzy: obwódka i poświata pojawiają się płynnie po dotknięciu pola, a komunikat błędu wsuwa się pod pole zamiast wyskakiwać.
+- Przyciski z dłuższą akcją (np. zapis kopii, eksport, synchronizacja) pokazują wskaźnik w miejscu etykiety i nie dadzą się kliknąć drugi raz, dopóki akcja się nie skończy.
+- Krótsze wejście ekranu po przełączeniu modułu (ok. 0,26 s zamiast 0,5 s).
+- Wszystko jest wyłączane przez ustawienie systemu „ogranicz ruch” oraz tryb animacji „wyłączone” w ustawieniach.
+
 NOWE W 8.83
 - Spójniejszy, spokojniejszy wygląd: jedna skala zaokrągleń i rozmiarów tekstu w całej aplikacji, najmniejszy tekst ma teraz 12 px, a kolory pochodzą z jednej palety.
 - Główne przyciski są płaskie (bez połysku i poświaty), kafelki ikon w menu bocznym jednokolorowe, a tło pory dnia na ekranie Dziś delikatniejsze.

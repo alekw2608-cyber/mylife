@@ -640,3 +640,11 @@ CZĘŚĆ 130 (8.83)
 - Spójny wygląd: jedna skala zaokrągleń i rozmiarów tekstu (min. 12 px), płaskie główne przyciski i kafelki menu, delikatniejsze tło pory dnia
 - Kwoty zawsze z separatorem tysięcy, poprawna odmiana liczebników w całej aplikacji
 - Naprawiona brakująca ikona „Podziel na kategorie”; przycisk plus zawsze nad paskiem dolnym
+
+
+CZĘŚĆ 131 (8.84)
+- Jedno spójne czucie dotyku: przyciski lekko się wciskają, ikony w pasku dostają poświatę, wiersze i zakładki przyciemniają tło
+- Spokojniejsze krzywe ruchu bez mocnego odbicia, pętle dekoracyjne zatrzymują się po kilku sekundach
+- Pola formularzy z płynnym podświetleniem, błąd wsuwa się pod pole
+- Przyciski z dłuższą akcją pokazują wskaźnik i blokują ponowne kliknięcie
+- Krótsze wejście ekranu po przełączeniu modułu
