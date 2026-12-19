@@ -648,3 +648,11 @@ CZĘŚĆ 131 (8.84)
 - Pola formularzy z płynnym podświetleniem, błąd wsuwa się pod pole
 - Przyciski z dłuższą akcją pokazują wskaźnik i blokują ponowne kliknięcie
 - Krótsze wejście ekranu po przełączeniu modułu
+
+
+CZĘŚĆ 132 (8.85)
+- Przeciągnięcie w dół na górze ekranu odświeża widok i synchronizację (sprężysty opór, wskaźnik, wibracja na progu)
+- Okna na komputerze i tablecie wyrastają z klikniętego elementu i wracają na jego miejsce
+- Cienka linia i cień pod nagłówkiem po przewinięciu strony
+- Wibracje przy zmianie zakładki, segmentu i progu przesunięcia wiersza
+- Naprawiony konflikt wskaźnika przycisków z animacją kurczenia do kółka
