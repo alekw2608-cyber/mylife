@@ -86,6 +86,13 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.83
+- Spójniejszy, spokojniejszy wygląd: jedna skala zaokrągleń i rozmiarów tekstu w całej aplikacji, najmniejszy tekst ma teraz 12 px, a kolory pochodzą z jednej palety.
+- Główne przyciski są płaskie (bez połysku i poświaty), kafelki ikon w menu bocznym jednokolorowe, a tło pory dnia na ekranie Dziś delikatniejsze.
+- Kwoty zawsze mają spację przy tysiącach (np. „7 800,00 zł”), a cyfry w kolumnach są równo wyrównane.
+- Poprawna polska odmiana liczebników w całej aplikacji („1 dzień”, „2 wpisy”, „5 wpisów”).
+- Naprawiony pusty przycisk „Podziel na kategorie” przy wpisach w Budżecie: brakowało ikony.
+
 NOWE W 8.82
 - Płynniejszy ruch: usunięty wiersz na liście zwija się, a pozostałe płynnie podjeżdżają na jego miejsce; sekcje rozwijane (np. „Więcej opcji” w formularzach) płynnie się rozwijają i zwijają; w Kalendarzu zmiana okresu przesuwa siatkę w stronę, w którą idziesz; zmiana motywu przenika kolory; pusty ekran wchodzi z lekką animacją.
 - Okna na telefonie mają uchwyt u góry. Zamkniesz je przeciągnięciem w dół albo szybkim machnięciem palcem.

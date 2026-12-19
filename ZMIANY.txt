@@ -634,3 +634,9 @@ CZĘŚĆ 128 (8.81)
 CZĘŚĆ 129 (8.82)
 - Płynniejszy ruch: zwijanie usuniętego wiersza, płynne rozwijanie sekcji, przesuwanie kalendarza w kierunku zmiany okresu, przenikanie motywu, wejście pustego ekranu
 - Okna na telefonie: uchwyt u góry i zamykanie szybkim machnięciem w dół
+
+
+CZĘŚĆ 130 (8.83)
+- Spójny wygląd: jedna skala zaokrągleń i rozmiarów tekstu (min. 12 px), płaskie główne przyciski i kafelki menu, delikatniejsze tło pory dnia
+- Kwoty zawsze z separatorem tysięcy, poprawna odmiana liczebników w całej aplikacji
+- Naprawiona brakująca ikona „Podziel na kategorie”; przycisk plus zawsze nad paskiem dolnym
