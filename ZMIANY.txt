@@ -677,3 +677,8 @@ CZĘŚĆ 134 (8.87)
 - Szerokie ekrany: wyśrodkowana kolumna treści i wyrównany pasek górny
 - Kontrast wyłączonych przełączników i pól wyboru co najmniej 3:1, równomierne łamanie nagłówków i tekstu
 - Naprawa: ilustracje w pustych ekranach nie mają już znaczka powiększenia
+
+
+CZĘŚĆ 135 (8.88)
+<- Porządki w kodzie: usunięte pozostałości starego kodu (nieużywane zmienne i funkcje, martwe style CSS, nieistniejące selektory) — bez zmian w działaniu aplikacji
+<- Tytuły pustych ekranów zawijają się równo (poprawka reguły, która wcześniej nie trafiała w element)

@@ -86,6 +86,10 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.88
+- Porządki w kodzie bez zmian w działaniu: usunięto nieużywane funkcje, zmienne i uchwyty, odwołania do elementów, których już nie ma (np. starych okien i przewodnika), oraz około 200 przestarzałych reguł stylów przykrytych nowszymi. Aplikacja jest przez to nieco mniejsza i prostsza w utrzymaniu.
+- Tytuły na pustych ekranach łamią się równo (to miało działać już w 8.87, ale reguła wskazywała zły element).
+
 NOWE W 8.87
 - Spokojniejszy, bardziej „projektowy” wygląd: przyciski drugorzędne są płaskie i lekko zabarwione na niebiesko zamiast białych pastylek z cieniem, więc główna akcja ekranu (ciemnoniebieska) wyraźnie się wyróżnia.
 - W modułach „Powtórz ostatni wpis” i „Auto-zapełnij” są w jednym pasku, w jednej linii (pełna nazwa „Auto-zapełnij kalendarz” zostaje w podpowiedzi i dla czytników ekranu).
