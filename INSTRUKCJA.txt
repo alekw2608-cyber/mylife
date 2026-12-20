@@ -86,6 +86,17 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.87
+- Spokojniejszy, bardziej „projektowy” wygląd: przyciski drugorzędne są płaskie i lekko zabarwione na niebiesko zamiast białych pastylek z cieniem, więc główna akcja ekranu (ciemnoniebieska) wyraźnie się wyróżnia.
+- W modułach „Powtórz ostatni wpis” i „Auto-zapełnij” są w jednym pasku, w jednej linii (pełna nazwa „Auto-zapełnij kalendarz” zostaje w podpowiedzi i dla czytników ekranu).
+- Ekran Dziś ma tylko jedno powitanie na górze; mały tytuł „Dziś” pojawia się w pasku dopiero po przewinięciu.
+- Przewijane zakładki i segmenty na telefonie zanikają przy krawędzi zamiast zasłaniać ostatnią pozycję okrągłą strzałką (strzałki zostają przy obsłudze myszą na szerokim oknie).
+- Menu boczne: nieaktywne ikony mają jasne, niebieskawe tło, a nasycony kolor ma tylko aktywny moduł. Wydarzenia w kalendarzu są bez obwódek i cieni, a tło pory dnia ma odcienie niebieskiego (bez brzoskwini i różu) i sięga całej szerokości.
+- Przycisk „+” nie pojawia się w Ustawieniach i Pomocy (nie zasłania przełączników). Baner „Nowość” jest zwarty i zamykany cichym przyciskiem, a „Dzień wolny” przy nawykach jest przyciskiem tekstowym.
+- Szerokie ekrany (od 1500 px): kolumna treści jest wyśrodkowana, a pasek górny wyrównany do jej krawędzi.
+- Wyłączony przełącznik i obwódka pola wyboru spełniają kontrast 3:1 (jasny i ciemny motyw). Nagłówki i akapity łamią się równomiernie, bez pojedynczych słów w ostatniej linii.
+- Naprawa: ilustracje w pustych ekranach nie mają już znaczka powiększenia (⤢).
+
 NOWE W 8.86
 - Animacje można „złapać w locie”: okno na telefonie, które właśnie sprężyście wraca po niedokończonym przeciągnięciu, możesz od razu chwycić ponownie, a widok wracający po przeciągnięciu do odświeżenia też. Zamknięcie okna w trakcie otwierania zaczyna od bieżącego położenia, bez skoku.
 - Liczby w kafelkach przy wejściu do modułu mają odometr: każda cyfra toczy się osobno (tak samo jak przy zmianie wartości), zamiast jednolitego liczenia od zera.

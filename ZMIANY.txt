@@ -665,3 +665,15 @@ CZĘŚĆ 133 (8.86)
 - Rozrost okna z klikniętego elementu także na telefonie
 - Tytuł ekranu większy na górze i zmniejszający się przy przewijaniu
 - Sprężynowanie na końcu przewijanej listy (poza iOS)
+
+
+CZĘŚĆ 134 (8.87)
+- Spokojniejszy wygląd: przyciski drugorzędne są płaskie i lekko zabarwione zamiast białych pastylek z cieniem, główna akcja ekranu wyraźnie się wyróżnia
+- Jeden pasek akcji w modułach: Powtórz ostatni wpis i Auto-zapełnij w jednej linii
+- Ekran Dziś z jednym powitaniem na górze, mały tytuł w pasku pojawia się po przewinięciu
+- Przewijane zakładki na telefonie zanikają przy krawędzi zamiast zasłaniać ostatnią pozycję strzałką
+- Menu boczne: nasycony kolor tylko dla aktywnego modułu, kalendarz bez obwódek, tło pory dnia w odcieniach niebieskiego
+- Przycisk plus nie zasłania przełączników w Ustawieniach i Pomocy, baner Nowość zwarty, Dzień wolny cichym przyciskiem
+- Szerokie ekrany: wyśrodkowana kolumna treści i wyrównany pasek górny
+- Kontrast wyłączonych przełączników i pól wyboru co najmniej 3:1, równomierne łamanie nagłówków i tekstu
+- Naprawa: ilustracje w pustych ekranach nie mają już znaczka powiększenia
