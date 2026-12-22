@@ -86,6 +86,13 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.89
+- Napisy na przyciskach i linkach są czytelne przy każdym kolorze akcentu. Przy jasnych kolorach (turkus, zielony, pomarańczowy, żółty) napis jest ciemny zamiast białego, a odcienie dobierają się same.
+- Lepsza dostępność: wykresy mają opisy dla czytników ekranu, przewijane tabele i siatkę kalendarza można przewijać klawiaturą, poprawione nagłówki i obszary ekranu.
+- Okno wczytywania kopii: po podglądzie przycisk nazywa się „Wczytaj kopię” (nie „bez podglądu”), a moduły w tabeli mają polskie nazwy.
+- Baner z ostrzeżeniem (np. o kopii zapasowej) nie zasłania już przycisków w otwartym oknie.
+- Dolny pasek na telefonie jest odrobinę mniej przezroczysty, żeby podpisy były czytelne także nad niebieskimi przyciskami.
+
 NOWE W 8.88
 - Porządki w kodzie bez zmian w działaniu: usunięto nieużywane funkcje, zmienne i uchwyty, odwołania do elementów, których już nie ma (np. starych okien i przewodnika), oraz około 200 przestarzałych reguł stylów przykrytych nowszymi. Aplikacja jest przez to nieco mniejsza i prostsza w utrzymaniu.
 - Tytuły na pustych ekranach łamią się równo (to miało działać już w 8.87, ale reguła wskazywała zły element).

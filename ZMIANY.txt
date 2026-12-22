@@ -680,5 +680,13 @@ CZĘŚĆ 134 (8.87)
 
 
 CZĘŚĆ 135 (8.88)
-<- Porządki w kodzie: usunięte pozostałości starego kodu (nieużywane zmienne i funkcje, martwe style CSS, nieistniejące selektory) — bez zmian w działaniu aplikacji
-<- Tytuły pustych ekranów zawijają się równo (poprawka reguły, która wcześniej nie trafiała w element)
+Porządki w kodzie: usunięte pozostałości starego kodu (nieużywane zmienne i funkcje, martwe style CSS, nieistniejące selektory) — bez zmian w działaniu aplikacji
+Tytuły pustych ekranów zawijają się równo (poprawka reguły, która wcześniej nie trafiała w element)
+
+
+CZĘŚĆ 136 (8.89)
+Napisy na przyciskach i linkach są czytelne przy każdym kolorze akcentu (przy jasnych kolorach napis jest ciemny)
+Lepsza dostępność: opisy wykresów dla czytników ekranu, przewijane tabele i siatka kalendarza obsługiwane klawiaturą
+Okno wczytywania kopii: przycisk „Wczytaj kopię” i polskie nazwy modułów w tabeli
+Lekko mniej przezroczysty dolny pasek na telefonie, żeby podpisy były zawsze czytelne
+Baner z ostrzeżeniem (np. o kopii zapasowej) nie zasłania już przycisków w otwartym oknie
