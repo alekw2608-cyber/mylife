@@ -690,3 +690,8 @@ Lepsza dostępność: opisy wykresów dla czytników ekranu, przewijane tabele i
 Okno wczytywania kopii: przycisk „Wczytaj kopię” i polskie nazwy modułów w tabeli
 Lekko mniej przezroczysty dolny pasek na telefonie, żeby podpisy były zawsze czytelne
 Baner z ostrzeżeniem (np. o kopii zapasowej) nie zasłania już przycisków w otwartym oknie
+
+
+CZĘŚĆ 137 (8.90)
+Porządki w środku aplikacji: rysowanie ekranu działa jedną prostą drogą zamiast wielu warstw. Wygląd i obsługa bez zmian.
+Błąd w jednym dodatku nie zatrzymuje już pozostałych części ekranu.
