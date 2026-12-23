@@ -699,3 +699,9 @@ Błąd w jednym dodatku nie zatrzymuje już pozostałych części ekranu.
 
 CZĘŚĆ 138 (8.91)
 Porządki w stylach: usunięte wpisy, które nigdy nie działały. Wygląd bez zmian.
+
+
+CZĘŚĆ 139 (8.92)
+Aplikacja uruchamia się szybciej: ekran powitalny nie przytrzymuje już startu.
+Przy ciemnym motywie ekran powitalny, startowy i hasła są ciemne od razu, bez białego błysku.
+Linki na ekranie hasła i startowym są podkreślone.
