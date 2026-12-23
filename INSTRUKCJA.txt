@@ -86,6 +86,9 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.91
+- Porządki w stylach: usunięte 32 wpisy, które nigdy nie działały. Wygląd bez zmian.
+
 NOWE W 8.90
 - Porządki w środku aplikacji: rysowanie ekranu działa jedną prostą drogą zamiast wielu warstw. Wygląd i obsługa bez zmian, a błąd w jednym dodatku nie zatrzymuje już pozostałych.
 

@@ -695,3 +695,7 @@ Baner z ostrzeżeniem (np. o kopii zapasowej) nie zasłania już przycisków w o
 CZĘŚĆ 137 (8.90)
 Porządki w środku aplikacji: rysowanie ekranu działa jedną prostą drogą zamiast wielu warstw. Wygląd i obsługa bez zmian.
 Błąd w jednym dodatku nie zatrzymuje już pozostałych części ekranu.
+
+
+CZĘŚĆ 138 (8.91)
+Porządki w stylach: usunięte wpisy, które nigdy nie działały. Wygląd bez zmian.
