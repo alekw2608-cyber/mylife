@@ -705,3 +705,10 @@ CZĘŚĆ 139 (8.92)
 Aplikacja uruchamia się szybciej: ekran powitalny nie przytrzymuje już startu.
 Przy ciemnym motywie ekran powitalny, startowy i hasła są ciemne od razu, bez białego błysku.
 Linki na ekranie hasła i startowym są podkreślone.
+
+
+CZĘŚĆ 140 (8.93)
+Wczytanie kopii nie może już zniszczyć danych: bez sprawdzonego hasła kopia trafia do osobnego konta.
+Uszkodzony plik kopii jest od razu odrzucany dzięki sumie kontrolnej. Warto zrobić teraz świeżą kopię.
+Kopia wczytana w trybie demo dostaje własne konto.
+Wpis bez daty nie wywraca już całego ekranu.
