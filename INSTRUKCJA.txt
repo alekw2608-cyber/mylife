@@ -86,6 +86,18 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.94
+- Zadania i Finanse: treść jest od razu na ekranie. Liczniki zadań mieszczą się w jednym wąskim pasku, nowe zadanie wpisujesz w polu i zatwierdzasz Enter albo przyciskiem „Dodaj” (puste pole otwiera pełny formularz). Szablony i auto-zapełnianie kalendarza są pod „⋯” obok pola.
+- Mniej przycisków: z ekranu Dziś zniknęło „Szybkie dodawanie” (to samo robi „+”), a z Zadań i Finansów „Powtórz ostatni wpis”. Eksport CSV, XLSX i PDF jest wszędzie pod jednym przyciskiem „⋯”.
+- Zakładki nie są już ucięte: te, które się nie mieszczą, są pod „Więcej”. W Finansach pierwsze to Przegląd, Transakcje i Plan (dawniej „Plan miesiąca”).
+- Przycisk „+” chowa się, gdy przewijasz w dół, i wraca, gdy przewijasz w górę.
+- Na dolnym pasku domyślnie są Finanse zamiast „Mojego dnia” (moduł jest w Menu, a pasek możesz zmienić w Ustawieniach). Ikona otwartej zakładki jest wypełniona.
+- Spokojniejszy wygląd: zwykłe przyciski są neutralne, kolor ma tylko główna akcja i zaznaczenie, a jedna ważna karta na ekranie (cel dnia, saldo) jest w niebieskim gradiencie. „Dzień wolny” przy nawyku jest pod „⋯”. Czerwona liczba w Przeglądzie liczy tylko pilne sprawy.
+- Komputer: karty z liczbami wypełniają całą szerokość, a nazwy kalendarzy nie łamią się w przypadkowym miejscu.
+- W Analityce strzałki zmiany okresu trzymają się razem z jego nazwą.
+- Krótsze animacje, jeden ruch naraz. Wykresy rysują się tylko przy pierwszym wejściu.
+- Konfetti pojawia się dopiero, gdy wszystko na dziś jest zrobione (zadania, nawyki i cel dnia).
+
 NOWE W 8.93
 - Wczytanie kopii nie może już zniszczyć danych: dopóki nie podasz poprawnego hasła kopii, trafia ona do osobnego konta, a obecne dane zostają.
 - Nowe kopie mają sumę kontrolną, więc uszkodzony plik jest od razu odrzucany. Warto teraz zrobić świeżą kopię.
@@ -238,7 +250,7 @@ NOWE W 8.72
 NOWE W 8.71
 - Kopia zapasowa: po założeniu konta pojawia się pasek „Zrób pierwszą kopię". Na ekranie Dziś jest karta „Ostatnia kopia: X dni temu". Po połączeniu z OneDrive aplikacja co tydzień zapisuje zaszyfrowaną kopię z datą (zostaje 8 ostatnich); kopie widzisz i pobierasz w Ustawieniach → Kopia zapasowa → „Pokaż kopie". Gdy zapis się nie uda, dostajesz komunikat z przyciskiem „Spróbuj ponownie".
 - Moje skróty: w Ustawieniach wybierasz do 3 najczęstszych akcji. Pojawiają się na górze ekranu Dziś i na początku okna „+". Link każdego skrótu można dodać do ekranu głównego telefonu (otwórz w Chrome → ⋮ → Dodaj do ekranu głównego).
-- Powtórz ostatni wpis: przycisk na górze modułów Budżet, Zadania, Trening, Zdrowie (aktywność), Jedzenie, Nauka, Hobby i Samochód. Kopia dostaje dzisiejszą datę, a „Cofnij" ją usuwa.
+- Powtórz ostatni wpis: przycisk na górze modułów Trening, Zdrowie (aktywność), Jedzenie, Nauka, Hobby i Samochód. Kopia dostaje dzisiejszą datę, a „Cofnij" ją usuwa.
 - Tydzień a plan: karta na Dziś i w Przeglądzie tygodnia łączy nawyki, zadania z terminem i cele godzin z kalendarza (ustawiasz je w Kalendarz → Statystyki).
 - Powiązania w Twoich danych: w Przeglądzie tygodnia aplikacja szuka zależności (np. sen a nastrój lub wydatki) z ostatnich 16 tygodni. To zależności, nie dowód przyczyny.
 - Szukaj (Ctrl+K): filtr modułu łączy się z filtrem daty, jest też zakres „od–do".

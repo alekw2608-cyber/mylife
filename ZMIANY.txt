@@ -712,3 +712,10 @@ Wczytanie kopii nie może już zniszczyć danych: bez sprawdzonego hasła kopia 
 Uszkodzony plik kopii jest od razu odrzucany dzięki sumie kontrolnej. Warto zrobić teraz świeżą kopię.
 Kopia wczytana w trybie demo dostaje własne konto.
 Wpis bez daty nie wywraca już całego ekranu.
+
+
+CZĘŚĆ 141 (8.94)
+Treść na górze: w Zadaniach wąski pasek liczników i jedno pole „Nowe zadanie”, mniej powtórzonych przycisków, eksport pod „⋯”.
+Zakładki, które się nie mieszczą, są pod „Więcej”. „+” chowa się przy przewijaniu w dół. Na dolnym pasku domyślnie są Finanse (Mój dzień jest w menu).
+Spokojniejszy wygląd: neutralne przyciski, cel dnia i saldo na niebieskim tle, wypełniona ikona otwartej zakładki, równe karty na komputerze.
+Krótsze animacje, wykresy rysują się raz, a konfetti pojawia się dopiero, gdy wszystko na dziś jest zrobione.
