@@ -719,3 +719,13 @@ Treść na górze: w Zadaniach wąski pasek liczników i jedno pole „Nowe zada
 Zakładki, które się nie mieszczą, są pod „Więcej”. „+” chowa się przy przewijaniu w dół. Na dolnym pasku domyślnie są Finanse (Mój dzień jest w menu).
 Spokojniejszy wygląd: neutralne przyciski, cel dnia i saldo na niebieskim tle, wypełniona ikona otwartej zakładki, równe karty na komputerze.
 Krótsze animacje, wykresy rysują się raz, a konfetti pojawia się dopiero, gdy wszystko na dziś jest zrobione.
+
+
+CZĘŚĆ 142 (8.95)
+Pierścień dnia w niebieskiej karcie na „Dziś”: wypełnia się po każdym zadaniu i nawyku, a na koniec pokazuje „Wszystko na dziś zrobione”.
+Transakcje pogrupowane po dniach, z sumą dnia i kolorową ikoną kategorii.
+Na telefonie i iPadzie jeden przycisk „Filtry” zamiast list rozwijanych jedna pod drugą.
+Listy kontrolne odhaczasz od razu na karcie notatki, a postęp celu ustawiasz, przeciągając pasek.
+Przy uruchamianiu widać logo zamiast białego mignięcia, a pasek z godziną ma kolor motywu. Nie usuwaj ikony aplikacji bez świeżej kopii zapasowej, bo iPhone kasuje wtedy dane.
+iPad trzymany pionowo ma boczne menu i dwie kolumny.
+Kalendarz: tydzień mieści się w oknie, a przy przeciąganiu wydarzenia ekran sam się przewija.

@@ -86,6 +86,16 @@ PRYWATNOŚĆ I BEZPIECZEŃSTWO
 Ustawienia → „Prywatność i zgodność z prawem” (także link na ekranie startowym) opisuje, gdzie są dane, jakie usługi zewnętrzne aplikacja woła (aktualizacja, mapa, pogoda, OneDrive), Twoje prawa (eksport, usunięcie, sprzeciw) i zastrzeżenia. Mapa online jest domyślnie wyłączona i wymaga zgody. Zasady zgłaszania luk: plik SECURITY.md w repozytorium.
 
 
+NOWE W 8.95
+- Pierścień dnia: w niebieskiej karcie na „Dziś” wypełnia się po każdym zadaniu i nawyku, a po ostatnim zmienia się w „Wszystko na dziś zrobione”.
+- Transakcje są pogrupowane po dniach („Dziś”, „Wczoraj”, „21 grudnia”) z sumą dnia i ikoną kategorii.
+- Na telefonie i iPadzie trzymanym pionowo zamiast list rozwijanych jedna pod drugą jest jeden przycisk „Filtry” (Zadania, Cele, Moda, Przepisy, Finanse; w Inwentarzu także na komputerze). Liczba w nawiasie pokazuje, ile filtrów działa. „Wyczyść” w tym okienku zeruje wszystkie.
+- Notatki: pozycje listy kontrolnej odhaczasz od razu na karcie notatki, bez jej otwierania.
+- Cele bez etapów: postęp ustawiasz, przeciągając pasek postępu (osobnego suwaka już nie ma).
+- Uruchamianie: ekran z logo widać od pierwszej chwili, a pasek z godziną i baterią ma kolor motywu. Obraz startowy iPhone i iPad zapisują przy dodawaniu do ekranu początkowego, więc w już zainstalowanej aplikacji może się nie pojawić. Nie usuwaj ikony bez świeżej kopii zapasowej: razem z ikoną iPhone kasuje dane aplikacji.
+- iPad trzymany pionowo ma boczne menu (same ikony, strzałka pod logo rozwija nazwy) i karty w dwóch kolumnach, a nie układ z telefonu.
+- Kalendarz: widok tygodnia mieści się w mniejszym oknie, a przy przeciąganiu wydarzenia ekran znów sam się przewija przy górnej i dolnej krawędzi.
+
 NOWE W 8.94
 - Zadania i Finanse: treść jest od razu na ekranie. Liczniki zadań mieszczą się w jednym wąskim pasku, nowe zadanie wpisujesz w polu i zatwierdzasz Enter albo przyciskiem „Dodaj” (puste pole otwiera pełny formularz). Szablony i auto-zapełnianie kalendarza są pod „⋯” obok pola.
 - Mniej przycisków: z ekranu Dziś zniknęło „Szybkie dodawanie” (to samo robi „+”), a z Zadań i Finansów „Powtórz ostatni wpis”. Eksport CSV, XLSX i PDF jest wszędzie pod jednym przyciskiem „⋯”.
